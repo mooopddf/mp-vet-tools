@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>MP 的兽医工具集</title>
+<meta name="description" content="犬猫临床常用的三个离线小工具：用药剂量速查、CRI 配泵计算、20 个临床计算与显微图谱。打开即用，不需要安装。" />
+<style>
+  :root {
+    --bg: #f2f6f7; --card: #fff; --ink: #16211f; --muted: #6b7b78; --line: #e2eaec;
+    --teal: #0e7c86; --green: #3f8f6b; --blue: #3d7ebb;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1416; --card: #182024; --ink: #e8f0f2; --muted: #91a3a6; --line: #263236;
+      --teal: #4fb3bd; --green: #6fc39b; --blue: #78aade; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, system-ui, "PingFang SC", sans-serif; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 32px 18px calc(28px + env(safe-area-inset-bottom)); }
+  header { margin-bottom: 22px; }
+  h1 { margin: 0 0 8px; font-size: 25px; letter-spacing: -0.3px; }
+  .sub { margin: 0; font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .list { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
+  a.card { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px;
+    box-shadow: 0 1px 3px rgba(20,40,40,.05); }
+  a.card:active { transform: scale(.995); }
+  .icon { width: 48px; height: 48px; flex: none; border-radius: 14px; display: flex;
+    align-items: center; justify-content: center; font-size: 24px; line-height: 1; }
+  .c1 .icon { background: rgba(14,124,134,.14); }
+  .c2 .icon { background: rgba(63,143,107,.14); }
+  .c3 .icon { background: rgba(61,126,187,.14); }
+  .txt { flex: 1; min-width: 0; }
+  .txt b { display: block; font-size: 16px; margin-bottom: 3px; }
+  .txt span { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+  .go { flex: none; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .note { font-size: 12.5px; line-height: 1.8; color: var(--muted); margin: 0 0 6px; }
+  .note b { color: var(--ink); }
+  footer { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .copy { font-size: 11px; line-height: 1.7; color: var(--muted); text-align: center; margin: 14px 0 0; opacity: .9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>MP 的兽医工具集</h1>
+    <p class="sub">犬猫临床常用的三个小工具。打开就能用，不需要安装，也不用注册——页面加载完之后断网也能跑。</p>
+  </header>
+
+  <div class="list">
+    <a class="card c1" href="./yaodian.html">
+      <div class="icon">💊</div>
+      <div class="txt">
+        <b>MP的药典</b>
+        <span>245 种宠物用药，按分类或药名搜索，填体重直接算剂量的毫升数。</span>
+      </div>
+      <div class="go">打开 ›</div>
+    </a>
+    <a class="card c2" href="./cri.html">
+      <div class="icon">💉</div>
+      <div class="txt">
+        <b>MP的CRI</b>
+        <span>恒速输注配泵：犬猫分物种，选药、选浓度、填时长，算出泵速、药液量和稀释液量。</span>
+      </div>
+      <div class="go">打开 ›</div>
+    </a>
+    <a class="card c3" href="./toolbox.html">
+      <div class="icon">🧰</div>
+      <div class="txt">
+        <b>MP的工具箱</b>
+        <span>20 个临床计算（体表、营养、输液、补钾……）＋医药百科＋显微图谱，都能搜。</span>
+      </div>
+      <div class="go">打开 ›</div>
+    </a>
+  </div>
+
+  <p class="note"><b>怎么用：</b>点开就能用，结果可以一键复制。手机上建议把页面加到主屏幕，跟在 App 里没区别。</p>
+  <p class="note"><b>注意：</b>剂量和参考范围来自公开资料与临床常规，不能替代药品说明书和主诊兽医的判断，用之前请自己复核单位和剂量。</p>
+
+  <footer>
+    <p class="copy">Copyright © 2026 MP. All Rights Reserved.<br>本工具版权归作者个人所有，未经授权禁止复制、传播、修改或商用。</p>
+  </footer>
+</div>
+</body>
+</html>

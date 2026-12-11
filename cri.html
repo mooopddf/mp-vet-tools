@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6fbf8f">
+<title>MP的CRI · 恒速输液计算</title>
+<style>
+  :root{
+    --bg:#eef4ef; --card:#fff; --ink:#1d2a24; --muted:#7d8d84; --line:#dbe6de;
+    --accent:#6fbf8f; --accent-deep:#2f7a52; --accent-soft:#e8f5ed; --warn:#b4451f;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#101613; --card:#18211c; --ink:#e8f1eb; --muted:#8ea096; --line:#26332c;
+      --accent:#6fbf8f; --accent-deep:#9fe3bb; --accent-soft:#14261b; --warn:#ff9b73; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,system-ui,"PingFang SC",sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:640px;margin:0 auto;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  header{background:var(--accent);color:#0f2a1a;padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
+  header h1{margin:0;font-size:20px;letter-spacing:1px}
+  header p{margin:3px 0 0;font-size:12px;opacity:.75}
+  .page{padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(20,40,30,.06)}
+  .card.tight{display:flex;flex-direction:column;gap:10px}
+  .lbl{font-size:15px;font-weight:700;letter-spacing:.2px}
+  .tiny{font-size:11px;color:var(--muted)}
+  .unit{font-size:13px;color:var(--muted)}
+  .rowHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .twoCol{display:flex;gap:10px}
+  .twoCol .col{flex:1 1 0;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .seg{display:inline-flex;background:var(--accent-soft);border-radius:10px;padding:3px;gap:2px}
+  .segBtn{border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;
+    padding:7px 14px;border-radius:8px;min-height:34px;cursor:pointer}
+  .segBtn.on{background:var(--card);color:var(--accent-deep);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .box{width:100%;border:1.5px solid var(--line);border-radius:11px;background:transparent;
+    color:var(--ink);font-family:inherit;font-size:16px;padding:10px 12px;min-height:44px}
+  .box::placeholder{color:var(--muted);font-size:14px}
+  .box:focus{outline:none;border-color:var(--accent)}
+  .presets{display:flex;gap:8px}
+  .pill{flex:1;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:11px;
+    padding:11px 4px;font-size:15px;font-family:inherit;min-height:44px;cursor:pointer}
+  .pill.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep);font-weight:700}
+  .chipWrap{display:flex;flex-wrap:wrap;gap:8px}
+  .chipWrap.drugs{margin-top:2px}
+  .chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:20px;
+    padding:9px 14px;font-size:14px;font-family:inherit;min-height:40px;cursor:pointer}
+  .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep);font-weight:700}
+  .customFields{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+  .fRow{display:flex;align-items:center;gap:8px}
+  .fRow .fl{font-size:14px;color:var(--muted);width:62px;flex:0 0 auto}
+  .concs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pill.wide{width:100%}
+  .doseCols{align-items:flex-start}
+  .doseBox{display:flex;align-items:center;gap:6px}
+  .doseInput{flex:1 1 auto;min-width:0;border:1.5px solid var(--line);border-radius:11px;background:transparent;
+    color:var(--ink);font-family:inherit;font-size:17px;padding:10px;min-height:44px}
+  .doseInput:focus{outline:none;border-color:var(--accent)}
+  .unitBtn{flex:0 0 auto;border:0;background:transparent;color:var(--muted);font-family:inherit;
+    font-size:12px;padding:4px 2px;white-space:nowrap;cursor:pointer}
+  .range{font-size:11px;color:var(--muted);line-height:1.4}
+  .noteBar{margin:2px 0 0;background:#fdf3e2;color:#7a5218;border-radius:10px;padding:10px 12px;
+    font-size:13px;line-height:1.5}
+  @media (prefers-color-scheme: dark){ .noteBar{background:#2a2113;color:#f0cf9a} }
+  .err{margin:0;background:#fde8e4;color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;display:none}
+  @media (prefers-color-scheme: dark){ .err{background:#2c1712} }
+  .resultCard{text-align:center}
+  .pump{font-size:60px;font-weight:800;color:var(--accent-deep);line-height:1.05;letter-spacing:-1px;
+    font-variant-numeric:tabular-nums}
+  .pumpLbl{font-size:13px;color:var(--muted);margin-top:2px}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .cell{background:var(--accent-soft);border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;gap:4px}
+  .cell b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;word-break:break-all}
+  .cell span{font-size:12px;color:var(--muted)}
+  button.go{width:100%;margin-top:14px;border:0;border-radius:22px;background:var(--accent);color:#0f2a1a;
+    font-size:17px;font-weight:700;padding:13px;min-height:48px;font-family:inherit;cursor:pointer}
+  button.go:disabled{opacity:.45}
+  button.go.small{width:auto;padding:11px 24px;font-size:15px;min-height:44px;margin:0}
+  .foot{margin:0 4px;font-size:11px;line-height:1.5;color:var(--muted)}
+  .mask{position:fixed;inset:0;background:rgba(10,20,15,.42);display:none;align-items:flex-end;z-index:20}
+  .mask.on{display:flex}
+  .sheet{width:100%;max-width:640px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;
+    padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+  .sheetTitle{margin:0 0 12px;font-size:18px}
+  .sheetBody{margin:0;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.8;
+    white-space:pre-wrap;word-break:break-all;background:var(--bg);border-radius:12px;padding:14px;
+    user-select:text;-webkit-user-select:text}
+  .sheetBtns{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+  .ghost{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:22px;
+    padding:11px 24px;font-size:15px;min-height:44px;font-family:inherit;cursor:pointer}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>MP的CRI</h1>
+    <p>犬猫 · 按体重与时间换算泵速、药液量与稀释液</p>
+  </header>
+
+  <div class="page">
+    <section class="card tight">
+      <div class="twoCol">
+        <div class="col">
+          <span class="lbl">物种</span>
+          <div class="seg">
+            <button class="segBtn on" id="spDog">犬</button>
+            <button class="segBtn" id="spCat">猫</button>
+          </div>
+        </div>
+        <div class="col">
+          <span class="lbl">体重</span>
+          <input class="box" id="w" inputmode="decimal" placeholder="请输入 KG" value="10">
+        </div>
+      </div>
+    </section>
+
+    <section class="card tight">
+      <div class="rowHead">
+        <span class="lbl">持续时间</span>
+        <div class="seg">
+          <button class="segBtn on" id="duH">小时</button>
+          <button class="segBtn" id="duM">分钟</button>
+        </div>
+      </div>
+      <input class="box" id="dur" inputmode="decimal" placeholder="请输入持续时间" value="14">
+    </section>
+
+    <section class="card tight">
+      <span class="lbl">稀释后总体积(mL)</span>
+      <div class="presets" id="vols"></div>
+      <input class="box" id="volCustom" inputmode="decimal" placeholder="请输入自定义数值">
+    </section>
+
+    <section class="card tight">
+      <div class="rowHead">
+        <span class="lbl">所需药物</span>
+        <span class="tiny">找不到对应药物？点右侧自定义</span>
+      </div>
+      <div class="chipWrap" id="cats"></div>
+      <div class="chipWrap drugs" id="drugs"></div>
+      <div class="customFields hidden" id="customFields">
+        <div class="fRow">
+          <span class="fl">药物名称</span>
+          <input class="box" id="cName" placeholder="选填">
+        </div>
+        <div class="fRow">
+          <span class="fl">浓度 *</span>
+          <input class="box" id="cConc" inputmode="decimal" placeholder="请输入对应浓度">
+          <span class="unit">mg/mL</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card tight" id="concCard">
+      <span class="lbl">选择对应药物浓度</span>
+      <div class="concs" id="concs"></div>
+    </section>
+
+    <section class="card tight">
+      <div class="twoCol doseCols">
+        <div class="col">
+          <span class="lbl">CRI 恒速剂量</span>
+          <div class="doseBox">
+            <input class="doseInput" id="cri" inputmode="decimal" placeholder="必填" value="25">
+            <button class="unitBtn" id="criUnitBtn">µg/kg/min ⇄</button>
+          </div>
+          <span class="range" id="criRange"></span>
+        </div>
+        <div class="col">
+          <span class="lbl">负荷剂量</span>
+          <div class="doseBox">
+            <input class="doseInput" id="load" inputmode="decimal" placeholder="选填" value="1">
+            <button class="unitBtn" id="loadUnitBtn">mg/kg ⇄</button>
+          </div>
+          <span class="range" id="loadRange"></span>
+        </div>
+      </div>
+      <p class="noteBar" id="note"></p>
+      <p class="err" id="err">动物体重（必填）；给药持续时间（必填）；药物浓度（必填）</p>
+    </section>
+
+    <section class="card resultCard">
+      <div class="pump" id="pump">—</div>
+      <div class="pumpLbl">输液泵速度(mL/h)</div>
+      <div class="grid4">
+        <div class="cell"><b id="criMl">—</b><span>CRI 药液量</span></div>
+        <div class="cell"><b id="dilMl">—</b><span>稀释液量</span></div>
+        <div class="cell"><b id="loadMl">—</b><span>负荷推注量</span></div>
+        <div class="cell"><b id="curDrug">—</b><span>当前药物</span></div>
+      </div>
+      <button class="go" id="go">生成配泵单</button>
+    </section>
+
+    <p class="foot">剂量参考值按常见文献与院内方案预填，可自行修改；配药前请对照药物说明书与本院规程核对。本工具仅作计算辅助。</p>
+  </div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="sheet">
+    <h3 class="sheetTitle">配泵单</h3>
+    <pre class="sheetBody" id="sheetBody"></pre>
+    <div class="sheetBtns">
+      <button class="ghost" id="close">关闭</button>
+      <button class="go small" id="copy">复制</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const UNITS = ['µg/kg/min','µg/kg/h','mg/kg/h','mg/kg/min'];
+const TO_MGKH = {'µg/kg/min':0.06,'µg/kg/h':0.001,'mg/kg/h':1,'mg/kg/min':60};
+const VOLS = [50,100,200,250];
+
+const DRUGS = [
+  { id:'lidocaine', cat:'抗心律失常药', name:'利多卡因', concs:[3,6,20,50],
+    cri:{unit:'µg/kg/min', dog:[25,50], cat:[10,25], def:{dog:25,cat:10}},
+    load:{unit:'mg/kg', dog:[1,2], cat:[0.5,1], def:{dog:1,cat:0.5}},
+    note:'猫易发心脏毒性，慎用；稀释液可用 5% 葡萄糖。快速推注可致低血压与心律失常。' },
+  { id:'butorphanol', cat:'阿片类镇痛药', name:'布托啡诺', concs:[1,2,10],
+    cri:{unit:'µg/kg/h', dog:[100,400], cat:[100,400], def:{dog:200,cat:200}},
+    load:{unit:'mg/kg', dog:[0.1,0.4], cat:[0.1,0.4], def:{dog:0.2,cat:0.2}},
+    note:'镇咳、内脏痛为主；大剂量可致镇静与呼吸抑制。' },
+  { id:'fentanyl', cat:'阿片类镇痛药', name:'芬太尼', concs:[50],
+    cri:{unit:'µg/kg/h', dog:[2,10], cat:[2,10], def:{dog:5,cat:5}},
+    load:{unit:'µg/kg', dog:[2,5], cat:[2,5], def:{dog:3,cat:3}},
+    note:'强效镇痛，注意呼吸抑制；与镇静药合用需减量。' },
+  { id:'dexmedetomidine', cat:'镇静/麻醉药', name:'多咪静', concs:[0.5],
+    cri:{unit:'µg/kg/h', dog:[0.5,3], cat:[0.25,1.5], def:{dog:1,cat:0.5}},
+    load:{unit:'µg/kg', dog:[0.5,3], cat:[0.25,1.5], def:{dog:1,cat:0.5}},
+    note:'右美托咪定；可致心动过缓与血压变化，心血管病动物慎用。' },
+  { id:'propofol', cat:'镇静/麻醉药', name:'丙泊酚/阿法沙龙', concs:[10],
+    cri:{unit:'mg/kg/min', dog:[0.05,0.4], cat:[0.05,0.3], def:{dog:0.2,cat:0.15}},
+    load:{unit:'mg/kg', dog:[1,6], cat:[1,5], def:{dog:3,cat:2}},
+    note:'持续输注易蓄积，注意呼吸与循环抑制；丙泊酚禁用于有过敏史动物。' },
+  { id:'ketamine', cat:'镇静/麻醉药', name:'氯胺酮', concs:[50,100],
+    cri:{unit:'mg/kg/h', dog:[0.1,0.6], cat:[0.1,0.6], def:{dog:0.3,cat:0.3}},
+    load:{unit:'mg/kg', dog:[0.5,2], cat:[0.5,2], def:{dog:1,cat:1}},
+    note:'常用于与阿片类、苯二氮卓类配伍；单独使用易致肌张力增高。' },
+  { id:'dopamine', cat:'心血管药', name:'多巴胺', concs:[40],
+    cri:{unit:'µg/kg/min', dog:[1,10], cat:[1,10], def:{dog:5,cat:5}}, load:null,
+    note:'需稀释后泵入；外渗可致组织坏死，建议经中心静脉或大静脉。' },
+  { id:'dobutamine', cat:'心血管药', name:'多巴酚丁胺', concs:[12.5],
+    cri:{unit:'µg/kg/min', dog:[1,10], cat:[1,10], def:{dog:5,cat:5}}, load:null,
+    note:'正性肌力药；可致心动过速，输注中监测心率与心律。' },
+  { id:'norepinephrine', cat:'心血管药', name:'去甲肾上腺素', concs:[1],
+    cri:{unit:'µg/kg/min', dog:[0.05,0.5], cat:[0.05,0.5], def:{dog:0.1,cat:0.1}}, load:null,
+    note:'升压药，必须稀释并严密监测；外渗风险高。' },
+  { id:'furosemide', cat:'利尿/止吐/内分泌', name:'呋塞米（速尿）', concs:[10,50],
+    cri:{unit:'mg/kg/h', dog:[0.1,1], cat:[0.1,1], def:{dog:0.5,cat:0.5}},
+    load:{unit:'mg/kg', dog:[1,4], cat:[1,2], def:{dog:2,cat:1}},
+    note:'注意水电解质与肾功能；持续输注比单次推注更平稳。' }
+];
+
+const CUSTOM_CAT = '自定义药物';
+const CATS = Array.from(new Set(DRUGS.map(d=>d.cat))).concat(CUSTOM_CAT);
+
+const state = { species:'dog', w:'10', dur:'14', durUnit:'h', vol:50, volCustom:'',
+  cat:'抗心律失常药', drug:'lidocaine', conc:50, criUnit:'µg/kg/min', cri:'25',
+  loadUnit:'mg/kg', load:'1', custom:{name:'',conc:'',cri:'',criUnit:'µg/kg/min',load:'',loadUnit:'mg/kg'} };
+
+function $(id){ return document.getElementById(id); }
+function num(v){ const n=parseFloat(v); return isFinite(n)?n:NaN; }
+function fmt(n,d){ d=(d===undefined)?2:d; if(!isFinite(n)) return '—'; const p=Math.pow(10,d); return (Math.round(n*p+1e-9)/p).toFixed(d); }
+function fmtNum(n){ if(!isFinite(n)) return ''; return String(Math.round(n*1000)/1000); }
+function conv(v,from,to){ if(!isFinite(v)) return NaN; if(from===to) return v; return v*TO_MGKH[from]/TO_MGKH[to]; }
+function def(){ return DRUGS.find(d=>d.id===state.drug) || DRUGS[0]; }
+function isCustom(){ return state.cat === CUSTOM_CAT; }
+
+function activeDrug(){
+  const d = def();
+  if(isCustom()){
+    return { name: state.custom.name || '自定义药物', conc: num(state.custom.conc),
+      criUnit: state.custom.criUnit, criRange: null,
+      loadUnit: state.custom.loadUnit, loadRange: null, hasLoad: state.custom.load !== '',
+      note: '自定义药物：剂量与浓度由你填写，务必逐项核对。' };
+  }
+  return { name: d.name, conc: state.conc, criUnit: state.criUnit,
+    criRange: d.cri[state.species], loadUnit: state.loadUnit,
+    loadRange: d.load ? [conv(d.load[state.species][0], d.load.unit, state.loadUnit), conv(d.load[state.species][1], d.load.unit, state.loadUnit)] : null,
+    hasLoad: !!d.load, note: d.note };
+}
+
+function compute(){
+  const a = activeDrug();
+  const w = num(state.w), dv = num(state.dur);
+  const hours = state.durUnit === 'h' ? dv : dv/60;
+  const volume = state.vol === 'custom' ? num(state.volCustom) : state.vol;
+  const criV = isCustom() ? num(state.custom.cri) : num(state.cri);
+  const loadV = isCustom() ? num(state.custom.load) : num(state.load);
+  const rateMgH = conv(criV, a.criUnit, 'mg/kg/h');
+  const criMg = rateMgH * w * hours;
+  const criMl = criMg / a.conc;
+  const loadMg = loadV * w;
+  const loadMl = loadMg / a.conc;
+  const diluent = volume - (isFinite(criMl)? Math.round(criMl*100+1e-9)/100 : criMl);
+  const pump = volume / hours;
+  const ok = isFinite(w)&&w>0 && isFinite(hours)&&hours>0 && isFinite(a.conc)&&a.conc>0 && isFinite(rateMgH)&&rateMgH>0;
+  return { a, w, dv, hours, volume, criV, loadV, rateMgH, criMl, diluent, pump, loadMl, ok };
+}
+
+function renderSegs(){
+  $('spDog').className = 'segBtn' + (state.species==='dog'?' on':'');
+  $('spCat').className = 'segBtn' + (state.species==='cat'?' on':'');
+  $('duH').className = 'segBtn' + (state.durUnit==='h'?' on':'');
+  $('duM').className = 'segBtn' + (state.durUnit==='min'?' on':'');
+}
+
+function renderVols(){
+  const box = $('vols'); box.innerHTML = '';
+  VOLS.forEach(v=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='pill'+(state.vol===v?' on':''); b.textContent=v;
+    b.onclick=()=>{ state.vol=v; $('volCustom').value=''; renderVols(); update(); save(); };
+    box.appendChild(b);
+  });
+  $('volCustom').value = state.vol==='custom' ? state.volCustom : '';
+}
+
+function renderCats(){
+  const box=$('cats'); box.innerHTML='';
+  CATS.forEach(c=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='chip'+(state.cat===c?' on':''); b.textContent=c;
+    b.onclick=()=>{
+      state.cat=c;
+      if(c===CUSTOM_CAT){ renderAll(); return; }
+      const first = DRUGS.find(d=>d.cat===c);
+      if(first) pickDrug(first.id, c);
+    };
+    box.appendChild(b);
+  });
+}
+
+function renderDrugs(){
+  const box=$('drugs'); box.innerHTML='';
+  if(isCustom()){ box.style.display='none'; $('customFields').classList.remove('hidden'); }
+  else{
+    box.style.display='flex'; $('customFields').classList.add('hidden');
+    DRUGS.filter(d=>d.cat===state.cat).forEach(d=>{
+      const b=document.createElement('button');
+      b.type='button'; b.className='chip'+(state.drug===d.id?' on':''); b.textContent=d.name;
+      b.onclick=()=>pickDrug(d.id, d.cat);
+      box.appendChild(b);
+    });
+  }
+}
+
+function renderConcs(){
+  const card=$('concCard'), box=$('concs');
+  box.innerHTML='';
+  if(isCustom()){ card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  def().concs.forEach(c=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='pill wide'+(state.conc===c?' on':''); b.textContent=c+' mg/mL';
+    b.onclick=()=>{ state.conc=c; renderConcs(); update(); save(); };
+    box.appendChild(b);
+  });
+}
+
+function syncDoseInputs(){
+  const a=activeDrug();
+  $('cri').value = isCustom() ? state.custom.cri : state.cri;
+  $('criUnitBtn').textContent = a.criUnit + ' ⇄';
+  $('load').value = isCustom() ? state.custom.load : state.load;
+  $('loadUnitBtn').textContent = a.loadUnit + ' ⇄';
+  $('criRange').textContent = a.criRange ? ('参考范围：'+fmtNum(a.criRange[0])+'–'+fmtNum(a.criRange[1])+' '+a.criUnit) : '参考范围：自定义剂量';
+  $('loadRange').textContent = a.loadRange ? ('参考范围：'+fmtNum(a.loadRange[0])+'–'+fmtNum(a.loadRange[1])+' '+a.loadUnit) : '参考范围：自定义剂量';
+  $('note').textContent = a.note;
+}
+
+function update(){
+  const r=compute();
+  const a=r.a;
+  $('pump').textContent = fmt(r.pump);
+  $('criMl').textContent = fmt(r.criMl)+' mL';
+  $('dilMl').textContent = fmt(r.diluent)+' mL';
+  $('loadMl').textContent = a.hasLoad ? (fmt(r.loadMl)+' mL') : '—';
+  $('curDrug').textContent = a.name;
+  $('err').style.display = r.ok ? 'none' : 'block';
+  $('go').disabled = !r.ok;
+}
+
+function renderAll(){
+  renderSegs(); renderVols(); renderCats(); renderDrugs(); renderConcs(); syncDoseInputs(); update(); save();
+}
+
+function pickDrug(id, cat){
+  const d=DRUGS.find(x=>x.id===id);
+  if(!d) return;
+  state.drug=id; state.cat=cat||d.cat;
+  state.conc=d.concs[0];
+  state.criUnit=d.cri.unit;
+  state.cri=String(d.cri.def[state.species]);
+  if(d.load){ state.loadUnit=d.load.unit; state.load=String(d.load.def[state.species]); }
+  else { state.load=''; }
+  renderAll();
+}
+
+function cycleCriUnit(){
+  if(isCustom()){
+    const i=UNITS.indexOf(state.custom.criUnit);
+    const next=UNITS[(i+1)%UNITS.length];
+    const v=num(state.custom.cri);
+    if(isFinite(v)) state.custom.cri=fmtNum(conv(v,state.custom.criUnit,next));
+    state.custom.criUnit=next;
+  } else {
+    const i=UNITS.indexOf(state.criUnit);
+    const next=UNITS[(i+1)%UNITS.length];
+    const v=num(state.cri);
+    if(isFinite(v)) state.cri=fmtNum(conv(v,state.criUnit,next));
+    state.criUnit=next;
+  }
+  syncDoseInputs(); update(); save();
+}
+
+function cycleLoadUnit(){
+  if(isCustom()){
+    const next = state.custom.loadUnit==='mg/kg' ? 'µg/kg' : 'mg/kg';
+    const v=num(state.custom.load);
+    if(isFinite(v)) state.custom.load=fmtNum(v*1000);
+    state.custom.loadUnit=next;
+  } else {
+    const next = state.loadUnit==='mg/kg' ? 'µg/kg' : 'mg/kg';
+    const v=num(state.load);
+    if(isFinite(v)) state.load=fmtNum(v*1000);
+    state.loadUnit=next;
+  }
+  syncDoseInputs(); update(); save();
+}
+
+function summaryText(){
+  const r=compute(), a=r.a;
+  const lines=[
+    '物种：'+(state.species==='dog'?'犬':'猫')+'　体重：'+fmt(r.w,2)+' kg',
+    '持续时间：'+fmt(r.dv,2)+(state.durUnit==='h'?' 小时':' 分钟')+'　稀释后总体积：'+fmt(r.volume,2)+' mL',
+    '药物：'+a.name+'　浓度：'+fmt(a.conc,2)+' mg/mL',
+    'CRI 剂量：'+r.criV+' '+a.criUnit
+  ];
+  if(a.hasLoad) lines.push('负荷剂量：'+r.loadV+' '+a.loadUnit);
+  lines.push('输液泵速度：'+fmt(r.pump)+' mL/h');
+  lines.push('CRI 药液量：'+fmt(r.criMl)+' mL　稀释液量：'+fmt(r.diluent)+' mL');
+  if(a.hasLoad) lines.push('负荷推注量：'+fmt(r.loadMl)+' mL');
+  return lines.join('\n');
+}
+
+function save(){ try{ localStorage.setItem('cri-calc-share-v3', JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    const raw=localStorage.getItem('cri-calc-share-v3');
+    if(raw){ const s=JSON.parse(raw); Object.assign(state, s); if(!s.custom) state.custom={name:'',conc:'',cri:'',criUnit:'µg/kg/min',load:'',loadUnit:'mg/kg'}; }
+  }catch(e){}
+}
+
+function bind(){
+  $('spDog').onclick=()=>{ state.species='dog'; if(!isCustom()){ const d=def(); state.cri=String(d.cri.def.dog); if(d.load) state.load=String(d.load.def.dog); } syncDoseInputs(); renderSegs(); update(); save(); };
+  $('spCat').onclick=()=>{ state.species='cat'; if(!isCustom()){ const d=def(); state.cri=String(d.cri.def.cat); if(d.load) state.load=String(d.load.def.cat); } syncDoseInputs(); renderSegs(); update(); save(); };
+  $('duH').onclick=()=>{ state.durUnit='h'; renderSegs(); update(); save(); };
+  $('duM').onclick=()=>{ state.durUnit='min'; renderSegs(); update(); save(); };
+  $('w').oninput=e=>{ state.w=e.target.value; update(); save(); };
+  $('dur').oninput=e=>{ state.dur=e.target.value; update(); save(); };
+  $('volCustom').oninput=e=>{ state.vol='custom'; state.volCustom=e.target.value; renderVols(); update(); save(); };
+  $('cri').oninput=e=>{ if(isCustom()) state.custom.cri=e.target.value; else state.cri=e.target.value; update(); save(); };
+  $('load').oninput=e=>{ if(isCustom()) state.custom.load=e.target.value; else state.load=e.target.value; update(); save(); };
+  $('criUnitBtn').onclick=cycleCriUnit;
+  $('loadUnitBtn').onclick=cycleLoadUnit;
+  $('cName').oninput=e=>{ state.custom.name=e.target.value; syncDoseInputs(); update(); save(); };
+  $('cConc').oninput=e=>{ state.custom.conc=e.target.value; update(); save(); };
+  $('go').onclick=()=>{ $('sheetBody').textContent=summaryText(); $('mask').classList.add('on'); };
+  $('close').onclick=()=>$('mask').classList.remove('on');
+  $('mask').onclick=e=>{ if(e.target===$('mask')) $('mask').classList.remove('on'); };
+  $('copy').onclick=async()=>{
+    try{ await navigator.clipboard.writeText(summaryText()); $('copy').textContent='已复制'; }
+    catch(e){ $('sheetBody').textContent=summaryText()+'\n\n（长按上面的文字复制）'; }
+    setTimeout(()=>{ $('copy').textContent='复制'; },1500);
+  };
+}
+
+function init(){
+  load();
+  $('w').value=state.w;
+  $('dur').value=state.dur;
+  $('cName').value=state.custom.name||'';
+  $('cConc').value=state.custom.conc||'';
+  bind();
+  renderAll();
+}
+
+init();
+</script>
+<footer class="cpy"><p>Copyright © 2026 MP. All Rights Reserved.<br/>本工具版权归作者个人所有，未经授权禁止复制、传播、修改或商用。</p></footer>
+<style>.cpy{padding:16px 18px calc(28px + env(safe-area-inset-bottom));text-align:center;font-size:11px;line-height:1.7;color:#8a99a8}</style>
+</body>
+</html>
