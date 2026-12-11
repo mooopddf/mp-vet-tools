@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MP的病典 · 犬猫常见病科普</title>
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#fff; --ink:#241f1a; --muted:#7c726a; --line:#e7e0d6;
+    --accent:#8b5e3c; --accent2:#b57a4e; --warn:#b4571f; --good:#3f7a56;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14100d; --card:#1e1915; --ink:#f0e9e1; --muted:#a2978c; --line:#2f2720;
+      --accent:#c98d5e; --accent2:#e0aa78; --warn:#e08a4e; --good:#6fb98a; }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,system-ui,"PingFang SC",sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{padding:14px 14px calc(28px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+  h1{margin:0;font-size:22px;letter-spacing:-.3px}
+  .sub{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .back{border:0;background:var(--card);color:var(--accent);border-radius:10px;padding:8px 12px;
+    font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);display:none}
+  .search{display:flex;gap:8px;margin-bottom:10px}
+  .search input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;background:var(--card);
+    color:var(--ink);font:inherit;font-size:16px;padding:11px 13px;min-height:46px}
+  .search input:focus{outline:none;border-color:var(--accent)}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;
+    padding:8px 13px;font:inherit;font-size:13px;min-height:36px;white-space:nowrap}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .count{font-size:12px;color:var(--muted);margin:2px 2px 10px}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;
+    width:100%;font:inherit;color:inherit;display:block}
+  .card:active{transform:scale(.995)}
+  .card .row1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .card b{font-size:16px}
+  .card .en{font-size:11.5px;color:var(--muted)}
+  .tag{font-size:10.5px;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  .one{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--muted)}
+  .meta{margin-top:8px;display:flex;gap:10px;font-size:11px;color:var(--muted)}
+  .meta .ok{color:var(--good)}
+  .sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+  .sec h2{margin:0 0 8px;font-size:14px;color:var(--accent);letter-spacing:.02em}
+  .sec p{margin:0 0 8px;font-size:14px;line-height:1.7}
+  .sec ul{margin:0;padding-left:18px}
+  .sec li{font-size:13.5px;line-height:1.7;margin-bottom:5px}
+  .warnbox{border-left:3px solid var(--warn);background:rgba(180,87,31,.07);border-radius:0 10px 10px 0;padding:10px 12px;margin:0 0 10px}
+  .warnbox p{margin:0;font-size:13px;line-height:1.65}
+  .src a{color:var(--accent);text-decoration:underline;word-break:break-all}
+  .src li{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .disc{font-size:11.5px;line-height:1.7;color:var(--muted);margin:16px 2px 0;padding:12px;
+    border:1px dashed var(--line);border-radius:12px}
+  .copy{font-size:10.5px;line-height:1.6;color:var(--muted);text-align:center;margin:14px 0 0;opacity:.9}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 10px}
+  .hidden{display:none!important}
+  .detail h1{font-size:20px;margin:0}
+  .detail .en{font-size:12px;color:var(--muted);margin-top:4px}
+  .badge{display:inline-block;font-size:10.5px;color:#fff;background:var(--accent);border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="view-home">
+    <header class="top">
+      <div>
+        <h1>MP的病典</h1>
+        <p class="sub">犬猫常见病科普：为什么会得、会有什么表现、怎么确诊、怎么治。每条都标来源。</p>
+      </div>
+    </header>
+
+    <div class="search"><input id="q" type="search" placeholder="搜病名、症状，如 黄疸、多饮、贫血"></div>
+    <div class="chips" id="cats"></div>
+    <p class="count" id="count"></p>
+    <div class="list" id="list"></div>
+
+    <p class="disc">
+      本页是科普资料，依据默克兽医手册（MSD Veterinary Manual）专业版词条整理，每条标注原文链接与审校日期。
+      疾病诊断与用药必须由执业兽医完成，页面内容不能替代面诊、化验和影像检查；用药剂量请以药品说明书和主诊兽医方案为准。
+    </p>
+    <p class="copy">Copyright © 2026 MP. All Rights Reserved.<br>本工具版权归作者个人所有，未经授权禁止复制、传播、修改或商用。</p>
+  </div>
+
+  <div id="view-detail" class="detail hidden"></div>
+</div>
+
+<script>
+const SRC_MSD = 'https://www.msdvetmanual.com';
+
+/* 数据来源：默克兽医手册专业版，逐条对应原文页面 */
+const DISEASES = [
+  {
+    cn:'贫血', en:'Anemia', cat:'血液',
+    one:'红细胞数、血红蛋白或 PCV 绝对下降；关键不是「贫不贫血」，而是查清为什么会贫血。',
+    causes:[
+      '失血：外伤、脾脏肿瘤破裂、凝血异常、胃肠溃疡、寄生虫',
+      '溶血：免疫介导、氧化损伤（海因茨小体）、血液寄生虫',
+      '生成不足：促红细胞生成素减少、骨髓病变',
+      '急性失血或溶血的头几天，化验看起来可能「不再生」，要等 3–5 天才出现再生反应'
+    ],
+    signs:[
+      '急性：心动过速、黏膜苍白、脉搏强弱不定、低血压；快速失血超过约 1/3 血容量可休克甚至死亡',
+      '慢性：嗜睡、虚弱、厌食，症状反而更模糊',
+      '溶血时可出现黄疸；脾大、腹围增大、心杂音取决于病因'
+    ],
+    diag:[
+      '血常规 + 网织红细胞 + 血涂片：犬绝对网织红 > 6 万/µL、猫聚集型 > 5 万/µL 提示再生',
+      '校正网织红百分比 > 1% 提示再生；MCV 增大、MCHC 降低也支持再生',
+      '血浆总蛋白：失血常偏低；溶血或生成不足时正常或偏高',
+      '不明原因的非再生性贫血需要骨髓穿刺/活检',
+      '怀疑溶血查自身凝集、Coombs；怀疑感染查 FeLV、埃立克体、巴贝斯虫等'
+    ],
+    treat:[
+      '先稳定：补液、供氧、必要时输血，同时找出血点或溶血原因',
+      '治疗主线是处理病因，贫血本身多为支持治疗'
+    ],
+    meds:['具体升红细胞、止血、驱虫用药见「MP的药典」，剂量按说明书与主诊兽医方案'],
+    prevent:['按时驱虫与疫苗；收好洋葱、对乙酰氨基酚等氧化性毒物；定期体检看血常规'],
+    note:'急性失血的动物，PCV 在头几小时可能还「正常」，别因为一次化验就排除大出血。',
+    src:[{t:'Overview of Anemia in Animals · MSD 兽医手册',u:SRC_MSD+'/circulatory-system/anemia/overview-of-anemia-in-animals',rev:'2024-07 审校'}]
+  },
+  {
+    cn:'胰腺炎', en:'Pancreatitis', cat:'消化',
+    one:'犬猫常见、常找不到明确原因；猫的症状很不典型，容易漏诊。',
+    causes:[
+      '多数病例为特发性，查不到明确病因',
+      '犬：饮食不当是常见诱因；严重高甘油三酯（多指 ≥500 mg/dL）是风险因素',
+      '猫：常与肝脏、小肠疾病同时存在，三者合并称「三体炎」',
+      '按病理分急性与慢性，但临床上很难区分，要靠组织病理'
+    ],
+    signs:[
+      '犬重症：厌食、呕吐、虚弱、腹痛、脱水、腹泻',
+      '猫更不典型：厌食、嗜睡、脱水、体重下降、低体温、呕吐、黄疸、发热、腹痛',
+      '轻症可能完全没有明显表现，或只有轻度厌食、嗜睡、腹泻'
+    ],
+    diag:[
+      '没有单一指标能确诊，要结合病史、体检、化验和影像',
+      '血常规与生化多反映炎症或并发症，不具特异性',
+      '腹部 X 线主要用于排除其他急腹症；超声更有帮助',
+      '犬猫胰腺特异性脂肪酶（cPL/fPL）可作为辅助'
+    ],
+    treat:[
+      '补液是基础：按脱水程度在 4–8 小时内补足，再加维持量与ongoing 丢失',
+      '镇痛、止吐、营养支持（能耐受就尽早肠内营养）',
+      '抗菌药对胰腺炎价值存疑，不常规使用',
+      '仅当呕吐无法控制时才考虑禁食',
+      '犬可用 fuzapladib sodium；慢性病例可考虑免疫抑制治疗'
+    ],
+    meds:['止吐、镇痛、补液用药见「MP的药典」；人用止吐药在猫犬的剂量需按兽医方案'],
+    prevent:['避免暴食高脂食物；控制体重与血脂；有反复呕吐腹痛及时就诊'],
+    note:'猫胰腺炎常没有呕吐，只有厌食和嗜睡，别等出现典型症状。',
+    src:[{t:'Pancreatitis in Dogs and Cats · MSD 兽医手册',u:SRC_MSD+'/digestive-system/the-exocrine-pancreas/pancreatitis-in-dogs-and-cats',rev:'专业版词条'}]
+  },
+  {
+    cn:'糖尿病', en:'Diabetes Mellitus', cat:'内分泌',
+    one:'胰岛素分泌不足或作用不足，典型表现是多饮多尿多食还掉体重。',
+    causes:[
+      '胰岛细胞被破坏：犬多为免疫介导或重症胰腺炎；猫多为淀粉样变',
+      '慢性复发性胰腺炎导致内分泌与外分泌细胞逐渐被纤维组织替代',
+      '胰岛素抵抗继发：库欣综合征、长期使用糖皮质激素'
+    ],
+    signs:[
+      '多尿、多饮、多食、体重下降、虚弱',
+      '犬常见白内障；猫常见糖尿病性神经病变',
+      '部分犬、多达一半的猫反而食欲下降',
+      '抵抗力下降，容易反复泌尿道、皮肤、呼吸道感染'
+    ],
+    diag:[
+      '持续高血糖 + 尿糖是诊断基础（犬肾糖阈约 180 mg/dL，猫约 280 mg/dL）',
+      '猫应激性高血糖常见，需要多次血尿样本；果糖胺可帮助区分',
+      '排查可诱发糖尿病的药物与疾病（如库欣、胰腺炎）'
+    ],
+    treat:[
+      '胰岛素是基础，配合饮食管理与减重；单靠饮食控制不住',
+      '猫可用口服降糖药提高缓解率',
+      '需要主人配合做家庭监测，长期成败很大程度取决于此',
+      '犬起始常用 NPH 或 lente 胰岛素，起始剂量约 0.25–0.5 U/kg，具体按原文与兽医方案调整'
+    ],
+    meds:['胰岛素与口服降糖药必须由兽医开具并调整剂量，不要自行换算'],
+    prevent:['控制体重、避免长期高热量饮食；老年猫定期查血糖与尿糖'],
+    note:'糖尿病猫有缓解可能，早期规范治疗很重要；不要因为「看起来还好」就停药。',
+    src:[{t:'Diabetes Mellitus in Dogs and Cats · MSD 兽医手册',u:SRC_MSD+'/endocrine-system/the-pancreas/diabetes-mellitus-in-dogs-and-cats',rev:'专业版词条'}]
+  },
+  {
+    cn:'甲状腺功能亢进（猫）', en:'Hyperthyroidism', cat:'内分泌',
+    one:'老年猫常见，吃得多还掉体重，是典型信号。',
+    causes:[
+      '猫：功能性甲状腺腺瘤或腺瘤样增生，约 70% 累及双侧',
+      '犬：多为甲状腺癌，猫罕见',
+      '医源性：左甲状腺素补充过量',
+      '饮食性：长期喂含甲状腺组织的生食'
+    ],
+    signs:[
+      '多见于 7 岁以上猫：多动、频繁叫、食欲好但体重下降',
+      '呕吐、大便量多、多尿多饮',
+      '可摸到甲状腺结节；心动过速、呼吸增快',
+      '少数猫表现淡漠型：厌食、嗜睡、无精打采，但仍在掉体重'
+    ],
+    diag:[
+      '血清总 T4 升高可确诊；约 5%–10% 的患病猫 T4 正常，需要进一步检查',
+      'ALT 与 ALP 常升高；必须同时评估肾功能',
+      '体检触诊甲状腺结节有提示意义，但不是决定性证据'
+    ],
+    treat:[
+      '放射碘治疗是首选治愈手段，需到专门中心并住院',
+      '甲巯咪唑长期口服或透皮，起始约 1.25–2.5 mg/只、每 12 小时，作为单独治疗需终身用药',
+      '终身碘限制饮食',
+      '甲状腺切除手术'
+    ],
+    meds:['甲巯咪唑按「只」给药而不是按体重，剂量调整必须复查 T4 与血常规'],
+    prevent:['老年猫每年体检加查 T4；避免长期喂含甲状腺组织的生食'],
+    note:'甲亢会掩盖慢性肾病，治疗后肾功能可能「突然变差」，所以治疗前后都要查肾指标。',
+    src:[{t:'Hyperthyroidism in Animals · MSD 兽医手册',u:SRC_MSD+'/endocrine-system/the-thyroid-gland/hyperthyroidism-in-animals',rev:'专业版词条'}]
+  },
+  {
+    cn:'骨关节炎', en:'Osteoarthritis', cat:'骨科',
+    one:'不是「老了正常」，是慢性疼痛，能治也能管。',
+    causes:[
+      '犬：常与遗传性骨骼构型异常有关，关节退变可能很早就开始',
+      '猫：机制尚不清楚，与骨骼构型关系不大（缅因猫髋关节发育不良除外）',
+      '也可由创伤、感染、免疫介导性疾病引起',
+      '关节软骨进行性磨损：软骨裂隙变薄、关节积液、骨赘形成'
+    ],
+    signs:[
+      '活动减少、不愿跳、起身困难、跛行等表现，需结合体检判断',
+      '猫常表现为不再跳高、躲藏、被毛变差，容易被误认为「性格变了」'
+    ],
+    diag:[
+      'X 线：关节积液、关节周围软组织肿胀、骨赘、软骨下骨硬化、关节间隙变窄',
+      '关节穿刺可能无异常或仅有轻微改变',
+      '步态分析、测力台可提供客观数据',
+      '治疗依据临床症状，而不是只看片子'
+    ],
+    treat:[
+      '按 AAHA 疼痛管理指南与 WSAVA 全球疼痛指南评估与管理',
+      '犬可按 COAST 分期选择方案，强调多模式镇痛与体重管理',
+      '疼痛评估要定期复评，不能只开一次药'
+    ],
+    meds:['非甾体抗炎药是主力，但有胃肠、肝肾风险，见「MP的药典」并遵医嘱'],
+    prevent:['控制体重；幼犬避免过度跳跃与不当运动；大型犬关注髋肘关节筛查'],
+    note:'猫的骨关节炎比想象中常见，长期被当成「老了不爱动」。',
+    src:[{t:'Osteoarthritis in Dogs and Cats · MSD 兽医手册',u:SRC_MSD+'/musculoskeletal-system/osteoarthritis-in-dogs-and-cats/osteoarthritis-in-dogs-and-cats',rev:'专业版词条'}]
+  },
+  {
+    cn:'癫痫', en:'Epilepsy', cat:'神经',
+    one:'反复发作的癫痫不是「抽一下」这么简单，控制不好会越来越重。',
+    causes:[
+      '特发性：多为遗传性，或找不到明确原因',
+      '结构性：脑部退行性病变、先天异常、炎症、肿瘤、感染、外伤、脑血管意外',
+      '反应性发作：代谢紊乱或中毒引起，脑结构正常，纠正病因后通常消失，这类不算癫痫'
+    ],
+    signs:[
+      '一次发作分三期：前驱期（发作前数小时到数天的行为改变）、发作期、发作后期',
+      '发作后期表现为呆滞、来回走动、过度兴奋，常被主人误当成发作本身',
+      '全面性发作：突然意识丧失、四肢抽动、大小便失禁、瞳孔散大、叫声、流涎等',
+      '也有局灶性发作，或局灶继发全面化'
+    ],
+    diag:[
+      '最低检查：血常规、生化、尿检，用来排除代谢性或中毒性反应性发作',
+      '怀疑肿瘤或感染时加做胸部 X 线、腹部超声',
+      '排除颅外原因后，用 MRI 查颅内病变；脑脊液分析与病原 PCR 查炎症感染',
+      '脑电图可定位发作类型'
+    ],
+    treat:[
+      '核心是抗癫痫药（ASM），不能自行停药',
+      '控制不佳会出现丛集性发作、癫痫持续状态，甚至死亡',
+      '约三分之一的特发性癫痫对多种药耐药，需要联合非药物手段'
+    ],
+    meds:['苯巴比妥等抗癫痫药需监测血药浓度与肝功能，见「MP的药典」并遵医嘱'],
+    prevent:['避免近亲繁殖；发作记录时间与表现，复诊时给医生看'],
+    note:'发作超过 5 分钟或 24 小时内反复发作，是急诊，不是「等它自己停」。',
+    src:[{t:'Epilepsy in Small Animals · MSD 兽医手册',u:SRC_MSD+'/nervous-system/epilepsy-in-small-animals/epilepsy-in-small-animals',rev:'专业版词条'}]
+  },
+  {
+    cn:'细小病毒性肠炎', en:'Canine Parvovirus', cat:'传染病',
+    one:'幼犬最危险的急性肠道传染病之一，早治疗存活率能到九成以上。',
+    causes:[
+      '犬细小病毒（CPV），无包膜单链 DNA 病毒，被认为源自猫泛白细胞减少病毒',
+      '主要流行株为 CPV-2b，CPV-2c 也越来越常见',
+      '病毒偏好攻击快速分裂的细胞：小肠隐窝上皮、淋巴组织和骨髓',
+      '环境抵抗力极强：室内可存活至少 2 个月，室外避光避干燥可达数月甚至数年'
+    ],
+    signs:[
+      '感染后 5–7 天发病（范围 2–14 天）',
+      '初期不特异：嗜睡、厌食、发热；24–48 小时内进展为呕吐和出血性小肠腹泻',
+      '约 25% 的犬没有出血性腹泻',
+      '体检可见精神沉郁、发热、脱水、肠管扩张积液；腹痛要警惕肠套叠',
+      '重症可呈感染性休克：虚脱、毛细血管再充盈时间延长、脉弱、心动过速、低体温'
+    ],
+    diag:[
+      '年轻、未免疫或免疫不全的犬出现相应症状要高度怀疑，尤其是来自收容所或犬舍',
+      '多数出现中度到重度白细胞减少（淋巴细胞与中性粒细胞减少）',
+      '粪便抗原 ELISA 或病毒 PCR 确诊',
+      '低血糖、低白蛋白、电解质紊乱提示预后较差'
+    ],
+    treat:[
+      '立即隔离，严格防护，避免污染环境扩散',
+      '支持治疗：补液与电解质、止吐、营养支持、控制继发细菌感染',
+      '住院积极治疗存活率可超过 90%；门诊方案文献报告约 80%',
+      '单克隆抗体治疗可用'
+    ],
+    meds:['原文举例：马罗匹坦 1 mg/kg 皮下、每 24 小时按需；头孢维星 8 mg/kg 皮下一次。仅作示例，实际按兽医方案'],
+    prevent:['按时接种疫苗；病犬用品与环境彻底消毒（如 1:30 稀释漂白水、过氧化物类消毒剂）；新犬隔离观察'],
+    note:'病毒在环境里能活很久，光拖地不够，有机物要先清干净再消毒。',
+    src:[{t:'Canine Parvovirus Infection · MSD 兽医手册',u:SRC_MSD+'/digestive-system/infectious-diseases-of-the-gastrointestinal-tract-in-small-animals/canine-parvovirus-infection-parvoviral-enteritis-in-dogs',rev:'专业版词条'}]
+  }
+];
+
+const CATS = ['全部','血液','消化','内分泌','骨科','神经','传染病'];
+let cat = '全部', kw = '';
+
+const el = (id)=>document.getElementById(id);
+const esc = (s)=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderCats(){
+  el('cats').innerHTML = CATS.map(c=>`<button class="chip${c===cat?' on':''}" data-c="${c}">${c}</button>`).join('');
+}
+function filtered(){
+  const k = kw.trim();
+  return DISEASES.filter(d=>{
+    if(cat!=='全部' && d.cat!==cat) return false;
+    if(!k) return true;
+    const hay = [d.cn,d.en,d.one,d.cat,d.causes.join(' '),d.signs.join(' ')].join(' ');
+    return hay.indexOf(k)>=0;
+  });
+}
+function renderList(){
+  const list = filtered();
+  el('count').textContent = `共 ${list.length} 条 · 已收录 ${DISEASES.length} 种病`;
+  el('list').innerHTML = list.length ? list.map((d,i)=>`
+    <button class="card" data-i="${DISEASES.indexOf(d)}">
+      <span class="row1"><b>${esc(d.cn)}</b><span class="en">${esc(d.en)}</span><span class="tag">${esc(d.cat)}</span></span>
+      <p class="one">${esc(d.one)}</p>
+      <span class="meta"><span class="ok">✓ 已标来源</span><span>${d.src.length} 条出处</span></span>
+    </button>`).join('') : `<p class="empty">没找到，换个说法试试</p>`;
+}
+function openDetail(i){
+  const d = DISEASES[i];
+  const secs = [];
+  const ul = (arr)=>`<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  secs.push(`<div class="sec"><h2>是什么</h2><p>${esc(d.one)}</p></div>`);
+  secs.push(`<div class="sec"><h2>为什么会得</h2>${ul(d.causes)}</div>`);
+  secs.push(`<div class="sec"><h2>会有什么表现</h2>${ul(d.signs)}</div>`);
+  secs.push(`<div class="sec"><h2>怎么确诊</h2>${ul(d.diag)}</div>`);
+  secs.push(`<div class="sec"><h2>怎么治</h2>${ul(d.treat)}</div>`);
+  if(d.meds) secs.push(`<div class="sec"><h2>用药</h2><p>${esc(d.meds[0])}</p></div>`);
+  if(d.prevent) secs.push(`<div class="sec"><h2>怎么防</h2>${ul(d.prevent)}</div>`);
+  if(d.note) secs.push(`<div class="warnbox"><p><b>注意：</b>${esc(d.note)}</p></div>`);
+  secs.push(`<div class="sec src"><h2>来源</h2><ul>${d.src.map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener noreferrer">${esc(s.t)}</a> · ${esc(s.rev)}</li>`).join('')}</ul></div>`);
+
+  el('view-home').classList.add('hidden');
+  const v = el('view-detail');
+  v.classList.remove('hidden');
+  v.innerHTML = `
+    <button class="back" id="backBtn" style="display:inline-block;margin-bottom:12px">‹ 返回</button>
+    <h1><span class="badge">${esc(d.cat)}</span>${esc(d.cn)}</h1>
+    <div class="en">${esc(d.en)}</div>
+    <div style="height:12px"></div>
+    ${secs.join('')}
+    <p class="disc">以上内容整理自默克兽医手册专业版词条，仅供科普。诊断和治疗请交给执业兽医。</p>
+    <p class="copy">Copyright © 2026 MP. All Rights Reserved.<br>本工具版权归作者个人所有，未经授权禁止复制、传播、修改或商用。</p>`;
+  el('backBtn').onclick = closeDetail;
+  window.scrollTo(0,0);
+}
+function closeDetail(){
+  el('view-detail').classList.add('hidden');
+  el('view-home').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+el('q').addEventListener('input', e=>{ kw = e.target.value; renderList(); });
+el('cats').addEventListener('click', e=>{
+  const b = e.target.closest('.chip'); if(!b) return;
+  cat = b.dataset.c; renderCats(); renderList();
+});
+el('list').addEventListener('click', e=>{
+  const b = e.target.closest('.card'); if(!b) return;
+  openDetail(Number(b.dataset.i));
+});
+renderCats(); renderList();
+</script>
+</body>
+</html>
