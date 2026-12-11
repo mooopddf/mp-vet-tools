@@ -58,6 +58,17 @@
   .copy{font-size:10.5px;line-height:1.6;color:var(--muted);text-align:center;margin:14px 0 0;opacity:.9}
   .empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 10px}
   .hidden{display:none!important}
+  .seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:10px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;padding:9px 6px;border-radius:9px;min-height:38px}
+  .seg button.on{background:var(--accent);color:#fff}
+  .cause{padding:11px 0;border-bottom:1px dashed var(--line)}
+  .cause:last-child{border-bottom:0;padding-bottom:0}
+  .cause .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .cause b{font-size:14px}
+  .cause .goto{font-size:11.5px;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+  .cause p{margin:6px 0 0;font-size:13px;line-height:1.65}
+  .cause .lb{display:inline-block;font-size:10.5px;color:var(--accent);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-right:6px;vertical-align:1.5px;white-space:nowrap}
+  .sec ul.red li{color:var(--warn)}
   .detail h1{font-size:20px;margin:0}
   .detail .en{font-size:12px;color:var(--muted);margin-top:4px}
   .badge{display:inline-block;font-size:10.5px;color:#fff;background:var(--accent);border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:2px}
@@ -69,12 +80,17 @@
     <header class="top">
       <div>
         <h1>MP的病典</h1>
-        <p class="sub">犬猫常见病科普：为什么会得、会有什么表现、怎么确诊、怎么治。每条都标来源。</p>
+        <p class="sub">犬猫常见病科普：按病查能看为什么会得、怎么确诊、怎么治；按症状查能反着看这个表现可能是哪些病、还会有什么症状。每条都标来源。</p>
       </div>
     </header>
 
-    <div class="search"><input id="q" type="search" placeholder="搜病名、症状，如 黄疸、多饮、贫血"></div>
-    <div class="chips" id="cats"></div>
+    <div class="seg" id="seg">
+      <button data-m="disease" class="on">按病查</button>
+      <button data-m="symptom">按症状查</button>
+    </div>
+
+    <div class="search"><input id="q" type="search" placeholder="搜病名或症状，如 黄疸、多饮、贫血"></div>
+    <div id="catWrap"><div class="chips" id="cats"></div></div>
     <p class="count" id="count"></p>
     <div class="list" id="list"></div>
 
@@ -88,6 +104,1256 @@
   <div id="view-detail" class="detail hidden"></div>
 </div>
 
+<script id="signsData" type="application/json">
+[
+ {
+  "cn": "贫血",
+  "en": "Anemia",
+  "one": "红细胞、血红蛋白或 PCV 掉下来。重点不是「贫血」两个字，而是三选一：失血、溶血，还是骨髓造不出来。",
+  "why": [
+   "失血：外伤、脾脏或肝脏肿瘤破裂、凝血异常、胃肠溃疡或肿瘤、钩虫和跳蚤。",
+   "溶血：免疫介导（IMHA）、氧化损伤（洋葱、对乙酰氨基酚、锌）、血液寄生虫、输血反应。",
+   "生成不足：慢性肾病（促红细胞生成素不够）、慢性炎症或肿瘤、铁缺乏、骨髓病、内分泌病。",
+   "急性失血或溶血的头 3–5 天骨髓来不及反应，化验会显示「不再生」，别急着当成骨髓病。"
+  ],
+  "causes": [
+   {
+    "dx": "免疫介导性溶血性贫血（IMHA）",
+    "other": "黄疸、脾大、发热、尿色变深（血红蛋白尿），可能一两天内迅速虚弱",
+    "check": "血涂片找球形红细胞、生理盐水自身凝集试验、Coombs；同时筛查蜱传病和肿瘤",
+    "d": ""
+   },
+   {
+    "dx": "急性失血（外伤、脾脏肿瘤破裂）",
+    "other": "黏膜苍白、心跳快而弱、呼吸急、低血压甚至休克；脾破裂会腹围增大、腹部触痛",
+    "check": "先做腹部快速超声看有没有游离液体；血性腹水穿刺；同时监测 PCV 与总蛋白",
+    "d": ""
+   },
+   {
+    "dx": "胃肠道慢性失血（溃疡、肿瘤、钩虫）",
+    "other": "黑便或呕血、消瘦、食欲差；钩虫多见于幼犬，可能伴腹泻",
+    "check": "粪潜血、粪漂浮找虫卵、内镜；铁指标常呈小细胞低色素",
+    "d": ""
+   },
+   {
+    "dx": "凝血异常（鼠药中毒、DIC、血小板减少）",
+    "other": "皮下瘀斑、鼻出血、血尿、便血、打针的针眼一直渗血",
+    "check": "血小板计数、PT 与 aPTT；问清灭鼠药和抗凝药接触史",
+    "d": ""
+   },
+   {
+    "dx": "巴贝斯虫、猫血支原体",
+    "other": "发热、黄疸、脾大、深色尿；猫可能有打架或外出史",
+    "check": "血涂片找虫体、PCR；蜱媒病流行区要主动筛查",
+    "d": ""
+   },
+   {
+    "dx": "慢性肾病",
+    "other": "多饮多尿、口臭、食欲差、体重下降、呕吐",
+    "check": "肌酐、SDMA、尿比重、尿蛋白；这类贫血多为非再生性",
+    "d": ""
+   },
+   {
+    "dx": "慢性炎症或肿瘤（慢性病贫血）",
+    "other": "长期低烧、体重下降、摸到肿块、精神差",
+    "check": "血常规+生化+CRP，胸腹影像；这类贫血通常轻中度、非再生",
+    "d": ""
+   },
+   {
+    "dx": "骨髓疾病（再生障碍、白血病）",
+    "other": "全血细胞减少、发热、反复感染、点状出血",
+    "check": "血涂片加骨髓穿刺或活检；这种要尽快转诊",
+    "d": ""
+   },
+   {
+    "dx": "甲减、库欣综合征",
+    "other": "甲减是对称性脱毛、体重增加、怕冷；库欣是腹下垂、皮肤变薄、喘息",
+    "check": "T4 与 TSH、ACTH 刺激试验或低剂量地塞米松抑制试验",
+    "d": "库欣综合征"
+   }
+  ],
+  "red": [
+   "PCV 短时间内明显下降、呼吸急促，或牙龈白到发灰",
+   "虚弱倒地、心跳很快、摸不到有力的脉搏",
+   "黄疸突然加重、尿色像酱油",
+   "腹部膨大同时牙龈苍白——怀疑腹腔内出血，直接送急诊，可能要输血"
+  ],
+  "tests": [
+   "第一步：血常规 + 网织红细胞 + 血涂片，判断是「再生」还是「非再生」",
+   "再生 → 往失血和溶血查：凝血、腹部影像、粪检、寄生虫、自身凝集试验",
+   "非再生 → 往肾病、慢性炎症、骨髓查：生化、尿检、影像，必要时骨髓",
+   "同时看总蛋白：失血时常偏低；溶血或生成不足时通常正常或偏高"
+  ],
+  "src": [
+   {
+    "t": "Overview of Anemia in Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/circulatory-system/anemia/overview-of-anemia-in-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Regenerative Anemias in Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/circulatory-system/anemia/regenerative-anemias-in-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Nonregenerative Anemias in Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/circulatory-system/anemia/nonregenerative-anemias-in-animals",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "黄疸",
+  "en": "Jaundice / Icterus",
+  "one": "皮肤、牙龈、眼白发黄，本质是胆红素升高。分三关：溶血（肝前）、肝细胞受损（肝性）、胆道堵住（肝后）。",
+  "why": [
+   "肝前：红细胞大量破坏，胆红素生成超过肝脏处理能力。",
+   "肝性：肝细胞受损或胆汁排泌障碍，常见于脂肪肝、肝炎、中毒。",
+   "肝后：胆管或胆囊阻塞，胆汁排不出去。",
+   "猫黄疸尤其要警惕：肥胖猫只要几天不吃东西，就可能发展成脂肪肝。"
+  ],
+  "causes": [
+   {
+    "dx": "免疫介导性溶血性贫血",
+    "other": "黏膜苍白、脾大、发热、深色尿；黄疸和苍白同时出现是重要线索",
+    "check": "自身凝集试验、Coombs、血涂片；胆红素以间接胆红素升高为主",
+    "d": "贫血"
+   },
+   {
+    "dx": "猫脂肪肝（肝脂质沉积）",
+    "other": "肥胖猫突然不吃、呕吐、脱水、精神差，几天内出现黄疸",
+    "check": "腹部超声、肝酶与胆汁酸；有厌食史的胖猫要高度怀疑",
+    "d": ""
+   },
+   {
+    "dx": "胆管炎、胆囊炎、胆石",
+    "other": "呕吐、前腹疼痛、发热、厌食；猫常见胆管炎",
+    "check": "腹部超声看胆管扩张和胆囊内容物；胆汁培养",
+    "d": ""
+   },
+   {
+    "dx": "钩端螺旋体病",
+    "other": "黄疸加急性肾损伤，可能少尿或多尿、发热、肌肉疼痛；接触积水或鼠类",
+    "check": "PCR 或血清学；这是人畜共患病，处理时戴手套",
+    "d": ""
+   },
+   {
+    "dx": "肝中毒（蓝绿藻、对乙酰氨基酚、木糖醇等）",
+    "other": "呕吐、流涎、凝血异常、神经症状，猫对乙酰氨基酚尤其危险",
+    "check": "问清毒物暴露史；查肝酶和凝血",
+    "d": ""
+   },
+   {
+    "dx": "胰腺炎或胰腺肿瘤压迫胆管",
+    "other": "前腹剧痛（祈祷姿势）、呕吐、厌食",
+    "check": "cPL 或 fPL、腹部超声",
+    "d": "胰腺炎"
+   },
+   {
+    "dx": "巴贝斯虫等血液寄生虫",
+    "other": "发热、贫血、脾大",
+    "check": "血涂片、PCR",
+    "d": ""
+   },
+   {
+    "dx": "肝、胆、胰腺肿瘤或淋巴瘤",
+    "other": "体重下降、食欲差、摸到肿块、腹水",
+    "check": "超声、X 光、细针抽吸细胞学",
+    "d": ""
+   }
+  ],
+  "red": [
+   "黄疸同时牙龈出血或皮下瘀斑——提示凝血异常，手术和穿刺都要格外小心",
+   "黄疸加神经症状（头抵墙、流涎、转圈）——肝性脑病",
+   "黄疸加不排尿或尿量骤减——肝肾综合征，预后很差",
+   "猫黄疸合并完全不吃东西超过 2 天，别再等"
+  ],
+  "tests": [
+   "总胆红素并区分直接与间接；肝酶 ALP、ALT、GGT；胆汁酸",
+   "凝血 PT 与 aPTT（黄疸动物做任何侵入操作前先查）",
+   "腹部超声是核心：看胆管、胆囊、肝实质、胰腺",
+   "尿检看胆红素尿；按地区做钩端螺旋体、巴贝斯虫、FeLV 检测"
+  ],
+  "src": [
+   {
+    "t": "Jaundice in Small Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/digestive-system/pathophysiology-of-hepatic-disease-in-small-animals/jaundice-in-small-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Cholecystitis in Small Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/digestive-system/hepatic-diseases-of-small-animals/cholecystitis-in-small-animals",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "呕吐",
+  "en": "Vomiting",
+  "one": "先分清是呕吐、反流还是咳后干呕——反流是食管问题，咳后干呕常是气道或心脏问题，处理完全不同。",
+  "why": [
+   "胃肠道本身：胃炎、异物、梗阻、炎症性肠病、肿瘤。",
+   "胃肠道外：肾病、肝病、胰腺炎、糖尿病酮症、甲亢。",
+   "中枢与前庭：脑部病变、内耳前庭病。",
+   "中毒与药物：很多毒物和化疗药都会引起呕吐。"
+  ],
+  "causes": [
+   {
+    "dx": "饮食不慎、急性胃炎",
+    "other": "吃完不久就吐、吐完精神尚可，可能伴软便",
+    "check": "问饮食变化；多数 24–48 小时对症支持就好转",
+    "d": ""
+   },
+   {
+    "dx": "异物、肠梗阻、肠套叠",
+    "other": "频繁呕吐、腹痛、不排便、腹胀，可能吐完还想吃",
+    "check": "腹部 X 光加超声；线性异物在猫常见，要查舌下",
+    "d": ""
+   },
+   {
+    "dx": "胰腺炎",
+    "other": "前腹疼痛（祈祷姿势）、厌食、可能腹泻",
+    "check": "cPL（犬）或 fPL（猫）、腹部超声",
+    "d": "胰腺炎"
+   },
+   {
+    "dx": "慢性肾病、尿毒症",
+    "other": "多饮多尿、口臭、消瘦、食欲差",
+    "check": "肌酐、SDMA、尿比重、电解质",
+    "d": ""
+   },
+   {
+    "dx": "肝病、胆囊炎",
+    "other": "黄疸、食欲差、精神沉郁",
+    "check": "肝酶、胆汁酸、腹部超声",
+    "d": ""
+   },
+   {
+    "dx": "中毒",
+    "other": "流涎、震颤、抽搐、瞳孔变化，可能同时腹泻",
+    "check": "问清暴露史和可能吃到的植物、药、灭鼠药",
+    "d": ""
+   },
+   {
+    "dx": "前庭或内耳疾病",
+    "other": "眼震、头歪、站不稳、转圈",
+    "check": "耳镜、神经学检查；中耳炎常是原因",
+    "d": ""
+   },
+   {
+    "dx": "猫甲亢",
+    "other": "多食却越来越瘦、多动、心跳快、被毛差",
+    "check": "T4",
+    "d": "甲状腺功能亢进（猫）"
+   },
+   {
+    "dx": "寄生虫（蛔虫等）",
+    "other": "幼犬幼猫、腹胀、腹泻、粪里见虫",
+    "check": "粪漂浮找虫卵",
+    "d": ""
+   },
+   {
+    "dx": "脑部病变",
+    "other": "喷射性呕吐加神经症状、行为改变",
+    "check": "神经学检查、影像；必要时转诊",
+    "d": ""
+   }
+  ],
+  "red": [
+   "吐咖啡渣样物或鲜血",
+   "持续干呕却吐不出东西，同时腹部鼓胀——胃扩张扭转，急诊",
+   "幼犬幼猫呕吐加腹泻，脱水很快",
+   "呕吐加精神沉郁、腹痛明显、超过 24 小时不能进食"
+  ],
+  "tests": [
+   "先评估脱水、电解质和血糖",
+   "血常规、生化、电解质（钾、钠、氯）",
+   "腹部 X 光与超声，怀疑梗阻时优先",
+   "犬 cPL、猫 fPL；猫加 T4"
+  ],
+  "src": [
+   {
+    "t": "Gastritis in Small Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/digestive-system/diseases-of-the-stomach-in-small-animals/gastritis-in-small-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Pancreatitis in Dogs and Cats · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/digestive-system/the-exocrine-pancreas/pancreatitis-in-dogs-and-cats",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "腹泻",
+  "en": "Diarrhea",
+  "one": "先分小肠性还是大肠性：大肠性是次数多、量少、带黏液、里急后重、有鲜血；小肠性是量大、体重掉、常伴呕吐。",
+  "why": [
+   "小肠性：吸收面积受损，体重下降明显，可能伴呕吐。",
+   "大肠性：结肠黏膜受刺激，里急后重、黏液便。",
+   "渗透性、分泌性、渗出性、动力性——决定补液和用药方向。",
+   "猫甲亢、肾病、肝病都可能以慢性腹泻或软便表现。"
+  ],
+  "causes": [
+   {
+    "dx": "饮食变化、应激性肠炎",
+    "other": "软便或水样便、精神好、无发热",
+    "check": "问近期换粮、零食、外出应激；先做粪检排除感染",
+    "d": ""
+   },
+   {
+    "dx": "细小病毒（犬）、猫瘟（猫）",
+    "other": "未免疫或免疫不全的幼年动物、血便、呕吐、高热、迅速脱水",
+    "check": "抗原检测（敏感性有限，阴性不能排除）、血常规看白细胞",
+    "d": ""
+   },
+   {
+    "dx": "寄生虫（球虫、贾第虫、蛔虫、钩虫）",
+    "other": "幼年、消瘦、腹胀、粪里可能有虫；贾第虫常见间歇性软便",
+    "check": "粪漂浮、贾第虫抗原或 PCR",
+    "d": ""
+   },
+   {
+    "dx": "细菌性肠炎（沙门、弯曲菌、产气荚膜梭菌）",
+    "other": "发热、血便、腹痛；部分是人畜共患",
+    "check": "粪培养或毒素检测；不要盲目用抗生素",
+    "d": ""
+   },
+   {
+    "dx": "胰腺外分泌不足（EPI）",
+    "other": "吃得多却越来越瘦、粪量大、色浅、油腻、体重下降",
+    "check": "TLI（胰蛋白酶样免疫反应性）",
+    "d": ""
+   },
+   {
+    "dx": "慢性肠病、炎症性肠病",
+    "other": "慢性呕吐腹泻、体重下降、可能低蛋白腹水",
+    "check": "超声、B12 与叶酸、肠镜活检",
+    "d": ""
+   },
+   {
+    "dx": "异物或肠梗阻",
+    "other": "呕吐、腹痛、不排便",
+    "check": "影像；梗阻性腹泻少见但危险",
+    "d": ""
+   },
+   {
+    "dx": "肠道肿瘤（淋巴瘤、腺癌）",
+    "other": "老年、体重下降、便血、可能摸到肠段增厚",
+    "check": "超声、活检",
+    "d": ""
+   },
+   {
+    "dx": "甲亢、慢性肾病、肝病",
+    "other": "多饮多尿、多食却瘦、口臭",
+    "check": "T4、肾指标、肝酶",
+    "d": ""
+   }
+  ],
+  "red": [
+   "血便加高热、未免疫幼犬幼猫——先排除细小和猫瘟",
+   "脱水、精神萎靡、牙龈干黏",
+   "持续呕吐不能进水，或腹泻超过 48 小时不见好",
+   "猫腹泻合并黄疸或完全不吃东西"
+  ],
+  "tests": [
+   "粪检三件套：漂浮找虫卵、贾第虫检测、直接涂片",
+   "血常规、生化、电解质",
+   "腹部超声，必要时 X 光",
+   "慢性病例查 TLI、B12、叶酸，必要时肠镜活检"
+  ],
+  "src": [
+   {
+    "t": "Acute Hemorrhagic Diarrhea Syndrome in Dogs · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/digestive-system/diseases-of-the-large-intestine-in-small-animals/acute-hemorrhagic-diarrhea-syndrome-in-dogs",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Chronic Enteropathies in Small Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/digestive-system/diseases-of-the-small-intestine-in-small-animals/chronic-enteropathies-in-small-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Exocrine Pancreatic Insufficiency · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/digestive-system/the-exocrine-pancreas/exocrine-pancreatic-insufficiency-in-dogs-and-cats",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "咳嗽",
+  "en": "Cough",
+  "one": "咳嗽是气道受刺激的反射。犬猫咳嗽先要分三路：气道病、心脏病、肺实质病——三者的治法完全不同。",
+  "why": [
+   "上气道与气管：炎症、塌陷、异物、肿瘤。",
+   "下气道：支气管炎、猫哮喘。",
+   "肺实质：肺炎、肺水肿、肺纤维化。",
+   "心脏：左心衰导致肺水肿，表现成咳嗽。",
+   "还有心丝虫：虫体在肺动脉里，会引起咳嗽和运动不耐。"
+  ],
+  "causes": [
+   {
+    "dx": "犬窝咳（传染性气管支气管炎）",
+    "other": "突发干咳、拉脖圈或运动后加重、群养或刚去过宠物店，可能有鼻涕",
+    "check": "依据接触史和典型干咳；重症才需要影像和气道灌洗",
+    "d": "犬窝咳"
+   },
+   {
+    "dx": "气管塌陷",
+    "other": "小型犬、鹅叫样咳嗽、兴奋或牵引时发作、摸脖子会引发咳嗽",
+    "check": "X 光（吸气与呼气位）、气管镜",
+    "d": ""
+   },
+   {
+    "dx": "心脏病（二尖瓣退变、猫心肌病）",
+    "other": "运动不耐、呼吸快、心杂音、夜间或躺下时加重",
+    "check": "胸片看心影和肺水肿、心超是金标准",
+    "d": ""
+   },
+   {
+    "dx": "猫哮喘",
+    "other": "阵发性咳嗽、呼气费力、喘鸣，可能突发的呼吸窘迫",
+    "check": "胸片、支气管灌洗；排除心丝虫和肺虫",
+    "d": ""
+   },
+   {
+    "dx": "肺炎",
+    "other": "发热、呼吸快、湿啰音、脓性鼻涕、精神差",
+    "check": "胸片、血常规、气道灌洗培养",
+    "d": ""
+   },
+   {
+    "dx": "心丝虫",
+    "other": "运动不耐、咳嗽、腹水、突发死亡；蚊媒地区高发",
+    "check": "抗原检测、血涂片找微丝蚴",
+    "d": ""
+   },
+   {
+    "dx": "气道异物",
+    "other": "突发剧烈咳嗽、干呕、可能窒息样发作",
+    "check": "问有没有啃骨头或玩具；气管镜",
+    "d": ""
+   },
+   {
+    "dx": "气道或肺部肿瘤",
+    "other": "老年、慢性咳嗽、体重下降、可能咳血",
+    "check": "胸片、CT、气管镜活检",
+    "d": ""
+   }
+  ],
+  "red": [
+   "呼吸急促、发绀、张口呼吸、不能趴下休息",
+   "咳血",
+   "突发窒息样发作、牙龈发灰",
+   "猫张口呼吸——猫很少张口呼吸，出现就是急症"
+  ],
+  "tests": [
+   "胸片（正侧位）是第一步",
+   "心脏超声，尤其有杂音或老年动物",
+   "气道灌洗做细胞学和培养",
+   "心丝虫抗原检测（按地区）"
+  ],
+  "src": [
+   {
+    "t": "Kennel Cough · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/respiratory-system/respiratory-diseases-of-small-animals/kennel-cough",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Heart Failure in Dogs and Cats · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/circulatory-system/heart-failure-in-dogs-and-cats/heart-failure-in-dogs-and-cats",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "多饮多尿",
+  "en": "Polyuria / Polydipsia",
+  "one": "喝得多、尿得多。先量清楚：每天饮水超过约 100 ml/kg 才算明显多饮，别凭感觉。",
+  "why": [
+   "渗透性利尿：尿里糖或别的溶质太多，把水带出去（糖尿病）。",
+   "肾脏浓缩能力下降：慢性肾病、尿崩症。",
+   "激素问题：甲亢、库欣、醛固酮增多。",
+   "医源性：糖皮质激素、利尿剂、静脉输液。",
+   "还有心理性多饮——但它属于排除性诊断，要先把病查完。"
+  ],
+  "causes": [
+   {
+    "dx": "糖尿病",
+    "other": "多食、体重下降、犬常见白内障、猫可能后肢无力（跖行姿势）",
+    "check": "血糖、尿糖、果糖胺；酮体要查",
+    "d": "糖尿病"
+   },
+   {
+    "dx": "慢性肾病",
+    "other": "尿比重低、口臭、消瘦、呕吐、食欲差",
+    "check": "肌酐、SDMA、尿比重、尿蛋白",
+    "d": ""
+   },
+   {
+    "dx": "库欣综合征",
+    "other": "腹下垂、对称性脱毛、皮肤变薄、喘息、ALP 升高",
+    "check": "ACTH 刺激试验或低剂量地塞米松抑制试验",
+    "d": "库欣综合征"
+   },
+   {
+    "dx": "猫甲亢",
+    "other": "多食却瘦、多动、心跳快、被毛油乱、可能呕吐",
+    "check": "T4，必要时加 fT4",
+    "d": "甲状腺功能亢进（猫）"
+   },
+   {
+    "dx": "子宫蓄脓",
+    "other": "未绝育母犬、阴道脓性分泌物、腹围增大、发热、精神差",
+    "check": "血常规（白细胞高）、腹部超声；闭锁型更危险",
+    "d": ""
+   },
+   {
+    "dx": "尿崩症",
+    "other": "尿量极大且极稀释，其他方面可能正常",
+    "check": "尿比重、禁水试验（需住院，不能在家做）",
+    "d": ""
+   },
+   {
+    "dx": "高钙血症",
+    "other": "呕吐、便秘、虚弱、食欲差；可能由肿瘤、甲旁亢、维D 中毒引起",
+    "check": "血钙、离子钙、PTH；查肿瘤",
+    "d": ""
+   },
+   {
+    "dx": "肝病、门体分流",
+    "other": "餐后神经症状、生长迟缓、流涎",
+    "check": "胆汁酸、血氨、腹部超声",
+    "d": ""
+   },
+   {
+    "dx": "药物或心理性多饮",
+    "other": "近期用过激素或利尿剂；或长期习惯性大量饮水",
+    "check": "核对用药史；先排除器质性疾病",
+    "d": ""
+   }
+  ],
+  "red": [
+   "公猫频繁蹲猫砂盆却尿不出——尿道阻塞，24–48 小时可致死",
+   "子宫蓄脓：发热加脓性分泌物加腹围增大",
+   "血钙明显升高",
+   "严重脱水、呕吐、精神沉郁"
+  ],
+  "tests": [
+   "先记录 24 小时饮水量和尿量",
+   "尿检：比重、尿糖、尿蛋白、沉渣",
+   "血常规、生化（肾、肝、钙、血糖）、电解质",
+   "猫加 T4；怀疑库欣做内分泌功能试验"
+  ],
+  "src": [
+   {
+    "t": "Diabetes Mellitus in Dogs and Cats · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/endocrine-system/the-pancreas/diabetes-mellitus-in-dogs-and-cats",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Hyperthyroidism in Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/endocrine-system/the-thyroid-gland/hyperthyroidism-in-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Chronic Kidney Disease in Cats · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/cat-owners/kidney-and-urinary-tract-disorders-of-cats/chronic-kidney-disease-in-cats",
+    "rev": "宠物主人版词条"
+   }
+  ]
+ },
+ {
+  "cn": "抽搐",
+  "en": "Seizure",
+  "one": "抽搐是大脑异常放电。第一次发作先排除低血糖、低血钙、中毒这些「能立刻纠正」的原因，再谈癫痫。",
+  "why": [
+   "代谢性：低血糖、低血钙、低血钠、肝性脑病、尿毒症。",
+   "中毒性：有机磷、士的宁、乙二醇、木糖醇、巧克力、铅。",
+   "颅内：癫痫、脑炎脑膜炎、肿瘤、外伤、血管意外。",
+   "反应性发作不等于癫痫：原因去掉，发作就可能不再有。"
+  ],
+  "causes": [
+   {
+    "dx": "特发性癫痫",
+    "other": "多在 6 月龄到 6 岁之间首发，发作间期完全正常",
+    "check": "排除性诊断：血糖、电解质、肝肾功能、胆汁酸都正常，才考虑癫痫",
+    "d": "癫痫"
+   },
+   {
+    "dx": "低血糖",
+    "other": "幼犬幼猫、糖尿病用胰岛素后、胰岛素瘤；发作前可能虚弱、走路晃",
+    "check": "发作时立刻测血糖，这是最不该漏的一项",
+    "d": ""
+   },
+   {
+    "dx": "低血钙",
+    "other": "哺乳期母犬产后子痫、甲旁减；可能先肌肉震颤再抽搐",
+    "check": "测总钙和离子钙",
+    "d": ""
+   },
+   {
+    "dx": "中毒",
+    "other": "流涎、呕吐、瞳孔变化、震颤，问近期接触史",
+    "check": "核对灭鼠药、杀虫剂、人用药、植物、木糖醇",
+    "d": ""
+   },
+   {
+    "dx": "肝性脑病、门体分流",
+    "other": "餐后发作、多饮多尿、生长迟缓、流涎",
+    "check": "胆汁酸、血氨、腹部超声",
+    "d": ""
+   },
+   {
+    "dx": "脑炎、脑膜炎（犬瘟、FIP、弓形虫、新孢子虫）",
+    "other": "发热、行为改变、转圈、视力障碍",
+    "check": "脑脊液分析、PCR、血清学；需专科",
+    "d": "犬瘟热"
+   },
+   {
+    "dx": "脑肿瘤",
+    "other": "老年、进行性加重、行为改变、压迫性神经症状",
+    "check": "MRI 或 CT；需转诊",
+    "d": ""
+   },
+   {
+    "dx": "高血压、低氧、电解质紊乱",
+    "other": "猫甲亢或肾病继发高血压；可能有失明、鼻出血",
+    "check": "测血压、血气、电解质",
+    "d": ""
+   }
+  ],
+  "red": [
+   "发作超过 5 分钟，或短时间内反复发作（癫痫持续状态）——立刻送医",
+   "发作后长时间不清醒、体温升高",
+   "首次发作同时发热、颈部僵硬",
+   "抽搐时不要把手伸进嘴里，记录时长并录视频给医生看"
+  ],
+  "tests": [
+   "发作时或发作后立即测血糖、电解质（含离子钙）",
+   "血常规、生化、肝肾功能、胆汁酸",
+   "测血压（尤其猫）",
+   "反复发作或神经学检查异常：MRI 与脑脊液，需专科"
+  ],
+  "src": [
+   {
+    "t": "Epilepsy in Small Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/nervous-system/epilepsy-in-small-animals/epilepsy-in-small-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Hepatic Encephalopathy in Small Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/digestive-system/hepatic-diseases-of-small-animals/hepatic-encephalopathy-in-small-animals",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "瘙痒与脱毛",
+  "en": "Pruritus / Alopecia",
+  "one": "先分「痒」和「不痒」：痒的多是寄生虫、过敏或感染；不痒的对称性脱毛，多往内分泌方向查。",
+  "why": [
+   "寄生虫：跳蚤、疥螨、耳螨、蠕形螨。",
+   "过敏：跳蚤过敏、食物过敏、特应性皮炎。",
+   "感染：皮肤癣菌、细菌性脓皮病、马拉色菌。",
+   "内分泌：甲减、库欣——这类通常不痒，且对称。",
+   "还有自我舔咬引起的继发脱毛。"
+  ],
+  "causes": [
+   {
+    "dx": "跳蚤过敏",
+    "other": "腰背和尾根最痒、可能见跳蚤或黑色跳蚤粪、皮肤结痂",
+    "check": "跳蚤梳、皮肤镜；环境也要处理",
+    "d": ""
+   },
+   {
+    "dx": "食物过敏",
+    "other": "非季节性、脸、耳、腹股沟常见，常伴呕吐或腹泻",
+    "check": "8 周以上食物排除试验，用新蛋白或水解粮",
+    "d": ""
+   },
+   {
+    "dx": "特应性皮炎",
+    "other": "季节性、面部和爪子、腋下，舔爪明显",
+    "check": "结合病史和分布；排除寄生虫和食物过敏",
+    "d": ""
+   },
+   {
+    "dx": "疥螨",
+    "other": "耳缘、肘部、腹侧剧痒，结痂、抓痕，可能传给人",
+    "check": "皮肤刮片找虫体（敏感性有限，阴性也要考虑）",
+    "d": ""
+   },
+   {
+    "dx": "耳螨",
+    "other": "耳道黑褐色分泌物、甩头、抓耳",
+    "check": "耳镜、耳道分泌物镜检",
+    "d": ""
+   },
+   {
+    "dx": "皮肤癣菌病（猫癣）",
+    "other": "圆形脱毛、鳞屑、边缘红斑，可能传染给人",
+    "check": "Wood 灯、真菌培养或 PCR",
+    "d": "皮肤癣菌病（猫癣）"
+   },
+   {
+    "dx": "细菌性脓皮病",
+    "other": "丘疹、脓疱、表皮环、潮湿结痂，多继发于过敏",
+    "check": "皮肤细胞学、细菌培养",
+    "d": "脓皮病"
+   },
+   {
+    "dx": "甲减、库欣",
+    "other": "对称性、非瘙痒性脱毛，躯干多，头和四肢保留",
+    "check": "T4 与 TSH、ACTH 刺激或 LDDST",
+    "d": ""
+   },
+   {
+    "dx": "嗜酸性肉芽肿复合体（猫）",
+    "other": "嘴唇、皮肤、口腔的溃疡或肿物，可能伴剧烈瘙痒",
+    "check": "活检",
+    "d": ""
+   }
+  ],
+  "red": [
+   "脱毛迅速扩散、结痂，人身上也起红色环状疹——要考虑猫癣",
+   "抓破后继发感染、流脓、发热",
+   "耳道流脓、头歪、眼震——中耳炎可能",
+   "对称性脱毛一直被当成「换毛」，其实是内分泌病"
+  ],
+  "tests": [
+   "皮肤刮片、耳道分泌物镜检",
+   "Wood 灯、真菌培养（猫癣）",
+   "皮肤细胞学看细菌和马拉色菌",
+   "怀疑内分泌：T4/TSH、ACTH 刺激或 LDDST"
+  ],
+  "src": [
+   {
+    "t": "Dermatophytosis in Dogs and Cats · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/integumentary-system/dermatophytosis/dermatophytosis-in-dogs-and-cats",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Pyoderma in Dogs and Cats · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/integumentary-system/pyoderma/pyoderma-in-dogs-and-cats",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Atopic Dermatitis in Dogs · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/integumentary-system/atopic-skin-conditions-in-dogs-and-cats/atopic-dermatitis-in-dogs",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "血尿与排尿困难",
+  "en": "Hematuria / Dysuria",
+  "one": "频繁蹲盆、尿少、尿痛、尿里带血。公猫尿不出来是急诊，24–48 小时可以致死。",
+  "why": [
+   "下尿路：膀胱炎、结石、特发性膀胱炎、肿瘤。",
+   "尿道：栓子、结石、狭窄、痉挛。",
+   "全身：凝血异常、中毒。",
+   "公犬还要想到前列腺病。"
+  ],
+  "causes": [
+   {
+    "dx": "猫下泌尿道病（特发性膀胱炎等）",
+    "other": "频繁进猫砂盆、排尿时叫、舔尿道口、尿量少，血尿常见",
+    "check": "尿检、超声；先确认能不能尿出来",
+    "d": ""
+   },
+   {
+    "dx": "尿道阻塞（公猫、尿石）",
+    "other": "反复蹲盆却没有尿、呕吐、精神差、腹部可摸到胀硬的膀胱",
+    "check": "立刻评估膀胱和血钾；这是急诊，不是观察",
+    "d": "尿石症"
+   },
+   {
+    "dx": "细菌性膀胱炎",
+    "other": "血尿、尿频、尿痛，犬比猫多见，可能尿失禁",
+    "check": "尿检加尿沉渣、尿培养药敏",
+    "d": ""
+   },
+   {
+    "dx": "尿石症",
+    "other": "血尿加排尿困难，可能排出沙粒样结晶",
+    "check": "X 光或超声、尿沉渣看结晶、结石成分分析",
+    "d": "尿石症"
+   },
+   {
+    "dx": "尿路肿瘤",
+    "other": "老年、持续血尿、排尿费力，膀胱三角区肿瘤会梗阻",
+    "check": "超声、造影、活检",
+    "d": ""
+   },
+   {
+    "dx": "凝血异常或中毒",
+    "other": "血尿加皮下瘀斑、鼻出血、便血",
+    "check": "血小板、PT/aPTT、问灭鼠药或洋葱",
+    "d": ""
+   },
+   {
+    "dx": "前列腺疾病（公犬）",
+    "other": "排尿困难、粪便变细、发热、后肢跛行",
+    "check": "直肠触诊、超声、尿检",
+    "d": ""
+   }
+  ],
+  "red": [
+   "公猫蹲盆无尿、膀胱胀硬、呕吐、虚弱——立刻导尿",
+   "血尿加牙龈苍白或皮下出血",
+   "尿量骤减加精神沉郁、高钾风险",
+   "反复发作的血尿，别一直当膀胱炎治"
+  ],
+  "tests": [
+   "尿检、尿沉渣、尿培养与药敏",
+   "腹部超声是核心，X 光看阳性结石",
+   "血生化看钾与肾功能",
+   "老年动物排查肿瘤和前列腺"
+  ],
+  "src": [
+   {
+    "t": "Lower Urinary Tract Disease in Cats · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/urinary-system/noninfectious-diseases-of-the-urinary-system-in-small-animals/lower-urinary-tract-disease-in-cats",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Urethral Obstruction in Small Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/urinary-system/urolithiasis-in-small-animals/urethral-obstruction-in-small-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Bacterial Cystitis in Small Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/urinary-system/infectious-diseases-of-the-urinary-system-in-small-animals/bacterial-cystitis-in-small-animals",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "眼红与眼痛",
+  "en": "Red Eye / Ocular Pain",
+  "one": "眼睛红的原因很多，关键是分：有没有痛、角膜有没有破、眼压高不高。这三件事决定要不要立刻处理。",
+  "why": [
+   "眼表：结膜炎、角膜溃疡、干眼。",
+   "眼内：葡萄膜炎、青光眼、晶状体脱位。",
+   "眼睑与眼眶：内翻、倒睫、眼眶脓肿。",
+   "全身病也会表现在眼睛：猫传腹、弓形虫、FeLV、高血压。"
+  ],
+  "causes": [
+   {
+    "dx": "结膜炎",
+    "other": "眼红、分泌物多、眯眼较轻，角膜清亮",
+    "check": "荧光素染色先排除角膜溃疡；猫要区分疱疹病毒、衣原体",
+    "d": ""
+   },
+   {
+    "dx": "角膜溃疡",
+    "other": "明显眯眼、流泪、畏光、眼红，严重时角膜发白",
+    "check": "荧光素染色是必做项；深溃疡要警惕穿孔",
+    "d": ""
+   },
+   {
+    "dx": "青光眼",
+    "other": "眼痛、眼球摸起来硬、瞳孔散大、角膜水肿、突然看不见",
+    "check": "测眼压；这是急诊，视力损失不可逆",
+    "d": "急性青光眼"
+   },
+   {
+    "dx": "葡萄膜炎",
+    "other": "眼红、畏光、前房闪辉、瞳孔缩小、可能眼压偏低",
+    "check": "裂隙灯检查；同时查全身病（感染、肿瘤、免疫介导）",
+    "d": ""
+   },
+   {
+    "dx": "干眼症（KCS）",
+    "other": "黏稠分泌物、角膜浑浊、反复结膜炎",
+    "check": "Schirmer 泪液试验",
+    "d": ""
+   },
+   {
+    "dx": "白内障",
+    "other": "晶状体浑浊、视力下降，糖尿病犬常见",
+    "check": "眼底与晶状体检查；区分白内障与核硬化",
+    "d": ""
+   },
+   {
+    "dx": "眼睑内翻、倒睫、外伤、异物",
+    "other": "流泪、眯眼、抓蹭眼睛",
+    "check": "翻转眼睑仔细看；角膜染色",
+    "d": ""
+   }
+  ],
+  "red": [
+   "眼球突出、眼睑无法闭合",
+   "突然看不见、瞳孔散大且对光无反应",
+   "角膜出现白点或发黑、前房积脓——可能穿孔",
+   "眼睛剧痛加呕吐、精神差，可能是青光眼急性发作"
+  ],
+  "tests": [
+   "视力与瞳孔对光反射",
+   "荧光素染色看角膜",
+   "测眼压（青光眼与葡萄膜炎方向相反）",
+   "Schirmer 泪液试验、眼睑与睫毛检查"
+  ],
+  "src": [
+   {
+    "t": "The Conjunctiva in Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/eye-diseases-and-disorders/ophthalmology/the-conjunctiva-in-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "The Cornea in Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/eye-diseases-and-disorders/ophthalmology/the-cornea-in-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Glaucoma in Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/eye-diseases-and-disorders/ophthalmology/glaucoma-in-animals",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "发热",
+  "en": "Fever",
+  "one": "体温升高是信号，不是病本身。犬猫正常肛温大约 37.5–39.2 ℃，超过 39.5 ℃ 才算发热，以体温计为准，别用手摸。",
+  "why": [
+   "感染：病毒、细菌、真菌、寄生虫。",
+   "免疫介导：溶血、多关节炎、多肌炎。",
+   "肿瘤：淋巴瘤最常见。",
+   "药物热、组织坏死、中暑（中暑是高体温但不算感染性发热）。"
+  ],
+  "causes": [
+   {
+    "dx": "病毒感染（犬瘟、猫瘟、FIP）",
+    "other": "犬瘟有眼鼻分泌物、脚垫变硬、神经症状；猫瘟有呕吐腹泻、白细胞减少",
+    "check": "抗原或 PCR、血常规；结合疫苗史",
+    "d": ""
+   },
+   {
+    "dx": "细菌感染（脓肿、肺炎、子宫蓄脓、尿路感染）",
+    "other": "局部肿痛、咳嗽、阴道分泌物、排尿异常",
+    "check": "血常规看中性粒细胞、影像、尿检、培养",
+    "d": ""
+   },
+   {
+    "dx": "蜱媒病（埃立克体、巴贝斯虫、莱姆病）",
+    "other": "血小板减少、贫血、关节肿痛、淋巴结肿大",
+    "check": "血涂片、PCR 或血清学；问蜱虫接触史",
+    "d": ""
+   },
+   {
+    "dx": "免疫介导病（IMHA、多关节炎、多肌炎）",
+    "other": "黄疸贫血、多个关节肿痛、走路僵硬",
+    "check": "血常规、自身凝集、关节液分析",
+    "d": ""
+   },
+   {
+    "dx": "肿瘤（尤其淋巴瘤）",
+    "other": "淋巴结肿大、体重下降、食欲差",
+    "check": "淋巴结细针抽吸、影像、血常规",
+    "d": ""
+   },
+   {
+    "dx": "猫不明原因发热",
+    "other": "精神差、食欲差，可能反复发作",
+    "check": "重点查 FIP、FeLV/FIV、弓形虫、支原体",
+    "d": ""
+   },
+   {
+    "dx": "药物热",
+    "other": "用药后几天出现，停药后好转",
+    "check": "核对近期用药；排除感染后再考虑",
+    "d": ""
+   }
+  ],
+  "red": [
+   "发热加皮下出血点或黄疸",
+   "发热加抽搐、颈部僵硬、行为改变",
+   "发热加腹围增大（子宫蓄脓或腹膜炎）",
+   "幼年未免疫动物高热加腹泻呕吐"
+  ],
+  "tests": [
+   "血常规加血涂片（看血小板、白细胞形态）",
+   "生化、尿检",
+   "按地区与病史做感染检测（PCR、抗原、血清学）",
+   "反复不明原因发热：影像、骨髓、必要时剖腹探查"
+  ],
+  "src": [
+   {
+    "t": "Fever of Unknown Origin in Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/metabolic-disorders/fever-of-unknown-origin/fever-of-unknown-origin-in-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Canine Distemper · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/infectious-diseases/canine-distemper/canine-distemper",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "消瘦",
+  "en": "Weight Loss",
+  "one": "先分清是「吃得多还瘦」还是「吃得少才瘦」：前者多是吸收或代谢问题，后者多要找疼痛、口腔病或肿瘤。",
+  "why": [
+   "摄入不足：口腔疼痛、食欲差、吞咽困难。",
+   "吸收不良：胰腺外分泌不足、慢性肠病。",
+   "丢失过多：蛋白丢失性肠病、肾病、糖尿病。",
+   "消耗增加：甲亢、肿瘤、慢性炎症、心衰。",
+   "还有肌肉萎缩：库欣、长期用激素。"
+  ],
+  "causes": [
+   {
+    "dx": "胰腺外分泌不足（EPI）",
+    "other": "食欲很好、粪量大色浅油腻、体重持续下降",
+    "check": "TLI；德牧等品种高发",
+    "d": ""
+   },
+   {
+    "dx": "慢性肠病、蛋白丢失性肠病",
+    "other": "慢性腹泻或呕吐、低蛋白、可能腹水",
+    "check": "超声、B12 与叶酸、肠镜活检",
+    "d": ""
+   },
+   {
+    "dx": "糖尿病",
+    "other": "多饮多尿多食、白内障、后肢无力",
+    "check": "血糖、尿糖、果糖胺",
+    "d": "糖尿病"
+   },
+   {
+    "dx": "猫甲亢",
+    "other": "多食、多动、心跳快、被毛油乱、可能呕吐",
+    "check": "T4",
+    "d": "甲状腺功能亢进（猫）"
+   },
+   {
+    "dx": "慢性肾病",
+    "other": "多饮多尿、口臭、呕吐、食欲差",
+    "check": "肌酐、SDMA、尿比重",
+    "d": ""
+   },
+   {
+    "dx": "肿瘤或慢性炎症",
+    "other": "食欲差、低烧、摸到肿块、精神沉郁",
+    "check": "血常规、生化、影像",
+    "d": ""
+   },
+   {
+    "dx": "口腔病（牙结石、口炎）",
+    "other": "流涎、口臭、吃东西时甩头、只吃软食",
+    "check": "口腔检查，必要时麻醉下拍牙片",
+    "d": ""
+   },
+   {
+    "dx": "心衰、肾上腺皮质功能减退",
+    "other": "运动不耐、腹水（心衰）；虚弱、呕吐、低钠高钾（阿狄森）",
+    "check": "心超、电解质与 ACTH 刺激试验",
+    "d": ""
+   }
+  ],
+  "red": [
+   "几个月内体重下降超过 10%",
+   "吃得多却持续掉重",
+   "消瘦同时呕吐腹泻、腹水",
+   "消瘦加发热、淋巴结肿大"
+  ],
+  "tests": [
+   "每月称体重并记录趋势（比一次称重有意义得多）",
+   "血常规、生化、尿检",
+   "猫加 T4；怀疑 EPI 加 TLI",
+   "影像与口腔检查"
+  ],
+  "src": [
+   {
+    "t": "Exocrine Pancreatic Insufficiency · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/digestive-system/the-exocrine-pancreas/exocrine-pancreatic-insufficiency-in-dogs-and-cats",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Chronic Enteropathies in Small Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/digestive-system/diseases-of-the-small-intestine-in-small-animals/chronic-enteropathies-in-small-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Hyperthyroidism in Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/endocrine-system/the-thyroid-gland/hyperthyroidism-in-animals",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "腹围增大",
+  "en": "Abdominal Distension",
+  "one": "肚子变大不一定是胖：可能是腹水、器官肿大、胃扩张、子宫蓄脓，甚至内出血。摸起来发硬或波动，含义完全不同。",
+  "why": [
+   "液体：腹水（心衰、肝病、低蛋白、FIP、肿瘤）。",
+   "气体：胃扩张扭转、肠梗阻。",
+   "实质：器官肿大、肿瘤、子宫蓄脓。",
+   "血液：脾破裂、凝血异常导致血腹。"
+  ],
+  "causes": [
+   {
+    "dx": "胃扩张扭转（GDV）",
+    "other": "突发、干呕却吐不出、腹部鼓胀、流涎、坐立不安",
+    "check": "这是分钟计的急诊；X 光可见典型气囊",
+    "d": ""
+   },
+   {
+    "dx": "腹水（心衰、肝病、蛋白丢失性肠病、FIP、肿瘤）",
+    "other": "波动感、消瘦但肚子大、可能呼吸困难",
+    "check": "腹部超声、腹腔穿刺液分析（蛋白、细胞）",
+    "d": ""
+   },
+   {
+    "dx": "脾大、肝大",
+    "other": "触诊可及、可能贫血或黄疸",
+    "check": "超声、血常规",
+    "d": ""
+   },
+   {
+    "dx": "子宫蓄脓",
+    "other": "未绝育母犬、多饮多尿、阴道脓性分泌物、发热",
+    "check": "血常规、超声；闭锁型可能不流分泌物，更危险",
+    "d": ""
+   },
+   {
+    "dx": "血腹（脾破裂、凝血障碍）",
+    "other": "牙龈苍白、虚弱、心跳快、腹部触痛",
+    "check": "腹部快速超声、穿刺；急诊输血",
+    "d": "贫血"
+   },
+   {
+    "dx": "肥胖、怀孕、便秘积粪",
+    "other": "对称性肥胖、有配种史、长期便秘",
+    "check": "触诊、超声、问病史",
+    "d": ""
+   },
+   {
+    "dx": "腹腔肿瘤或囊肿",
+    "other": "体重下降、食欲差、摸到肿块",
+    "check": "超声、CT、细针抽吸",
+    "d": ""
+   }
+  ],
+  "red": [
+   "干呕加腹部快速鼓胀——胃扩张扭转",
+   "牙龈苍白加腹围增大——内出血",
+   "发热加脓性分泌物——子宫蓄脓",
+   "腹围增大同时呼吸急促（腹水压迫）"
+  ],
+  "tests": [
+   "先触诊加腹部快速超声，判断是液体、气体还是实质",
+   "腹腔穿刺液分析：蛋白、细胞、细菌",
+   "X 光看胃扩张与肠管位置",
+   "血常规、生化、凝血"
+  ],
+  "src": [
+   {
+    "t": "Ascites in Small Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/digestive-system/pathophysiology-of-hepatic-disease-in-small-animals/ascites-in-small-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Cystic Endometrial Hyperplasia-Pyometra Complex · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/reproductive-system/reproductive-diseases-of-the-female-small-animal/cystic-endometrial-hyperplasia-pyometra-complex-in-small-animals",
+    "rev": "专业版词条"
+   }
+  ]
+ },
+ {
+  "cn": "跛行",
+  "en": "Lameness",
+  "one": "先定位哪条腿、哪一段（骨、关节、肌腱还是神经），再看是突发还是慢性。突发多为外伤或韧带，慢性多为关节或发育问题。",
+  "why": [
+   "软组织：肌肉拉伤、韧带断裂、肌腱炎。",
+   "关节：骨关节炎、免疫介导性多关节炎、感染性关节炎。",
+   "骨：骨折、骨肿瘤、发育不良。",
+   "神经：椎间盘突出、神经根受压。"
+  ],
+  "causes": [
+   {
+    "dx": "十字韧带断裂",
+    "other": "后肢突发跛行、坐下时腿外展、关节肿胀",
+    "check": "抽屉试验、胫骨压缩试验；X 光看关节",
+    "d": ""
+   },
+   {
+    "dx": "骨关节炎",
+    "other": "老年、僵硬、运动后加重、起身困难",
+    "check": "X 光、骨科检查；控制体重很关键",
+    "d": "骨关节炎"
+   },
+   {
+    "dx": "髌骨脱位",
+    "other": "小型犬、间歇性跳行、后肢突然抬起又放下",
+    "check": "触诊可摸到膝盖骨滑动；X 光分级",
+    "d": ""
+   },
+   {
+    "dx": "髋关节发育不良",
+    "other": "大型幼犬、起身困难、兔跳步态、运动不耐",
+    "check": "髋关节 X 光（需特定摆位）",
+    "d": ""
+   },
+   {
+    "dx": "骨折或脱位",
+    "other": "外伤后不能负重、肿胀、畸形",
+    "check": "X 光；先固定止痛",
+    "d": ""
+   },
+   {
+    "dx": "骨肿瘤",
+    "other": "老年大型犬、持续加重、夜间痛、局部肿胀",
+    "check": "X 光、CT、活检；要排查肺转移",
+    "d": ""
+   },
+   {
+    "dx": "免疫介导性多关节炎",
+    "other": "多个关节同时肿痛、发热、走路僵硬",
+    "check": "关节液分析、自身抗体",
+    "d": ""
+   },
+   {
+    "dx": "神经性（椎间盘突出等）",
+    "other": "跛行加本体感觉缺失、拖爪、尿失禁",
+    "check": "神经学检查、MRI 或 CT",
+    "d": ""
+   }
+  ],
+  "red": [
+   "完全不能负重",
+   "明显肿胀、剧痛、外伤后肢体变形",
+   "跛行加发热或多个关节肿",
+   "后肢拖行加排尿失控——神经急症"
+  ],
+  "tests": [
+   "步态观察与骨科检查（抽屉试验、髌骨滑动）",
+   "X 光，必要时多体位或 CT",
+   "关节液分析（怀疑关节炎时）",
+   "神经学检查（怀疑神经性时）"
+  ],
+  "src": [
+   {
+    "t": "Overview of Lameness in Small Animals · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/musculoskeletal-system/lameness-in-small-animals/overview-of-lameness-in-small-animals",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Osteoarthritis in Dogs and Cats · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/musculoskeletal-system/osteoarthritis-in-dogs-and-cats/osteoarthritis-in-dogs-and-cats",
+    "rev": "专业版词条"
+   },
+   {
+    "t": "Immune-Mediated Polyarthritis in Dogs and Cats · MSD 兽医手册",
+    "u": "https://www.msdvetmanual.com/musculoskeletal-system/arthropathies-and-related-disorders-in-small-animals/immune-mediated-polyarthritis-in-dogs-and-cats",
+    "rev": "专业版词条"
+   }
+  ]
+ }
+]
+</script>
 <script>
 const SRC_MSD = 'https://www.msdvetmanual.com';
 
@@ -562,13 +1828,15 @@ const DISEASES = [
 ];
 
 const CATS = ['全部','传染病','消化','泌尿','皮肤','呼吸','眼科','内分泌','血液','骨科','神经'];
-let cat = '全部', kw = '';
+const SIGNS = JSON.parse(document.getElementById('signsData').textContent);
+let cat = '全部', kw = '', mode = 'disease';
 
 const el = (id)=>document.getElementById(id);
 const esc = (s)=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function renderCats(){
   el('cats').innerHTML = CATS.map(c=>`<button class="chip${c===cat?' on':''}" data-c="${c}">${c}</button>`).join('');
+  el('catWrap').classList.toggle('hidden', mode==='symptom');
 }
 function filtered(){
   const k = kw.trim();
@@ -579,7 +1847,7 @@ function filtered(){
     return hay.indexOf(k)>=0;
   });
 }
-function renderList(){
+function renderDiseaseList(){
   const list = filtered();
   el('count').textContent = `共 ${list.length} 条 · 已收录 ${DISEASES.length} 种病`;
   el('list').innerHTML = list.length ? list.map((d,i)=>`
@@ -589,6 +1857,25 @@ function renderList(){
       <span class="meta"><span class="ok">✓ 已标来源</span><span>${d.src.length} 条出处</span></span>
     </button>`).join('') : `<p class="empty">没找到，换个说法试试</p>`;
 }
+function signsFiltered(){
+  const k = kw.trim();
+  return SIGNS.filter(s=>{
+    if(!k) return true;
+    const hay = [s.cn,s.en,s.one,s.why.join(' '),s.causes.map(c=>c.dx+' '+c.other+' '+c.check).join(' ')].join(' ');
+    return hay.indexOf(k)>=0;
+  });
+}
+function renderSigns(){
+  const list = signsFiltered();
+  el('count').textContent = `共 ${list.length} 个表现 · 已收录 ${SIGNS.length} 个 · 点开看可能是什么病`;
+  el('list').innerHTML = list.length ? list.map(s=>`
+    <button class="card" data-s="${SIGNS.indexOf(s)}">
+      <span class="row1"><b>${esc(s.cn)}</b><span class="en">${esc(s.en)}</span><span class="tag">${s.causes.length} 个方向</span></span>
+      <p class="one">${esc(s.one)}</p>
+      <span class="meta"><span class="ok">✓ 已标来源</span><span>${s.red?s.red.length+' 条红旗':''}${s.red?' · ':''}${s.src.length} 条出处</span></span>
+    </button>`).join('') : `<p class="empty">没找到，换个说法试试</p>`;
+}
+function renderList(){ if(mode==='symptom') renderSigns(); else renderDiseaseList(); }
 function openDetail(i){
   const d = DISEASES[i];
   const secs = [];
@@ -617,19 +1904,60 @@ function openDetail(i){
   el('backBtn').onclick = closeDetail;
   window.scrollTo(0,0);
 }
+function openSign(i){
+  const s = SIGNS[i];
+  const secs = [];
+  secs.push(`<div class="sec"><h2>这个表现说明什么</h2><p>${esc(s.one)}</p></div>`);
+  secs.push(`<div class="sec"><h2>背后的机制</h2><ul>${s.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
+  secs.push(`<div class="sec"><h2>可能是哪些病，还会有什么症状（${s.causes.length} 个方向）</h2>${s.causes.map(c=>`
+    <div class="cause">
+      <div class="head"><b>${esc(c.dx)}</b>${c.d?`<a href="javascript:void 0" class="goto" data-d="${esc(c.d)}">病典：${esc(c.d)} ›</a>`:''}</div>
+      <p><span class="lb">还会出现</span>${esc(c.other)}</p>
+      <p><span class="lb">怎么区分</span>${esc(c.check)}</p>
+    </div>`).join('')}</div>`);
+  if(s.red && s.red.length) secs.push(`<div class="sec"><h2>这些情况别等</h2><ul class="red">${s.red.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
+  if(s.tests && s.tests.length) secs.push(`<div class="sec"><h2>去医院通常会查</h2><ul>${s.tests.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
+  secs.push(`<div class="sec src"><h2>来源</h2><ul>${s.src.map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener noreferrer">${esc(x.t)}</a> · ${esc(x.rev)}</li>`).join('')}</ul></div>`);
+
+  el('view-home').classList.add('hidden');
+  const v = el('view-detail');
+  v.classList.remove('hidden');
+  v.innerHTML = `
+    <button class="back" id="backBtn" style="display:inline-block;margin-bottom:12px">‹ 返回</button>
+    <h1><span class="badge">症状</span>${esc(s.cn)}</h1>
+    <div class="en">${esc(s.en)}</div>
+    <div style="height:12px"></div>
+    ${secs.join('')}
+    <p class="disc">「可能是哪些病」按常见程度和危险性排列，不是诊断结论：同一个表现可能对应完全不同的病，要靠体检和化验区分。以上内容整理自默克兽医手册专业版词条，仅供科普。</p>
+    <p class="copy">Copyright © 2026 MP. All Rights Reserved.<br>本工具版权归作者个人所有，未经授权禁止复制、传播、修改或商用。</p>`;
+  el('backBtn').onclick = closeDetail;
+  v.querySelectorAll('.goto').forEach(a=>a.addEventListener('click', ev=>{
+    ev.preventDefault();
+    const idx = DISEASES.findIndex(d=>d.cn===a.dataset.d);
+    if(idx>=0) openDetail(idx);
+  }));
+  window.scrollTo(0,0);
+}
 function closeDetail(){
   el('view-detail').classList.add('hidden');
   el('view-home').classList.remove('hidden');
   window.scrollTo(0,0);
 }
 el('q').addEventListener('input', e=>{ kw = e.target.value; renderList(); });
+el('seg').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  mode = b.dataset.m;
+  el('seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+  renderCats(); renderList(); window.scrollTo(0,0);
+});
 el('cats').addEventListener('click', e=>{
   const b = e.target.closest('.chip'); if(!b) return;
   cat = b.dataset.c; renderCats(); renderList();
 });
 el('list').addEventListener('click', e=>{
   const b = e.target.closest('.card'); if(!b) return;
-  openDetail(Number(b.dataset.i));
+  if(b.dataset.s!=null) openSign(Number(b.dataset.s));
+  else if(b.dataset.i!=null) openDetail(Number(b.dataset.i));
 });
 renderCats(); renderList();
 </script>
