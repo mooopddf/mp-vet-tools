@@ -117,6 +117,7 @@ html, body {
 .photoBox { margin-top: 8px; border-radius: 12px; overflow: hidden; background: #f6f2f2; }
 .photoBox img { width: 100%; display: block; }
 .credit { display: block; font-size: 10px; color: var(--muted); padding: 5px 8px; background: rgba(127,127,127,.08); }
+.artNote { margin-top: 5px; font-size: 10.5px; color: var(--muted); }
 
 .homeSearch {
   width: 100%; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card);
@@ -341,18 +342,23 @@ const TOOLS = [
   {
     id: 'gas', name: '血气计算', icon: '🫁',
     fields: [
+      { k: 'species', label: '物种', sel: [['dog', '犬'], ['cat', '猫']], def: 'dog' },
       { k: 'na', label: 'Na⁺', unit: 'mmol/L', def: '145' },
       { k: 'cl', label: 'Cl⁻', unit: 'mmol/L', def: '112' },
       { k: 'hco3', label: 'HCO₃⁻', unit: 'mmol/L', def: '22' },
     ],
     compute: (v) => {
       const ag = v.na - v.cl - v.hco3
+      const isCat = v.species === 'cat'
+      const hiRef = isCat ? 27 : 18
       return [
         { label: '阴离子间隙 AG', value: f(ag, 1), unit: 'mmol/L', big: true },
-        { label: '判读', value: ag > 18 ? '升高，考虑代谢性酸中毒（酮症、乳酸、尿毒症等）' : '在常见参考范围内' },
+        { label: '判读', value: ag > hiRef
+          ? '升高（' + (isCat ? '猫' : '犬') + '参考上限 ' + hiRef + '），考虑代谢性酸中毒（酮症、乳酸、尿毒症等）'
+          : '在' + (isCat ? '猫' : '犬') + '参考范围内（上限 ' + hiRef + '）' },
       ]
     },
-    note: 'AG = Na⁺ − (Cl⁻ + HCO₃⁻)，犬猫参考大约 12–18 mmol/L。部分方案需按白蛋白校正。',
+    note: 'AG = Na⁺ − (Cl⁻ + HCO₃⁻)。犬参考约 12–18 mmol/L（部分教材给到 25），猫约 13–27 mmol/L，猫的间隙本来就比犬高，别用犬的上限套猫。部分方案需按白蛋白校正。',
   },
   {
     id: 'convert', name: '单位换算', icon: '🔁',
@@ -458,6 +464,7 @@ const TOOLS = [
   {
     id: 'heart', name: '心脏计算', icon: '❤️',
     fields: [
+      { k: 'species', label: '物种', sel: [['dog', '犬'], ['cat', '猫']], def: 'dog' },
       { k: 'la', label: 'VHS 长轴', unit: '椎体', def: '6' },
       { k: 'sa', label: 'VHS 短轴', unit: '椎体', def: '4' },
       { k: 'dd', label: 'LVIDd', unit: 'mm', def: '40' },
@@ -469,14 +476,18 @@ const TOOLS = [
       const edv = (7 * Math.pow(v.dd, 3)) / (2.4 + v.dd)
       const esv = (7 * Math.pow(v.ds, 3)) / (2.4 + v.ds)
       const ef = ((edv - esv) / edv) * 100
+      const isCat = v.species === 'cat'
+      const vhsHi = isCat ? 8.0 : 10.5
       return [
         { label: '椎体心脏评分 VHS', value: f(vhs, 1), unit: 'v', big: true },
-        { label: '判读', value: vhs > 10.5 ? '增大（犬 ≤10.5；猫 <8.0）' : '在犬参考范围内（猫 <8.0）' },
+        { label: '判读', value: vhs > vhsHi
+          ? '增大（' + (isCat ? '猫' : '犬') + '上限 ' + vhsHi + ' v）'
+          : '在' + (isCat ? '猫' : '犬') + '参考范围内（上限 ' + vhsHi + ' v）' },
         { label: '缩短分数 FS', value: f(fs, 1), unit: '%' },
         { label: '射血分数 EF（Teichholz）', value: f(ef, 1), unit: '%' },
       ]
     },
-    note: 'VHS = 长轴 + 短轴椎体数。FS=(LVIDd−LVIDs)/LVIDd×100，犬约 25–45%，猫约 30–55%。EF 按 Teichholz 估算。',
+    note: 'VHS = 长轴 + 短轴椎体数，犬正常 ≤10.5 v、猫 <8.0 v，两者不能混用。FS=(LVIDd−LVIDs)/LVIDd×100，犬约 25–45%，猫约 30–55%。EF 按 Teichholz 估算。',
   },
   {
     id: 'tube', name: '宠物管饲计算', icon: '🥫',
@@ -537,7 +548,7 @@ const WIKI = [
   { n: '地塞米松', c: '糖皮质激素', d: '0.1–0.5 mg/kg IV/IM', t: '抗炎抗休克；糖尿病慎用' },
   { n: '马罗匹坦', c: '止吐', d: '1 mg/kg IV/PO q24h', t: '呕吐；犬猫均可用' },
   { n: '奥美拉唑', c: '抑酸', d: '0.5–1 mg/kg IV/PO q12–24h', t: '胃肠溃疡、反流' },
-  { n: '美洛昔康', c: 'NSAIDs', d: '犬 0.1–0.2 mg/kg 首日，后 0.05 mg/kg q24h', t: '镇痛抗炎；肾功能不全禁用' },
+  { n: '美洛昔康', c: 'NSAIDs', d: '犬 0.1–0.2 mg/kg q24h（首日可 0.2）；猫 0.05–0.1 mg/kg q24h', t: '镇痛抗炎；猫不能按犬的量给，肾功能不全禁用' },
   { n: '卡洛芬', c: 'NSAIDs', d: '2.2 mg/kg SC/IV 单次；4.4 mg/kg/d 分次', t: '术后镇痛；不与激素合用' },
   { n: '苯巴比妥', c: '抗癫痫', d: '2–5 mg/kg 负荷；维持 2–4 mg/kg q12h', t: '癫痫；长期用查肝功与血药浓度' },
   { n: '恩诺沙星', c: '抗生素', d: '5 mg/kg IV/SC/PO q24h', t: '广谱；未成年动物慎用' },
@@ -890,6 +901,9 @@ function listView(title, placeholder, data, emptyText, footText, withArt) {
         } else if (ART[d.n]) {
           const art = document.createElement('div'); art.className = 'artBox'; art.innerHTML = ART[d.n];
           c.appendChild(art);
+          const an = document.createElement('div'); an.className = 'artNote';
+          an.textContent = '示意图 · 手绘辨识用，不是真实镜检照片';
+          c.appendChild(an);
         }
       }
       const dose = document.createElement('div'); dose.className = 'wikiDose'; dose.textContent = d.d || d.m;

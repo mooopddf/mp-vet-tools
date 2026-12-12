@@ -297,8 +297,10 @@ function compute(){
   const loadMl = loadMg / a.conc;
   const diluent = volume - (isFinite(criMl)? Math.round(criMl*100+1e-9)/100 : criMl);
   const pump = volume / hours;
-  const ok = isFinite(w)&&w>0 && isFinite(hours)&&hours>0 && isFinite(a.conc)&&a.conc>0 && isFinite(rateMgH)&&rateMgH>0;
-  return { a, w, dv, hours, volume, criV, loadV, rateMgH, criMl, diluent, pump, loadMl, ok };
+  const over = isFinite(criMl) && isFinite(volume) && criMl > volume;
+  const tiny = isFinite(criMl) && criMl > 0 && criMl < 0.01;
+  const ok = isFinite(w)&&w>0 && isFinite(hours)&&hours>0 && isFinite(a.conc)&&a.conc>0 && isFinite(rateMgH)&&rateMgH>0 && !over;
+  return { a, w, dv, hours, volume, criV, loadV, rateMgH, criMl, diluent, pump, loadMl, ok, over, tiny };
 }
 
 function renderSegs(){
@@ -380,7 +382,17 @@ function update(){
   $('dilMl').textContent = fmt(r.diluent)+' mL';
   $('loadMl').textContent = a.hasLoad ? (fmt(r.loadMl)+' mL') : '—';
   $('curDrug').textContent = a.name;
-  $('err').style.display = r.ok ? 'none' : 'block';
+  if (r.over) {
+    const need = [50,100,200,250].find(v=>v>=r.criMl) || Math.ceil(r.criMl/50)*50;
+    $('err').textContent = '药液量 ' + fmt(r.criMl) + ' mL 超过了稀释后总体积 ' + fmt(r.volume,0) + ' mL：请把总体积调到 ' + need + ' mL 以上，或换成更高浓度的成品。';
+    $('err').style.display = 'block';
+  } else if (r.tiny) {
+    $('err').textContent = '药液量只有 ' + fmt(r.criMl,4) + ' mL（不足 0.01 mL），取样误差太大：建议换更高浓度，或缩短时长、减小总体积。';
+    $('err').style.display = 'block';
+  } else {
+    $('err').style.display = r.ok ? 'none' : 'block';
+    if (!r.ok) $('err').textContent = '动物体重（必填）；给药持续时间（必填）；药物浓度（必填）';
+  }
   $('go').disabled = !r.ok;
 }
 
