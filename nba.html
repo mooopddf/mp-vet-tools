@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MP的NBA · 实时比分与数据</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#fff; --ink:#16181d; --muted:#7b828e; --line:#e4e7ec;
+  --accent:#c8102e; --accent2:#1d428a; --soft:#fbe9ec; --good:#1e8a4c;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1014; --card:#171a20; --ink:#e8ebf1; --muted:#8f97a5; --line:#262b35;
+    --accent:#ff5268; --accent2:#6f93e8; --soft:#2a1418; --good:#54c483; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,system-ui,"PingFang SC",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:transparent;padding:0}
+.app{min-height:100dvh}
+.content{max-width:720px;margin:0 auto;padding:12px 14px calc(84px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--card);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);max-width:720px;margin:0 auto}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 6px;color:var(--muted);font-size:11px;min-height:52px}
+.tab i{font-style:normal;font-size:17px;line-height:1.2}
+.tab.on{color:var(--accent);font-weight:600}
+.loading,.empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 10px;margin:0}
+.err{margin:0 0 10px;font-size:12.5px;color:var(--accent);background:var(--soft);padding:9px 12px;border-radius:10px}
+.foot{font-size:11px;color:var(--muted);text-align:center;line-height:1.6;margin:14px 2px 0}
+
+/* 比分 */
+.dateBar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nav{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:20px;color:var(--accent);flex:none}
+.dateMid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:44px;padding:5px 0}
+.dateMid b{font-size:15px;line-height:1.2}
+.dateMid span{font-size:10.5px;color:var(--muted)}
+.rowBetween{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.upd{font-size:11px;color:var(--muted);line-height:1.4}
+.toggle{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:9px;padding:6px 10px;font-size:11.5px;min-height:32px}
+.toggle.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.games{display:flex;flex-direction:column;gap:10px}
+.game{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 13px}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.gst{font-size:11px;color:var(--muted)}
+.gst.in{color:var(--accent);font-weight:600}
+.gdetail{font-size:11px;color:var(--muted)}
+.trow{display:flex;align-items:center;gap:9px;padding:6px 0}
+.trow .tlogo{width:26px;height:26px;object-fit:contain;flex:none}
+.trow .tname{flex:1;min-width:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow.win .tname,.trow.win .tscore{font-weight:700}
+.trow .tscore{flex:none;min-width:34px;text-align:right;font-size:17px;font-variant-numeric:tabular-nums}
+.star{flex:none;font-size:17px;color:var(--muted);min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center}
+.star.on{color:#e5a50a}
+.star.big{font-size:13px;min-height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--accent);white-space:nowrap}
+.star.big.on{background:var(--soft);border-color:var(--accent)}
+
+/* 排行 */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:20px;padding:7px 14px;font-size:13px;min-height:36px;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.table{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.thead,.trow2{display:flex;align-items:center;gap:4px;padding:8px 10px;font-size:12.5px}
+.thead{color:var(--muted);font-size:11px;border-bottom:1px solid var(--line);background:var(--bg)}
+.trow2{border-bottom:1px solid var(--line)}
+.trow2:last-child{border-bottom:0}
+.c-rank{flex:0 0 20px;text-align:center;color:var(--muted);font-size:11.5px}
+.c-team{flex:1;min-width:0;display:flex;align-items:center;gap:7px}
+.c-team img{width:22px;height:22px;object-fit:contain;flex:none}
+.c-team b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-team .star{font-size:14px;min-width:26px;min-height:26px;margin-left:auto}
+.c-num{flex:0 0 38px;text-align:center;font-variant-numeric:tabular-nums}
+.c-num:last-child{flex:0 0 34px}
+
+/* 数据 */
+.searchRow{display:flex;gap:8px;margin-bottom:10px}
+.searchRow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);padding:10px 12px;font-size:15px;min-height:44px}
+.searchRow input:focus{outline:none;border-color:var(--accent)}
+.go{flex:none;background:var(--accent);color:#fff;border-radius:11px;padding:0 14px;font-weight:600;min-height:44px}
+.list{display:flex;flex-direction:column;gap:7px}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px;margin-bottom:10px}
+.card2 h3{margin:0 0 8px;font-size:12px;color:var(--accent);font-weight:600}
+.card2 h3 span{color:var(--muted);font-weight:400;font-size:10.5px;margin-left:4px}
+.prow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);min-height:46px}
+.prow:last-child{border-bottom:0}
+.prow.big{background:var(--card);border:1px solid var(--line);border-radius:12px;border-bottom:1px solid var(--line);padding:8px 10px}
+.rank{flex:0 0 18px;text-align:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--bg);flex:none}
+.avatar.sm{width:32px;height:32px}
+.pname{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pteam{flex:none;font-size:11px;color:var(--muted);max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pval{flex:none;min-width:42px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.prow .star{font-size:15px;min-width:28px;min-height:28px}
+
+/* 关注 */
+.teamGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.teamChip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:11px;padding:7px 8px;background:var(--bg);min-height:42px;min-width:0}
+.teamChip img{width:22px;height:22px;object-fit:contain;flex:none}
+.teamChip span{flex:1;min-width:0;font-size:12.5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teamChip em{font-style:normal;font-size:12px;color:var(--muted)}
+.teamChip.on{border-color:var(--accent);background:var(--soft)}
+.teamChip.on em{color:#e5a50a}
+.miniBtn{border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:11.5px;color:var(--accent);min-height:32px;flex:none}
+.compareBtn{width:100%;margin-top:10px;border:1px solid var(--accent);color:var(--accent);border-radius:11px;padding:11px;font-weight:600;min-height:44px}
+
+/* 球员详情与对比 */
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:14px 14px calc(30px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.back{color:var(--accent);font-size:14px;padding:6px 0;margin-bottom:4px;display:block}
+.phead{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.pinfo{flex:1;min-width:0}
+.pinfo h2{margin:0;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.pinfo p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.pinfo .sub2{margin-top:1px}
+.radarCard h3 span{margin-left:4px}
+.radarWrap{display:flex;justify-content:center;margin:2px 0 4px}
+.radar{max-width:100%;height:auto}
+.axisGrid{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.axisRow{display:flex;align-items:baseline;gap:8px;font-size:12.5px}
+.axisRow span{flex:0 0 44px;color:var(--muted)}
+.axisRow b{flex:0 0 52px;font-variant-numeric:tabular-nums}
+.axisRow .pct{flex:1;text-align:right;color:var(--accent);font-size:11.5px}
+.statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.statBox{background:var(--bg);border-radius:11px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.statBox b{font-size:16px;font-variant-numeric:tabular-nums}
+.statBox span{font-size:10.5px;color:var(--muted)}
+.sheetTitle{margin:0 0 10px;font-size:18px}
+.pickRow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.pickRow select{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:11px;background:var(--card);padding:10px 8px;font-size:13.5px;min-height:44px}
+.pickRow span{font-size:12px;color:var(--muted);flex:none}
+.legend{display:flex;justify-content:center;gap:16px;font-size:12px;margin:4px 0 10px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.table .cmp .c-ax{flex:0 0 66px;color:var(--muted)}
+.table .cmp .c-num2{flex:1;text-align:center;display:flex;flex-direction:column;gap:1px;font-variant-numeric:tabular-nums}
+.table .cmp .c-num2 b{font-size:13px}
+.table .cmp .c-num2 em{font-style:normal;font-size:10.5px;color:var(--accent)}
+
+/* 全明星 */
+.asgNote{margin:0;font-size:12px;color:var(--muted);line-height:1.6}
+.asgRow{gap:8px}
+.asgName{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.asgName b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.asgName em{font-style:normal;font-size:10.5px;color:var(--muted)}
+.asgStats{flex:none;display:flex;align-items:baseline;gap:2px;flex-wrap:nowrap}
+.asgStats b{font-size:12.5px;font-variant-numeric:tabular-nums}
+.asgStats em{font-style:normal;font-size:10px;color:var(--muted);margin-right:3px}
+
+/* 全明星：每个球员完整数值 */
+.asgCard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.asgCard .asgRow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:44px;padding:2px 0}
+.asgHint{flex:none;font-size:11px;color:var(--muted)}
+.asgGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
+.asgCell{background:var(--bg);border-radius:8px;padding:5px 4px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.asgCell b{font-size:12.5px;font-variant-numeric:tabular-nums;line-height:1.2}
+.asgCell span{font-size:10px;color:var(--muted)}
+.asgNoData{margin:6px 0 0;font-size:11.5px;color:var(--muted)}
+.asgCard + .asgCard{margin-top:6px}
+
+
+body{padding:0}
+.wrap{max-width:720px;margin:0 auto;padding:0 0 calc(84px + env(safe-area-inset-bottom))}
+header.top{padding:14px 14px 2px}
+header.top h1{margin:0;font-size:21px;letter-spacing:-.3px}
+header.top p{margin:4px 0 0;font-size:11.5px;color:var(--muted)}
+.content{padding-top:8px}
+.copy{font-size:10.5px;line-height:1.6;color:var(--muted);text-align:center;margin:16px 14px 0;opacity:.85}
+@media (min-width:760px){ .tabbar{left:50%;right:auto;transform:translateX(-50%);width:720px} }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>MP的NBA</h1>
+    <p>实时比分 · 排行 · 数据榜 · 全明星 · 关注球队和球员</p>
+  </header>
+  <div class="content" id="view"></div>
+  <p class="copy">数据来自 ESPN 公开接口，仅供个人参考。<br>Copyright © 2026 MP. All Rights Reserved.<br>本工具版权归作者个人所有，未经授权禁止复制、传播、修改或商用。</p>
+</div>
+<nav class="tabbar" id="nav"></nav>
+<div id="overlay"></div>
+<script>
+// ESPN 公开数据接口（无需 key，允许跨域）
+const SCORE = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+const STAND = 'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings';
+const ATH = 'https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/';
+const BYATH = 'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=true';
+const SEARCH = 'https://site.web.api.espn.com/apis/search/v2';
+
+const CN = {
+  ATL: '老鹰', BKN: '篮网', BOS: '凯尔特人', CHA: '黄蜂', CHI: '公牛', CLE: '骑士',
+  DAL: '独行侠', DEN: '掘金', DET: '活塞', GS: '勇士', HOU: '火箭', IND: '步行者',
+  LAC: '快船', LAL: '湖人', MEM: '灰熊', MIA: '热火', MIL: '雄鹿', MIN: '森林狼',
+  NO: '鹈鹕', NY: '尼克斯', OKC: '雷霆', ORL: '魔术', PHI: '76人', PHX: '太阳',
+  POR: '开拓者', SA: '马刺', SAC: '国王', TOR: '猛龙', UTAH: '爵士', WSH: '奇才'
+};
+const cnOf = (abbr, fallback) => CN[abbr] || fallback || abbr;
+
+const CN_BY_NAME = {
+  hawks:'老鹰', nets:'篮网', celtics:'凯尔特人', hornets:'黄蜂', bulls:'公牛', cavaliers:'骑士',
+  mavericks:'独行侠', nuggets:'掘金', pistons:'活塞', warriors:'勇士', rockets:'火箭', pacers:'步行者',
+  clippers:'快船', lakers:'湖人', grizzlies:'灰熊', heat:'热火', bucks:'雄鹿', timberwolves:'森林狼',
+  pelicans:'鹈鹕', knicks:'尼克斯', thunder:'雷霆', magic:'魔术', '76ers':'76人', suns:'太阳',
+  'trail blazers':'开拓者', spurs:'马刺', kings:'国王', raptors:'猛龙', jazz:'爵士', wizards:'奇才'
+};
+
+const cache = new Map();
+
+async function jget(url, ttl) {
+  const hit = cache.get(url);
+  if (hit && Date.now() - hit.ts < ttl) return hit.data;
+  let lastErr;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(url, { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const text = await r.text();
+      let data;
+      try { data = JSON.parse(text); } catch (e) { throw new Error('数据格式不对'); }
+      cache.set(url, { ts: Date.now(), data });
+      return data;
+    } catch (e) {
+      lastErr = e;
+      await new Promise(res => setTimeout(res, 700 * (i + 1)));
+    }
+  }
+  throw lastErr || new Error('网络错误');
+}
+
+function parseAthleteValues(d, a) {
+  const out = {};
+  const defs = d.categories || [];
+  (a.categories || []).forEach((cat, idx) => {
+    const def = defs.find(c => c.name === cat.name) || defs[idx] || {};
+    const names = def.names || [];
+    (cat.values || []).forEach((v, i) => {
+      if (names[i] != null) out[names[i]] = v;
+    });
+  });
+  return out;
+}
+
+function uidToId(uid) {
+  const m = String(uid || '').match(/~a:(\d+)/);
+  return m ? m[1] : '';
+}
+
+function parseEvent(e) {
+  const comp = (e.competitions || [])[0] || {};
+  const competitors = (comp.competitors || []).map(c => {
+    const abbr = c.team && c.team.abbreviation;
+    return {
+      id: c.team && c.team.id,
+      abbr,
+      name: cnOf(abbr, c.team && c.team.shortDisplayName),
+      full: c.team && c.team.displayName,
+      logo: c.team && c.team.logo,
+      score: c.score != null ? String(c.score) : '',
+      winner: !!c.winner,
+      homeAway: c.homeAway
+    };
+  });
+  const st = e.status || {};
+  const type = (st.type && st.type.state) || 'pre';
+  const period = st.period || 0;
+  const desc = (st.type && st.type.shortDetail) || (st.type && st.type.detail) || '';
+  return {
+    id: e.id,
+    date: e.date,
+    state: type,
+    period,
+    clock: st.displayClock || '',
+    detail: desc,
+    statusText: (st.type && st.type.description) || '',
+    tv: comp.broadcast || '',
+    competitors,
+    home: competitors.find(c => c.homeAway === 'home'),
+    away: competitors.find(c => c.homeAway === 'away')
+  };
+}
+
+function localYmd(d) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function shiftYmd(s, delta) {
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + delta);
+  return localYmd(dt);
+}
+const ymd = localYmd;
+const shiftDate = shiftYmd;
+
+async function getScoreboard(ymdStr) {
+  // 北京时间与美东日期差一天：两个日期都查，再按本地日期过滤
+  const prev = shiftYmd(ymdStr, -1);
+  const urls = [
+    `${SCORE}?dates=${ymdStr.replace(/-/g, '')}`,
+    `${SCORE}?dates=${prev.replace(/-/g, '')}`
+  ];
+  const res = await Promise.all(urls.map(u => jget(u, 10000).catch(() => ({ events: [] }))));
+  const seen = new Map();
+  for (const d of res) for (const e of (d.events || [])) seen.set(e.id, e);
+  const events = [...seen.values()].map(parseEvent).filter(ev => {
+    try { return localYmd(new Date(ev.date)) === ymdStr; } catch (e) { return false; }
+  });
+  events.sort((a, b) => a.date.localeCompare(b.date));
+  return events;
+}
+
+async function getStandings() {
+  const d = await jget(STAND, 60 * 1000);
+  const confs = (d.children || []).map(conf => {
+    const entries = ((conf.standings && conf.standings.entries) || []).map(en => {
+      const st = {};
+      for (const s of (en.stats || [])) st[s.name] = s.displayValue != null ? s.displayValue : s.value;
+      const team = en.team || {};
+      const abbr = team.abbreviation;
+      return {
+        abbr,
+        name: cnOf(abbr, team.shortDisplayName),
+        full: team.displayName,
+        logo: (team.logos || [])[0] && (team.logos || [])[0].href,
+        wins: st.wins || '0',
+        losses: st.losses || '0',
+        pct: st.winPercent || '-',
+        gb: st.gamesBehind || '-',
+        ppg: st.avgPointsFor || '-',
+        oppg: st.avgPointsAgainst || '-',
+        diff: st.differential || '-',
+        streak: st.streak || '',
+        seed: Number(st.playoffSeed) || 0
+      };
+    });
+    entries.sort((a, b) => (a.seed || 99) - (b.seed || 99));
+    return { name: conf.name, short: /East/i.test(conf.name) ? '东部' : '西部', entries };
+  });
+  return confs;
+}
+
+async function getLeaders(sortKey, limit = 15) {
+  const u = `${BYATH}&page=1&limit=${limit}&sort=${encodeURIComponent(sortKey)}:desc`;
+  const d = await jget(u, 60 * 1000);
+  return (d.athletes || []).map(a => {
+    const ath = a.athlete || {};
+    const uid = ath.uid || '';
+    const id = uidToId(uid) || ath.id || '';
+    return {
+      id,
+      name: ath.displayName || '',
+      shortName: ath.shortName || ath.displayName || '',
+      team: CN_BY_NAME[(ath.teamName || '').toLowerCase()] || (ath.teamName || '').toUpperCase(),
+      teamFull: ath.teamName || '',
+      teamLogo: (ath.teamLogos || [])[0] && (ath.teamLogos || [])[0].href,
+      headshot: (ath.headshot && ath.headshot.href) || `https://a.espncdn.com/i/headshots/nba/players/full/${id}.png`,
+      position: (ath.position && ath.position.abbreviation) || '',
+      values: parseAthleteValues(d, a)
+    };
+  });
+}
+
+async function getPlayerStats(id) {
+  const d = await jget(`${ATH}${id}/stats`, 10 * 60 * 1000);
+  const cat = (d.categories || []).find(c => c.name === 'averages');
+  const rows = (cat && cat.statistics) || [];
+  if (!rows.length) return null;
+  let best = rows[0];
+  for (const r of rows) {
+    const y = (r.season && r.season.year) || 0;
+    const by = (best.season && best.season.year) || 0;
+    if (y >= by) best = r;
+  }
+  const names = cat.names || [];
+  const stat = {};
+  (best.stats || []).forEach((v, i) => { if (names[i]) stat[names[i]] = v; });
+  return { season: (best.season && best.season.displayName) || '', stats: stat };
+}
+
+const POOL_TTL = 30 * 60 * 1000;
+async function getPool() {
+  const u = `${BYATH}&page=1&limit=50&sort=general.avgMinutes:desc`;
+  const d = await jget(u, POOL_TTL);
+  return (d.athletes || []).map(a => parseAthleteValues(d, a));
+}
+
+// 雷达图 6 个维度：联盟出场时间前 50 的球员里的百分位
+const RADAR_AXES = [
+  { key: 'avgPoints', label: '得分', name: 'PPG' },
+  { key: 'avgRebounds', label: '篮板', name: 'RPG' },
+  { key: 'avgAssists', label: '助攻', name: 'APG' },
+  { key: 'avgSteals', label: '抢断', name: 'SPG' },
+  { key: 'avgBlocks', label: '盖帽', name: 'BPG' },
+  { key: 'threePointFieldGoalPct', label: '三分%', name: '3P%' }
+];
+
+function radarValues(stats, pool) {
+  return RADAR_AXES.map(ax => {
+    const v = Number(stats[ax.key]);
+    if (!pool || !pool.length || !isFinite(v)) return 0;
+    const vals = pool.map(p => Number(p[ax.key])).filter(x => isFinite(x)).sort((a, b) => a - b);
+    if (!vals.length) return 0;
+    let lo = 0, hi = vals.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (vals[mid] <= v) lo = mid + 1; else hi = mid; }
+    return Math.round((lo / vals.length) * 100);
+  });
+}
+
+async function searchPlayers(q) {
+  const u = `${SEARCH}?query=${encodeURIComponent(q)}&limit=10&type=player&sport=basketball&league=nba&region=us&lang=en`;
+  const d = await jget(u, 60 * 1000);
+  const box = (d.results || []).find(r => r.type === 'player');
+  const list = (box && box.contents) || [];
+  return list.filter(c => (c.uid || '').includes('l:46')).map(c => {
+    const id = uidToId(c.uid);
+    return {
+      id,
+      name: c.displayName || '',
+      team: c.subtitle || '',
+      position: c.description || '',
+      headshot: `https://a.espncdn.com/i/headshots/nba/players/full/${id}.png`
+    };
+  });
+}
+
+
+// 2026 全明星正赛（2026-02-15，洛杉矶 Intuit Dome）三队名单
+const ALLSTAR_2026 = [
+  { id: '4683021', name: 'Deni Avdija', grp: 'world', pos: 'F' },
+  { id: '5104157', name: 'Victor Wembanyama', grp: 'world', pos: 'F' },
+  { id: '3112335', name: 'Nikola Jokic', grp: 'world', pos: 'C' },
+  { id: '3936299', name: 'Jamal Murray', grp: 'world', pos: 'G' },
+  { id: '3945274', name: 'Luka Doncic', grp: 'world', pos: 'G' },
+  { id: '3149673', name: 'Pascal Siakam', grp: 'world', pos: 'F' },
+  { id: '3136195', name: 'Karl-Anthony Towns', grp: 'world', pos: 'C' },
+  { id: '4871144', name: 'Alperen Sengun', grp: 'world', pos: 'C' },
+  { id: '2595516', name: 'Norman Powell', grp: 'world', pos: 'G' },
+  { id: '3032977', name: 'Giannis Antetokounmpo', grp: 'world', pos: 'F' },
+  { id: '4278073', name: 'Shai Gilgeous-Alexander', grp: 'world', pos: 'G' },
+  { id: '4433621', name: 'Jalen Duren', grp: 'stars', pos: 'C' },
+  { id: '3136193', name: 'Devin Booker', grp: 'stars', pos: 'G' },
+  { id: '4431678', name: 'Tyrese Maxey', grp: 'stars', pos: 'G' },
+  { id: '4432166', name: 'Cade Cunningham', grp: 'stars', pos: 'G' },
+  { id: '4594268', name: 'Anthony Edwards', grp: 'stars', pos: 'G' },
+  { id: '4433134', name: 'Scottie Barnes', grp: 'stars', pos: 'F' },
+  { id: '4701230', name: 'Jalen Johnson', grp: 'stars', pos: 'F' },
+  { id: '4433255', name: 'Chet Holmgren', grp: 'stars', pos: 'C' },
+  { id: '1966', name: 'LeBron James', grp: 'stripes', pos: 'F' },
+  { id: '3202', name: 'Kevin Durant', grp: 'stripes', pos: 'F' },
+  { id: '6450', name: 'Kawhi Leonard', grp: 'stripes', pos: 'F' },
+  { id: '3917376', name: 'Jaylen Brown', grp: 'stripes', pos: 'G' },
+  { id: '3934672', name: 'Jalen Brunson', grp: 'stripes', pos: 'G' },
+  { id: '3913176', name: 'Brandon Ingram', grp: 'stripes', pos: 'F' },
+  { id: '3908809', name: 'Donovan Mitchell', grp: 'stripes', pos: 'G' },
+  { id: '4066259', name: "De'Aaron Fox", grp: 'stripes', pos: 'G' },
+  { id: '3975', name: 'Stephen Curry', grp: 'stripes', pos: 'G' }
+];
+
+const ALLSTAR_GROUPS = [
+  { key: 'world', label: '世界队' },
+  { key: 'stars', label: '星队' },
+  { key: 'stripes', label: '条纹队' }
+];
+
+/* ===== 网页版 UI（纯 JS，无依赖） ===== */
+const view = document.getElementById('view');
+const navEl = document.getElementById('nav');
+const overlayEl = document.getElementById('overlay');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtT = d => new Date(d).toLocaleTimeString('zh-CN', { hour12: false });
+const dateLabel = y => { const t = ymd(new Date()); if (y === t) return '今天'; if (y === shiftDate(t, -1)) return '昨天'; if (y === shiftDate(t, 1)) return '明天'; const [, m, d] = y.split('-'); return `${Number(m)}月${Number(d)}日`; };
+const periodText = n => !n ? '' : n <= 4 ? `第${n}节` : n === 5 ? '加时' : `${n - 4}加时`;
+const num = (v, dec = 1) => { const n = Number(v); return isFinite(n) ? n.toFixed(dec) : '—'; };
+const TABS = [ ['scores','比分','🏀'], ['standings','排行','🏆'], ['stats','数据','📊'], ['allstar','全明星','⭐'], ['mine','关注','★'] ];
+const STAT_CATS = [
+  { key: 'offensive.avgPoints', field: 'avgPoints', label: '得分', dec: 1 },
+  { key: 'general.avgRebounds', field: 'avgRebounds', label: '篮板', dec: 1 },
+  { key: 'offensive.avgAssists', field: 'avgAssists', label: '助攻', dec: 1 },
+  { key: 'defensive.avgSteals', field: 'avgSteals', label: '抢断', dec: 1 },
+  { key: 'defensive.avgBlocks', field: 'avgBlocks', label: '盖帽', dec: 1 },
+  { key: 'offensive.threePointFieldGoalPct', field: 'threePointFieldGoalPct', label: '三分%', dec: 1 },
+  { key: 'general.avgMinutes', field: 'avgMinutes', label: '时间', dec: 1 }
+];
+const FAV_KEY = 'mp-nba-fav-v1';
+function loadFav() { try { const v = JSON.parse(localStorage.getItem(FAV_KEY) || 'null'); return v && Array.isArray(v.teams) && Array.isArray(v.players) ? v : { teams: [], players: [] }; } catch (e) { return { teams: [], players: [] }; } }
+const state = {
+  tab: 'scores', fav: loadFav(),
+  scores: { date: ymd(new Date()), games: null, updated: null, onlyFav: false, loading: false, err: '' },
+  stand: { data: null, idx: 0, updated: null, err: '' },
+  stats: { cat: 0, rows: null, updated: null, err: '', q: '', found: null, searching: false },
+  allstar: { stats: {}, err: '', loading: false },
+  mine: { teams: null },
+  player: null, playerData: undefined, playerErr: '', pool: null,
+  compare: false, cmpA: '', cmpB: '', cmpStats: {}
+};
+function saveFav() { try { localStorage.setItem(FAV_KEY, JSON.stringify(state.fav)); } catch (e) {} }
+function favTeams() { return new Set(state.fav.teams.map(t => t.abbr)); }
+function favPlayers() { return new Set(state.fav.players.map(p => p.id)); }
+
+/* 雷达图 */
+function radarSvg(size, series) {
+  const cx = size / 2, cy = size / 2 + 6, R = size / 2 - 44, n = RADAR_AXES.length;
+  const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; const rr = R * Math.max(0, Math.min(100, v)) / 100; return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; };
+  const poly = vals => vals.map((v, i) => pt(i, v).map(x => x.toFixed(1)).join(',')).join(' ');
+  let s = `<svg class="radar" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-label="雷达图">`;
+  [25, 50, 75, 100].forEach(r => { s += `<polygon points="${poly(RADAR_AXES.map(() => r))}" fill="none" stroke="var(--line)" stroke-width="1"/>`; });
+  RADAR_AXES.forEach((ax, i) => { const [x, y] = pt(i, 100); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`; });
+  RADAR_AXES.forEach((ax, i) => { const [x, y] = pt(i, 100); const dx = x - cx, dy = y - cy; const lx = cx + dx * 1.17, ly = cy + dy * 1.17 + 1; const anchor = Math.abs(dx) < 6 ? 'middle' : dx > 0 ? 'start' : 'end'; s += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="10.5" fill="var(--muted)">${esc(ax.label)}</text>`; });
+  series.forEach(sr => { s += `<polygon points="${poly(sr.values)}" fill="${sr.color}" fill-opacity="0.16" stroke="${sr.color}" stroke-width="2" stroke-linejoin="round"/>`; sr.values.forEach((v, i) => { const [x, y] = pt(i, v); s += `<circle cx="${x}" cy="${y}" r="2.6" fill="${sr.color}"/>`; }); });
+  return s + '</svg>';
+}
+
+/* 定时器 */
+let tickTimer = null;
+function setTick(ms, fn) { if (tickTimer) clearInterval(tickTimer); tickTimer = setInterval(() => { if (document.visibilityState === 'visible') fn(); }, ms); }
+function clearTick() { if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshTab(); });
+
+function renderNav() {
+  navEl.innerHTML = TABS.map(([id, label, icon]) => `<button class="tab ${state.tab === id ? 'on' : ''}" data-t="${id}"><i>${icon}</i><span>${label}</span></button>`).join('');
+  navEl.querySelectorAll('.tab').forEach(b => b.onclick = () => { state.tab = b.dataset.t; renderNav(); renderTab(); window.scrollTo(0, 0); });
+}
+
+function renderTab() {
+  clearTick();
+  if (state.tab === 'scores') { renderScores(); if (!state.scores.games) loadScores(); setTick(10000, loadScores); }
+  else if (state.tab === 'standings') { renderStandings(); if (!state.stand.data) loadStandings(); setTick(60000, loadStandings); }
+  else if (state.tab === 'stats') { renderStats(); if (!state.stats.rows) loadLeaders(); setTick(60000, loadLeaders); }
+  else if (state.tab === 'allstar') { renderAllStar(); if (!state.allstar.loading && Object.keys(state.allstar.stats).length < ALLSTAR_2026.length) loadAllStar(); }
+  else if (state.tab === 'mine') { renderMine(); if (!state.mine.teams) loadMineTeams(); }
+}
+function refreshTab() {
+  if (state.tab === 'scores') loadScores();
+  else if (state.tab === 'standings') loadStandings();
+  else if (state.tab === 'stats') loadLeaders();
+}
+
+/* ===== 比分 ===== */
+async function loadScores() {
+  const s = state.scores; if (s.loading) return; s.loading = true;
+  try { const evs = await getScoreboard(s.date); s.games = evs; s.updated = new Date(); s.err = ''; }
+  catch (e) { s.err = '拿不到比分，可能是网络断了'; }
+  s.loading = false;
+  if (state.tab === 'scores') renderScores();
+}
+function teamStarBtn(t) {
+  const on = favTeams().has(t.abbr);
+  return `<button class="star ${on ? 'on' : ''}" data-team="${esc(t.abbr)}" data-name="${esc(t.name)}" data-logo="${esc(t.logo || '')}" aria-label="关注球队">${on ? '★' : '☆'}</button>`;
+}
+function renderScores() {
+  const s = state.scores, fs = favTeams();
+  const liveCount = (s.games || []).filter(g => g.state === 'in').length;
+  const shown = (s.games || []).filter(g => !s.onlyFav || g.competitors.some(c => fs.has(c.abbr)));
+  let gamesHtml = '';
+  if (s.games === null && !s.err) gamesHtml = '<p class="loading">加载比分…</p>';
+  else if (s.games && shown.length === 0) gamesHtml = `<p class="empty">${s.onlyFav ? '今天关注球队没有比赛' : '这一天没有比赛'}</p>`;
+  else gamesHtml = shown.map(g => `
+    <div class="game">
+      <div class="ghead"><span class="gst ${g.state}">${g.state === 'in' ? `● ${periodText(g.period)} ${g.clock}` : g.state === 'post' ? '已结束' : `${new Date(g.date).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })} 开赛`}</span>${g.state === 'pre' ? `<span class="gdetail">${dateLabel(s.date)}</span>` : ''}</div>
+      ${[g.away, g.home].filter(Boolean).map(t => `<div class="trow ${g.state === 'post' && t.winner ? 'win' : ''}">
+        <img class="tlogo" src="${esc(t.logo || '')}" alt="" onerror="this.style.visibility='hidden'">
+        <span class="tname">${esc(t.name)}</span>
+        ${teamStarBtn(t)}
+        <span class="tscore">${g.state === 'pre' ? '' : esc(t.score)}</span>
+      </div>`).join('')}
+    </div>`).join('');
+  view.innerHTML = `
+    <div class="dateBar">
+      <button class="nav" id="dB">‹</button>
+      <button class="dateMid" id="dM"><b>${dateLabel(s.date)}</b><span>${s.date}</span></button>
+      <button class="nav" id="dF">›</button>
+    </div>
+    <div class="rowBetween"><span class="upd">${s.updated ? `更新于 ${fmtT(s.updated)} · 每 10 秒自动刷新` : '读取中…'}${liveCount ? ` · ${liveCount} 场进行中` : ''}</span>${fs.size ? `<button class="toggle ${s.onlyFav ? 'on' : ''}" id="fOnly">只看关注</button>` : ''}</div>
+    ${s.err ? `<p class="err">${esc(s.err)}</p>` : ''}
+    <div class="games">${gamesHtml}</div>`;
+  document.getElementById('dB').onclick = () => { state.scores.date = shiftDate(state.scores.date, -1); state.scores.games = null; state.scores.updated = null; renderScores(); loadScores(); };
+  document.getElementById('dF').onclick = () => { state.scores.date = shiftDate(state.scores.date, 1); state.scores.games = null; state.scores.updated = null; renderScores(); loadScores(); };
+  document.getElementById('dM').onclick = () => { state.scores.date = ymd(new Date()); state.scores.games = null; state.scores.updated = null; renderScores(); loadScores(); };
+  const fo = document.getElementById('fOnly'); if (fo) fo.onclick = () => { state.scores.onlyFav = !state.scores.onlyFav; renderScores(); };
+  view.querySelectorAll('[data-team]').forEach(b => b.onclick = () => toggleTeam({ abbr: b.dataset.team, name: b.dataset.name, logo: b.dataset.logo }));
+}
+
+/* ===== 排行 ===== */
+async function loadStandings() {
+  const s = state.stand;
+  try { const d = await getStandings(); s.data = d; s.updated = new Date(); s.err = ''; }
+  catch (e) { if (!s.data) s.err = '排行读取失败，检查网络'; }
+  if (state.tab === 'standings') renderStandings();
+}
+function renderStandings() {
+  const s = state.stand, fs = favTeams();
+  if (s.err) { view.innerHTML = `<p class="err">${esc(s.err)}</p>`; return; }
+  if (!s.data) { view.innerHTML = '<p class="loading">加载排行…</p>'; return; }
+  if (!s.data.length) { view.innerHTML = '<p class="empty">暂无排行</p>'; return; }
+  const conf = s.data[Math.min(s.idx, s.data.length - 1)];
+  view.innerHTML = `
+    <div class="rowBetween"><span class="upd">${s.updated ? `更新于 ${fmtT(s.updated)} · 每 60 秒自动刷新` : '读取中…'}</span></div>
+    <div class="chips">${s.data.map((c, i) => `<button class="chip ${i === s.idx ? 'on' : ''}" data-i="${i}">${esc(c.short)}</button>`).join('')}</div>
+    <div class="table">
+      <div class="thead"><span class="c-rank">#</span><span class="c-team">球队</span><span class="c-num">胜</span><span class="c-num">负</span><span class="c-num">胜率</span><span class="c-num">胜差</span></div>
+      ${conf.entries.map((t, i) => `<div class="trow2">
+        <span class="c-rank">${i + 1}</span>
+        <span class="c-team"><img src="${esc(t.logo || '')}" alt="" onerror="this.style.visibility='hidden'"><b>${esc(t.name)}</b>
+          <button class="star ${fs.has(t.abbr) ? 'on' : ''}" data-team="${esc(t.abbr)}" data-name="${esc(t.name)}" data-logo="${esc(t.logo || '')}">${fs.has(t.abbr) ? '★' : '☆'}</button></span>
+        <span class="c-num">${esc(t.wins)}</span><span class="c-num">${esc(t.losses)}</span><span class="c-num">${esc(t.pct)}</span><span class="c-num">${esc(t.gb)}</span>
+      </div>`).join('')}
+    </div>
+    <p class="foot">数据来自 ESPN · 排行按季后赛种子顺序</p>`;
+  view.querySelectorAll('.chips .chip').forEach(b => b.onclick = () => { state.stand.idx = Number(b.dataset.i); renderStandings(); });
+  view.querySelectorAll('[data-team]').forEach(b => b.onclick = () => toggleTeam({ abbr: b.dataset.team, name: b.dataset.name, logo: b.dataset.logo }));
+}
+
+/* ===== 数据 ===== */
+async function loadLeaders() {
+  const s = state.stats, c = STAT_CATS[s.cat];
+  s.err = '';
+  try { const r = await getLeaders(c.key, 15); if (s.cat === STAT_CATS.indexOf(c)) { s.rows = r; s.updated = new Date(); } }
+  catch (e) { if (!s.rows) s.err = '榜单读取失败，检查网络'; }
+  if (state.tab === 'stats') renderStats();
+}
+function renderStats() {
+  const s = state.stats, c = STAT_CATS[s.cat], fp = favPlayers();
+  const rows = s.rows;
+  view.innerHTML = `
+    <div class="rowBetween"><span class="upd">${s.updated ? `更新于 ${fmtT(s.updated)} · 每 60 秒自动刷新` : '读取中…'}</span></div>
+    <div class="chips">${STAT_CATS.map((x, i) => `<button class="chip ${i === s.cat ? 'on' : ''}" data-i="${i}">${x.label}</button>`).join('')}</div>
+    <div class="searchRow"><input type="search" id="q" placeholder="找球员，如 LeBron、Curry" value="${esc(s.q)}"><button class="go" id="go">${s.searching ? '…' : '搜索'}</button></div>
+    ${s.found ? `<div class="card2"><h3>搜索结果</h3>${s.found.length === 0 ? '<p class="empty" style="padding:14px 0">没找到这个球员</p>' : s.found.map(p => `<button class="prow" data-p="${esc(JSON.stringify([p]).slice(1, -1))}"><img class="avatar sm" src="${esc(p.headshot)}" alt="" onerror="this.style.visibility='hidden'"><span class="pname">${esc(p.name)}</span><span class="pteam">${esc(p.team)}</span><span class="star ${fp.has(p.id) ? 'on' : ''}" data-pl="${esc(p.id)}">${fp.has(p.id) ? '★' : '☆'}</span></button>`).join('')}</div>` : ''}
+    <div class="card2" id="searchCard" style="display:none"></div>
+    ${s.err ? `<p class="err">${esc(s.err)}</p>` : ''}
+    ${rows === null && !s.err ? '<p class="loading">加载榜单…</p>' : ''}
+    <div class="list">${rows ? rows.map((p, i) => `<button class="prow big" data-p="${esc(JSON.stringify([p]).slice(1, -1))}">
+      <span class="rank">${i + 1}</span><img class="avatar sm" src="${esc(p.headshot)}" alt="" onerror="this.style.visibility='hidden'">
+      <span class="pname">${esc(p.name)}</span><span class="pteam">${esc(p.team)}</span>
+      <span class="pval">${num(p.values[c.field], c.dec)}</span>
+      <span class="star ${fp.has(p.id) ? 'on' : ''}" data-pl="${esc(p.id)}">${fp.has(p.id) ? '★' : '☆'}</span>
+    </button>`).join('') : ''}</div>
+    <p class="foot">数据来自 ESPN · 本赛季场均（仅统计达标球员）</p>`;
+  view.querySelectorAll('.chips .chip').forEach(b => b.onclick = () => { state.stats.cat = Number(b.dataset.i); state.stats.rows = null; state.stats.updated = null; state.stats.found = null; renderStats(); loadLeaders(); });
+  const inp = document.getElementById('q');
+  inp.oninput = e => { state.stats.q = e.target.value; };
+  inp.onkeydown = e => { if (e.key === 'Enter') doSearch(); };
+  document.getElementById('go').onclick = doSearch;
+  bindPlayerRows();
+}
+function bindPlayerRows() {
+  const fp = favPlayers();
+  view.querySelectorAll('[data-p]').forEach(b => {
+    b.onclick = (ev) => {
+      if (ev.target.closest('[data-pl]')) return;
+      const p = JSON.parse('[' + b.dataset.p + ']')[0];
+      openPlayer({ id: p.id, name: p.name, team: p.team, position: p.position || '', headshot: p.headshot });
+    };
+  });
+  view.querySelectorAll('[data-pl]').forEach(sp => sp.onclick = ev => {
+    ev.stopPropagation();
+    const row = sp.closest('[data-p]');
+    if (!row) return;
+    const p = JSON.parse('[' + row.dataset.p + ']')[0];
+    togglePlayer({ id: p.id, name: p.name, team: p.team, position: p.position || '', headshot: p.headshot });
+  });
+}
+async function doSearch() {
+  const text = (state.stats.q || '').trim(); if (!text) return;
+  state.stats.searching = true; state.stats.found = null; renderStats();
+  try { state.stats.found = await searchPlayers(text); } catch (e) { state.stats.found = []; }
+  state.stats.searching = false; renderStats();
+}
+
+/* ===== 全明星 ===== */
+function loadAllStar() {
+  const a = state.allstar; if (a.loading) return; a.loading = true; a.err = '';
+  const queue = [...ALLSTAR_2026]; let failed = 0, active = 0;
+  const next = () => {
+    if (!queue.length) { if (!active) { a.loading = false; if (state.tab === 'allstar') renderAllStar(); } return; }
+    const p = queue.shift(); active++;
+    getPlayerStats(p.id).then(d => { a.stats[p.id] = d ? d.stats : null; }).catch(() => { failed++; a.stats[p.id] = null; }).finally(() => {
+      active--;
+      if (failed >= 5 && !a.err) a.err = '部分球员数据没拉到，网络不太稳，可以稍后重进';
+      if (state.tab === 'allstar') renderAllStar();
+      next();
+    });
+  };
+  for (let i = 0; i < 4; i++) next();
+}
+function renderAllStar() {
+  const a = state.allstar, fp = favPlayers();
+  const groups = ALLSTAR_GROUPS.map(g => {
+    const list = ALLSTAR_2026.filter(p => p.grp === g.key);
+    const cards = list.map(p => {
+      const st = a.stats[p.id];
+      const v = k => { if (!st || st[k] == null || st[k] === '') return '—'; return isFinite(Number(st[k])) ? Number(st[k]).toFixed(1) : String(st[k]); };
+      const player = { id: p.id, name: p.name, team: g.label, position: p.pos, headshot: `https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png` };
+      const pd = esc(JSON.stringify(player));
+      return `<div class="asgCard">
+        <button class="asgRow" data-player="${pd}">
+          <img class="avatar sm" src="${player.headshot}" alt="" onerror="this.style.visibility='hidden'">
+          <span class="asgName"><b>${esc(p.name)}</b><em>${esc(p.pos)}</em></span>
+          <span class="asgHint">详情 ›</span>
+          <span class="star ${fp.has(p.id) ? 'on' : ''}" data-fav="${pd}">${fp.has(p.id) ? '★' : '☆'}</span>
+        </button>
+        ${st ? `<div class="asgGrid">${[['分','avgPoints'],['板','avgRebounds'],['助','avgAssists'],['断','avgSteals'],['帽','avgBlocks'],['时间','avgMinutes'],['命中%','fieldGoalPct'],['三分%','threePointFieldGoalPct'],['罚球%','freeThrowPct']].map(([label, key]) => `<div class="asgCell"><b>${v(key)}</b><span>${label}</span></div>`).join('')}</div>` : `<p class="asgNoData">${st === null ? '这个球员暂时没拉到数据' : '读取中…'}</p>`}
+      </div>`;
+    }).join('');
+    return `<div class="card2"><h3>${g.label} <span>${list.length} 人</span></h3><div class="list" style="gap:6px">${cards}</div></div>`;
+  }).join('');
+  const loaded = Object.keys(a.stats).filter(k => a.stats[k]).length;
+  view.innerHTML = `
+    <div class="card2"><h3>2026 全明星 <span>2026-02-15 · 洛杉矶 · 世界队 / 星队 / 条纹队</span></h3>
+      <p class="asgNote">每位全明星的 2026-27 赛季场均：分、板、助、断、帽、上场时间、命中率、三分%、罚球%。点球员看雷达图。</p></div>
+    ${a.err ? `<p class="err">${esc(a.err)}</p>` : ''}
+    ${groups}
+    <p class="foot">数据来自 ESPN · 已加载 ${loaded}/${ALLSTAR_2026.length} 人</p>`;
+  bindPlayerData();
+}
+function bindPlayerData() {
+  view.querySelectorAll('[data-player]').forEach(b => b.onclick = ev => { if (ev.target.closest('[data-fav]')) return; openPlayer(JSON.parse(b.dataset.player)); });
+  view.querySelectorAll('[data-fav]').forEach(sp => sp.onclick = ev => { ev.stopPropagation(); togglePlayer(JSON.parse(sp.dataset.fav)); });
+}
+
+/* ===== 关注 ===== */
+async function loadMineTeams() {
+  try {
+    const cs = await getStandings();
+    const flat = []; for (const c of cs) for (const e of c.entries) flat.push({ abbr: e.abbr, name: e.name, logo: e.logo });
+    flat.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+    state.mine.teams = flat;
+  } catch (e) { state.mine.teams = []; }
+  if (state.tab === 'mine') renderMine();
+}
+function renderMine() {
+  const fs = favTeams(), fp = favPlayers();
+  view.innerHTML = `
+    <div class="card2"><h3>我关注的球队 <span>${state.fav.teams.length}</span></h3>
+      ${state.fav.teams.length === 0 ? '<p class="empty" style="padding:12px 0">还没关注球队。点下面的队名添加，或在排行页点 ☆。</p>' : `<div class="teamGrid">${state.fav.teams.map(t => `<button class="teamChip on" data-rmteam="${esc(t.abbr)}"><img src="${esc(t.logo || '')}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(t.name)}</span><em>★</em></button>`).join('')}</div>`}
+    </div>
+    <div class="card2"><h3>我关注的球员 <span>${state.fav.players.length}</span></h3>
+      ${state.fav.players.length === 0 ? '<p class="empty" style="padding:12px 0">还没关注球员。去「数据」页点球员旁边的 ☆ 加上。</p>' : `
+        ${state.fav.players.map(p => `<div class="prow big"><img class="avatar sm" src="${esc(p.headshot)}" alt="" onerror="this.style.visibility='hidden'">
+          <span class="pname" data-pfav="${esc(JSON.stringify(p))}">${esc(p.name)}</span><span class="pteam">${esc(p.team)}</span>
+          <button class="miniBtn" data-pfav="${esc(JSON.stringify(p))}">雷达图</button>
+          <button class="star on" data-rmplayer="${esc(p.id)}">★</button></div>`).join('')}
+        ${state.fav.players.length >= 2 ? '<button class="compareBtn" id="cmpBtn">雷达图对比两个球员</button>' : ''}`}
+    </div>
+    <div class="card2"><h3>添加球队</h3>
+      ${state.mine.teams === null ? '<p class="loading">读取中…</p>' : `<div class="teamGrid">${state.mine.teams.map(t => `<button class="teamChip ${fs.has(t.abbr) ? 'on' : ''}" data-team="${esc(t.abbr)}" data-name="${esc(t.name)}" data-logo="${esc(t.logo || '')}"><img src="${esc(t.logo || '')}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(t.name)}</span><em>${fs.has(t.abbr) ? '★' : '+'}</em></button>`).join('')}</div>`}
+    </div>
+    <p class="foot">关注列表存在这台设备的浏览器里。</p>`;
+  view.querySelectorAll('[data-rmteam]').forEach(b => b.onclick = () => { state.fav.teams = state.fav.teams.filter(t => t.abbr !== b.dataset.rmteam); saveFav(); renderMine(); });
+  view.querySelectorAll('[data-team]').forEach(b => b.onclick = () => toggleTeam({ abbr: b.dataset.team, name: b.dataset.name, logo: b.dataset.logo }));
+  view.querySelectorAll('[data-pfav]').forEach(el => el.onclick = () => openPlayer(JSON.parse(el.dataset.pfav)));
+  view.querySelectorAll('[data-rmplayer]').forEach(b => b.onclick = () => { state.fav.players = state.fav.players.filter(p => p.id !== b.dataset.rmplayer); saveFav(); renderMine(); });
+  const cb = document.getElementById('cmpBtn'); if (cb) cb.onclick = () => openCompare();
+}
+
+function toggleTeam(t) {
+  const has = state.fav.teams.some(x => x.abbr === t.abbr);
+  state.fav.teams = has ? state.fav.teams.filter(x => x.abbr !== t.abbr) : [...state.fav.teams, { abbr: t.abbr, name: t.name, logo: t.logo }];
+  saveFav(); renderTab();
+}
+function togglePlayer(p) {
+  const has = state.fav.players.some(x => x.id === p.id);
+  state.fav.players = has ? state.fav.players.filter(x => x.id !== p.id) : [...state.fav.players, { id: p.id, name: p.name, team: p.team, position: p.position || '', headshot: p.headshot }];
+  saveFav();
+  if (overlayEl.dataset.kind === 'player' && state.player && state.player.id === p.id) renderOverlay();
+  if (state.tab === 'stats' || state.tab === 'mine') renderTab();
+  if (overlayEl.dataset.kind === 'player' && !(state.player)) renderTab();
+}
+
+/* ===== 弹层：球员详情 / 对比 ===== */
+function closeOverlay() { state.player = null; state.compare = false; overlayEl.innerHTML = ''; overlayEl.dataset.kind = ''; if (state.tab === 'mine' || state.tab === 'stats') renderTab(); }
+async function openPlayer(p) {
+  state.player = p; state.playerData = undefined; state.playerErr = '';
+  renderOverlay();
+  try {
+    const [d, pool] = await Promise.all([getPlayerStats(p.id), getPool().catch(() => null)]);
+    if (state.player && state.player.id === p.id) { state.playerData = d; state.pool = pool; renderOverlay(); }
+  } catch (e) {
+    if (state.player && state.player.id === p.id) { state.playerData = null; state.playerErr = '读不到数据，可能是网络问题'; renderOverlay(); }
+  }
+}
+function renderOverlay() {
+  if (state.player) {
+    const p = state.player, st = state.playerData && state.playerData.stats;
+    const isFav = favPlayers().has(p.id);
+    const vals = st && state.pool ? radarValues(st, state.pool) : null;
+    let body = '';
+    if (st) {
+      body = `<div class="card2 radarCard"><h3>雷达图 <span>联盟出场时间前 50 的球员里的百分位</span></h3>
+        ${vals ? `<div class="radarWrap">${radarSvg(280, [{ name: p.name, color: 'var(--accent)', values: vals }])}</div>
+        <div class="axisGrid">${RADAR_AXES.map((ax, i) => `<div class="axisRow"><span>${ax.label}</span><b>${typeof st[ax.key] === 'string' ? st[ax.key] : num(st[ax.key], 1)}</b><span class="pct">第 ${vals[i]} 百分位</span></div>`).join('')}</div>` : '<p class="loading">雷达图计算中…</p>'}</div>
+        <div class="card2"><h3>赛季场均</h3><div class="statGrid">
+          ${[['得分','avgPoints'],['篮板','avgRebounds'],['助攻','avgAssists'],['抢断','avgSteals'],['盖帽','avgBlocks'],['上场时间','avgMinutes'],['命中率%','fieldGoalPct'],['三分%','threePointFieldGoalPct'],['罚球%','freeThrowPct']].map(([label, key]) => `<div class="statBox"><b>${typeof st[key] === 'string' ? (st[key] || '—') : num(st[key], 1)}</b><span>${label}</span></div>`).join('')}
+        </div></div>`;
+    }
+    overlayEl.dataset.kind = 'player';
+    overlayEl.innerHTML = `<div class="sheet">
+      <button class="back" id="ovBack">‹ 返回</button>
+      <div class="phead"><img class="avatar" src="${esc(p.headshot)}" alt="" onerror="this.style.visibility='hidden'">
+        <div class="pinfo"><h2>${esc(p.name)}</h2><p>${esc([p.team, p.position].filter(Boolean).join(' · '))}</p>${state.playerData && state.playerData.season ? `<p class="sub2">${esc(state.playerData.season)} 赛季</p>` : ''}</div>
+        <button class="star big ${isFav ? 'on' : ''}" id="ovFav">${isFav ? '★ 已关注' : '☆ 关注'}</button></div>
+      ${state.playerErr ? `<p class="err">${esc(state.playerErr)}</p>` : ''}
+      ${state.playerData === undefined ? '<p class="loading">读取中…</p>' : ''}
+      ${state.playerData === null && !state.playerErr ? '<p class="loading">这个球员暂时没有数据</p>' : ''}
+      ${body}</div>`;
+    document.getElementById('ovBack').onclick = closeOverlay;
+    document.getElementById('ovFav').onclick = () => togglePlayer(p);
+    return;
+  }
+  if (state.compare) {
+    const players = state.fav.players;
+    if (!state.cmpA) state.cmpA = players[0].id;
+    if (!state.cmpB) state.cmpB = players[1] ? players[1].id : players[0].id;
+    const colors = ['var(--accent)', '#e07a2f'];
+    const series = [], rows = [];
+    [[state.cmpA, 0], [state.cmpB, 1]].forEach(([id, i]) => {
+      const d = state.cmpStats[id]; const pl = players.find(x => x.id === id);
+      if (pl && d && d.stats && state.pool) { series.push({ name: pl.name, color: colors[i], values: radarValues(d.stats, state.pool) }); rows.push({ pl, d, i }); }
+    });
+    overlayEl.dataset.kind = 'compare';
+    overlayEl.innerHTML = `<div class="sheet">
+      <button class="back" id="ovBack">‹ 返回</button>
+      <h2 class="sheetTitle">球员雷达图对比</h2>
+      <div class="pickRow">
+        <select id="cmpSelA">${players.map(p => `<option value="${esc(p.id)}" ${p.id === state.cmpA ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+        <span>vs</span>
+        <select id="cmpSelB">${players.map(p => `<option value="${esc(p.id)}" ${p.id === state.cmpB ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+      </div>
+      <div class="radarWrap">${radarSvg(300, series)}</div>
+      <div class="legend"><span><i style="background:${colors[0]}"></i>${esc(players.find(p => p.id === state.cmpA)?.name || 'A')}</span><span><i style="background:${colors[1]}"></i>${esc(players.find(p => p.id === state.cmpB)?.name || 'B')}</span></div>
+      ${rows.length === 2 ? `<div class="card2"><h3>数值对照（百分位）</h3><div class="table">
+        <div class="thead cmp"><span class="c-ax">项目</span>${rows.map(r => `<span class="c-num2">${esc(r.pl.name)}</span>`).join('')}</div>
+        ${RADAR_AXES.map((ax, i) => `<div class="trow2 cmp"><span class="c-ax">${ax.label}</span>${rows.map(r => `<span class="c-num2"><b>${r.d.stats[ax.key] != null && r.d.stats[ax.key] !== '' ? (isFinite(Number(r.d.stats[ax.key])) ? num(r.d.stats[ax.key], 1) : r.d.stats[ax.key]) : '—'}</b><em>${series[i] ? series[i].values[i] : 0}%</em></span>`).join('')}</div>`).join('')}
+      </div></div>` : `<p class="loading">${state.pool ? '' : '准备数据中…'}</p>`}
+      <p class="foot">百分位 = 在联盟出场时间前 50 的球员中的排名百分位（100 为最高）。</p></div>`;
+    document.getElementById('ovBack').onclick = closeOverlay;
+    document.getElementById('cmpSelA').onchange = e => { state.cmpA = e.target.value; loadCompare(); };
+    document.getElementById('cmpSelB').onchange = e => { state.cmpB = e.target.value; loadCompare(); };
+    return;
+  }
+  overlayEl.innerHTML = ''; overlayEl.dataset.kind = '';
+}
+async function loadCompare() {
+  const ids = [state.cmpA, state.cmpB].filter(Boolean);
+  renderOverlay();
+  await Promise.all(ids.map(async id => {
+    if (state.cmpStats[id] !== undefined) return;
+    try { state.cmpStats[id] = await getPlayerStats(id); } catch (e) { state.cmpStats[id] = null; }
+    if (state.pool === null) { try { state.pool = await getPool(); } catch (e) {} }
+    renderOverlay();
+  }));
+  if (state.pool === null) { try { state.pool = await getPool(); } catch (e) {} renderOverlay(); }
+}
+function openCompare() { state.compare = true; state.cmpA = state.fav.players[0].id; state.cmpB = state.fav.players[1].id; state.cmpStats = {}; loadCompare(); }
+
+/* 启动 */
+renderNav();
+renderTab();
+
+</script>
+</body>
+</html>
