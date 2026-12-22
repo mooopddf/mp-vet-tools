@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>水果翻翻 · MP</title>
+<meta name="theme-color" content="#fbf3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14100d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root {
+  --ground: #fbf3ea;
+  --glow: #ffe1cf;
+  --surface: #ffffff;
+  --ink: #2b211c;
+  --muted: #a39386;
+  --track: rgba(43, 33, 28, 0.08);
+  --coral: #ff8f73;
+  --coral-deep: #f2543f;
+  --leaf: #23b07a;
+  --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --spring: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --bounce: cubic-bezier(0.3, 1.5, 0.5, 1);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #14100d;
+    --glow: #3a1f16;
+    --surface: #2a231e;
+    --ink: #f7efe8;
+    --muted: #a09387;
+    --track: rgba(247, 239, 232, 0.1);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--round);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+h2, p, ol { margin: 0; padding: 0; }
+
+/* One screen, nothing to scroll: the score, the cards, and one line under them. */
+.table {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 20px calc(14px + env(safe-area-inset-bottom));
+  /* The cards: as wide as the screen allows, and short enough that all four rows fit. */
+  --board: min(100%, 520px, calc((100dvh - 200px - env(safe-area-inset-bottom)) * 0.62));
+  background: radial-gradient(110% 55% at 50% 42%, var(--glow), transparent 72%);
+}
+
+/* Moves and the best round, with a seed for every pair found between them. */
+.score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: max(var(--board), min(100%, 320px));
+  padding: 6px 6px 0;
+}
+
+.score div {
+  display: flex;
+  flex-direction: column;
+  min-width: 64px;
+}
+.score div:last-child { align-items: flex-end; }
+
+.score span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.score b {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.score b.tick { animation: tick 0.3s var(--bounce); }
+
+.found {
+  display: flex;
+  gap: 7px;
+  list-style: none;
+}
+.found li {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--track);
+  transition: background 0.3s, transform 0.4s var(--bounce);
+}
+.found li.on { background: var(--leaf); transform: scale(1.25); }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: var(--board);
+  margin: auto 0;
+  padding: 14px 0;
+  perspective: 1200px;
+}
+
+.card {
+  aspect-ratio: 5 / 6;
+  border-radius: 22px;
+  animation: deal 0.5s var(--bounce) both;
+  animation-delay: calc(var(--order) * 35ms);
+}
+
+.card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s var(--bounce);
+}
+
+.card:active:not(.up) .card-inner { transform: scale(0.94); }
+.card.up .card-inner { transform: rotateY(180deg); }
+.card.miss .card-inner { animation: shake 0.4s ease-in-out; }
+
+.card-back,
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* The back: warm coral, a leaf in the middle, a sheen across the corner. */
+.card-back {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21c-4.4 0-7-3.2-7-7.2C5 8.6 9.4 4.4 18.6 3.6c.4 0 .7.3.6.7C18.4 13.6 15.4 21 12 21z' fill='white' fill-opacity='.92'/%3E%3Cpath d='M8.5 17.5c2-3.6 4.6-6.6 7.8-9.2' stroke='%23f2543f' stroke-opacity='.5' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / 36% no-repeat,
+    linear-gradient(125deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 38%),
+    linear-gradient(160deg, var(--coral), var(--coral-deep));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -3px 0 rgba(150, 30, 15, 0.18),
+    0 10px 18px -10px rgba(214, 62, 40, 0.7);
+}
+
+.card-face {
+  display: grid;
+  place-items: center;
+  transform: rotateY(180deg);
+  background: var(--surface);
+  font-size: clamp(36px, calc(var(--board) * 0.15), 84px);
+  box-shadow:
+    inset 0 -3px 0 var(--track),
+    0 10px 18px -12px rgba(60, 30, 10, 0.4);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.card.matched .card-face {
+  background: color-mix(in srgb, var(--leaf) 14%, var(--surface));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--leaf) 45%, transparent);
+}
+.card.matched { animation: pop 0.45s var(--bounce); }
+
+.card:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+
+/* The hint or Start Over in the middle, the sound switch at the end. */
+.foot {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  justify-items: center;
+  gap: 8px;
+  width: max(var(--board), min(100%, 320px));
+  min-height: 48px;
+}
+
+.sound {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition: transform 0.18s var(--spring), color 0.2s ease;
+}
+.sound[aria-pressed="true"] { color: var(--ink); }
+.sound svg { width: 22px; height: 22px; }
+.sound:active { transform: scale(0.88); }
+
+.hint {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
+}
+
+.restart {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--track);
+  font-size: 15px;
+  font-weight: 700;
+  animation: fade 0.3s ease-out;
+  transition: transform 0.18s var(--spring);
+}
+.restart svg { width: 17px; height: 17px; }
+.restart:active { transform: scale(0.94); }
+
+/* The end of a round. */
+.won {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--ground) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  animation: fade 0.3s ease-out;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.rain span {
+  position: absolute;
+  top: -60px;
+  animation: fall linear both;
+}
+
+.won-card {
+  position: relative;
+  width: min(100%, 320px);
+  padding: 30px 24px 22px;
+  border-radius: 34px;
+  background: var(--surface);
+  text-align: center;
+  box-shadow: 0 40px 70px -30px rgba(90, 40, 10, 0.5), 0 0 0 1px var(--track);
+  animation: rise 0.5s var(--bounce) both;
+}
+
+.stars {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 6px;
+  height: 58px;
+}
+.stars svg {
+  width: 44px;
+  height: 44px;
+  fill: var(--track);
+  stroke: var(--track);
+  stroke-width: 1.6;
+}
+.stars svg:nth-child(2) { width: 56px; height: 56px; }
+.stars svg.lit {
+  fill: #ffb627;
+  stroke: #ffb627;
+  filter: drop-shadow(0 6px 10px rgba(255, 170, 20, 0.45));
+  animation: star 0.5s var(--bounce) both;
+  animation-delay: calc(0.2s + var(--order) * 0.14s);
+}
+
+.won-card h2 { margin: 14px 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+.won-line { font-size: 16px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.won-best {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--leaf);
+  background: color-mix(in srgb, var(--leaf) 14%, transparent);
+}
+
+.again {
+  width: 100%;
+  height: 56px;
+  margin-top: 24px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, var(--coral), var(--coral-deep));
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(150, 30, 15, 0.2), 0 12px 20px -12px rgba(214, 62, 40, 0.8);
+  transition: transform 0.18s var(--spring);
+}
+.again:active { transform: scale(0.96); }
+.keep {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  border-radius: 16px;
+  color: var(--coral-deep);
+  font-size: 16px;
+  font-weight: 700;
+}
+.keep:disabled { color: var(--muted); }
+.keep:active { opacity: 0.7; }
+
+@keyframes deal { from { opacity: 0; transform: translateY(26px) scale(0.8) rotate(-4deg); } }
+@keyframes pop { 45% { transform: scale(1.1); } }
+@keyframes tick { from { transform: translateY(6px); opacity: 0.4; } }
+@keyframes shake {
+  0%, 100% { transform: rotateY(180deg); }
+  25% { transform: rotateY(180deg) translateX(7px) rotate(-2deg); }
+  75% { transform: rotateY(180deg) translateX(-7px) rotate(2deg); }
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(40px) scale(0.9); opacity: 0; } }
+@keyframes star { from { transform: scale(0) rotate(-40deg); opacity: 0; } }
+@keyframes fall {
+  from { transform: translateY(0) rotate(0); }
+  to { transform: translateY(110dvh) rotate(300deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner { transition: none; }
+  .card, .card.matched, .card.miss .card-inner, .score b.tick, .won, .won-card, .stars svg.lit { animation: none; }
+  .rain { display: none; }
+}
+
+
+.ff-credit{font-size:11px;line-height:1.7;color:var(--muted);text-align:center;margin:6px 0 0;opacity:.9}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// The phone's language: the game's own text follows it.
+const language = (() => {
+  const tag = (navigator.language || 'en').toLowerCase();
+  if (tag.startsWith('zh')) return /hant|tw|hk|mo/.test(tag) ? 'zh-Hant' : 'zh-Hans';
+  return ['ja', 'ko', 'es'].find((code) => tag.startsWith(code)) || 'en';
+})();
+
+const strings = {
+  'zh-Hans': {
+    title: '水果翻翻', saveCard: '存成图片', cardSaved: '已存到相册', cardFailed: '没能存进相册，再试一次',
+    moves: '步数', best: '最佳', hint: '翻开两张，找出一样的水果',
+    won: '全部配对！', inMoves: (n) => `用了 ${n} 步`, newBest: '新纪录',
+    again: '再来一局', restart: '重新开始', hidden: '还没翻开的牌',
+    soundOn: '打开音效', soundOff: '关闭音效',
+  },
+  'zh-Hant': {
+    title: '水果翻翻', saveCard: '存成圖片', cardSaved: '已存到相簿', cardFailed: '沒能存進相簿，再試一次',
+    moves: '步數', best: '最佳', hint: '翻開兩張，找出一樣的水果',
+    won: '全部配對！', inMoves: (n) => `用了 ${n} 步`, newBest: '新紀錄',
+    again: '再來一局', restart: '重新開始', hidden: '還沒翻開的牌',
+    soundOn: '開啟音效', soundOff: '關閉音效',
+  },
+  en: {
+    title: 'Fruit Flip', saveCard: 'Save as Picture', cardSaved: 'Saved to Photos', cardFailed: 'Couldn’t save to Photos. Try again',
+    moves: 'Moves', best: 'Best', hint: 'Flip two cards to find matching fruit',
+    won: 'All matched!', inMoves: (n) => `In ${n} moves`, newBest: 'New best',
+    again: 'Play Again', restart: 'Start Over', hidden: 'Face-down card',
+    soundOn: 'Turn Sound On', soundOff: 'Turn Sound Off',
+  },
+  ja: {
+    title: 'フルーツめくり', saveCard: '画像で保存', cardSaved: '写真に保存しました', cardFailed: '写真に保存できませんでした。もう一度どうぞ',
+    moves: '手数', best: 'ベスト', hint: '2 枚めくって、同じフルーツを見つけよう',
+    won: '全部そろった！', inMoves: (n) => `${n} 手でクリア`, newBest: '自己ベスト',
+    again: 'もう一度', restart: '最初から', hidden: '裏向きのカード',
+    soundOn: '効果音をオン', soundOff: '効果音をオフ',
+  },
+  ko: {
+    title: '과일 짝맞추기', saveCard: '이미지로 저장', cardSaved: '사진에 저장했어요', cardFailed: '사진에 저장하지 못했어요. 다시 해 봐요',
+    moves: '이동', best: '최고', hint: '두 장을 뒤집어 같은 과일을 찾아보세요',
+    won: '모두 맞췄어요!', inMoves: (n) => `${n}번 만에 완료`, newBest: '최고 기록',
+    again: '한 판 더', restart: '처음부터', hidden: '뒤집힌 카드',
+    soundOn: '효과음 켜기', soundOff: '효과음 끄기',
+  },
+  es: {
+    title: 'Frutas pareja', saveCard: 'Guardar como imagen', cardSaved: 'Guardada en Fotos', cardFailed: 'No se pudo guardar en Fotos. Prueba otra vez',
+    moves: 'Movimientos', best: 'Mejor', hint: 'Da la vuelta a dos cartas para encontrar frutas iguales',
+    won: '¡Todo emparejado!', inMoves: (n) => `En ${n} movimientos`, newBest: 'Nuevo récord',
+    again: 'Jugar otra vez', restart: 'Empezar de nuevo', hidden: 'Carta boca abajo',
+    soundOn: 'Activar sonido', soundOff: 'Desactivar sonido',
+  },
+};
+
+const t = strings[language];
+
+// Sounds made on the spot with Web Audio: no files, so they work offline and load instantly.
+// They mix with whatever else is playing and follow the ring/silent switch, like a game's sounds.
+
+const KEY = 'fruit-flip.sound';
+let context;
+let out;
+let enabled = read();
+
+function read() {
+  try {
+    return localStorage.getItem(KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+try {
+  if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+} catch {}
+
+/// iOS starts a page's audio only inside a tap, so every tap makes sure it is running.
+function wake() {
+  if (!enabled) return;
+  try {
+    if (!context) {
+      context = new (window.AudioContext || window.webkitAudioContext)();
+      out = context.createGain();
+      out.gain.value = 0.8;
+      const limiter = context.createDynamicsCompressor();
+      limiter.threshold.value = -10;
+      out.connect(limiter).connect(context.destination);
+    }
+    if (context.state !== 'running') context.resume();
+  } catch {}
+}
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+  addEventListener(type, wake, { capture: true, passive: true });
+}
+
+const sound = {
+  get on() {
+    return enabled;
+  },
+  set(on) {
+    enabled = on;
+    try {
+      localStorage.setItem(KEY, on ? 'on' : 'off');
+    } catch {}
+    if (on) wake();
+  },
+};
+
+const ready = () => enabled && context && context.state === 'running' && !document.hidden;
+
+/// A struck note: a quick attack and a long fade, with a woody overtone that dies first.
+function pluck(frequency, at = 0, volume = 0.16, length = 0.5) {
+  const start = context.currentTime + at;
+  [[1, volume, length], [3.98, volume * 0.22, length * 0.25]].forEach(([ratio, level, fade]) => {
+    const tone = context.createOscillator();
+    const gain = context.createGain();
+    tone.type = 'sine';
+    tone.frequency.value = frequency * ratio;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(level, start + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + fade);
+    tone.connect(gain).connect(out);
+    tone.start(start);
+    tone.stop(start + fade + 0.05);
+  });
+}
+
+/// A small glassy bell: inharmonic partials that ring on.
+function bell(frequency, at = 0, volume = 0.1, length = 1.4) {
+  const start = context.currentTime + at;
+  [[1, 1, 1], [2.76, 0.35, 0.5], [5.4, 0.14, 0.28]].forEach(([ratio, level, fade]) => {
+    const tone = context.createOscillator();
+    const gain = context.createGain();
+    tone.type = 'sine';
+    tone.frequency.value = frequency * ratio;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume * level, start + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + length * fade);
+    tone.connect(gain).connect(out);
+    tone.start(start);
+    tone.stop(start + length * fade + 0.05);
+  });
+}
+
+let noiseBuffer;
+/// Air: filtered noise swept from one pitch to another, for things that move.
+function air(from, to, at = 0, length = 0.22, volume = 0.08) {
+  if (!noiseBuffer) {
+    noiseBuffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const start = context.currentTime + at;
+  const source = context.createBufferSource();
+  const filter = context.createBiquadFilter();
+  const gain = context.createGain();
+  source.buffer = noiseBuffer;
+  filter.type = 'bandpass';
+  filter.Q.value = 1.4;
+  filter.frequency.setValueAtTime(from, start);
+  filter.frequency.exponentialRampToValueAtTime(to, start + length);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + length * 0.35);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+  source.connect(filter).connect(gain).connect(out);
+  source.start(start);
+  source.stop(start + length + 0.05);
+}
+
+// The notes matches climb through: a major pentatonic, so any two sound good together.
+const SCALE = [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5, 1568];
+
+const cues = {
+  // A card turned over: a snap of air and a little knock.
+  flip() {
+    air(2600, 4200, 0, 0.07, 0.11);
+    pluck(1480, 0, 0.035, 0.08);
+  },
+  // A pair: two notes up, higher with every pair found this round.
+  match(found = 1) {
+    const step = Math.min(found - 1, SCALE.length - 3);
+    pluck(SCALE[step], 0, 0.14, 0.45);
+    pluck(SCALE[step + 2], 0.085, 0.14, 0.6);
+    bell(SCALE[step + 2] * 2, 0.16, 0.035, 0.9);
+  },
+  // Not a pair: a soft, falling bonk.
+  miss() {
+    const start = context.currentTime;
+    [[330, 247, 0], [262, 196, 0.11]].forEach(([from, to, at]) => {
+      const tone = context.createOscillator();
+      const gain = context.createGain();
+      tone.type = 'triangle';
+      tone.frequency.setValueAtTime(from, start + at);
+      tone.frequency.exponentialRampToValueAtTime(to, start + at + 0.16);
+      gain.gain.setValueAtTime(0.0001, start + at);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + at + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + at + 0.22);
+      tone.connect(gain).connect(out);
+      tone.start(start + at);
+      tone.stop(start + at + 0.25);
+    });
+  },
+  // The cards dealt in, one after another, in time with their animation.
+  deal(count = 12) {
+    for (let n = 0; n < count; n++) {
+      air(1800 + (n % 3) * 500, 3800, n * 0.035, 0.06, 0.05);
+    }
+  },
+  // The round won: a run up, then a bell per star as each one pops in.
+  win(stars = 3, record = false) {
+    [523.3, 659.3, 784, 1046.5].forEach((note, n) => pluck(note, n * 0.08, 0.13, 0.55));
+    bell(2093, 0.34, 0.05, 1.4);
+    for (let n = 0; n < stars; n++) bell([1318.5, 1568, 2093][n], 0.36 + n * 0.14, 0.08, 1.2);
+    if (record) [2637, 3136, 3520, 4186].forEach((note, n) => bell(note, 0.85 + n * 0.06, 0.03, 0.9));
+  },
+  restart() {
+    air(3200, 600, 0, 0.22, 0.06);
+  },
+  toggle() {
+    pluck(1174.7, 0, 0.09, 0.25);
+  },
+};
+
+function play(name, ...args) {
+  if (!ready()) return;
+  try {
+    cues[name](...args);
+  } catch {}
+}
+
+/* ===== 水果翻翻 网页版（纯 JS） ===== */
+(function () {
+  const FRUIT = ['🍎', '🍊', '🍋', '🍉', '🍇', '🍓', '🍑', '🍍', '🥝', '🍌', '🍒', '🫐'];
+  const PAIRS = 6;
+  const BEST_KEY = 'fruit-flip.best';
+  const root = document.getElementById('root');
+  let cards = [], open = [], miss = [], moves = 0, busy = false, timers = [], cardEls = [], best = readBest(), result = null;
+
+  function deal() {
+    const fruit = [...FRUIT].sort(() => Math.random() - 0.5).slice(0, PAIRS);
+    const list = [...fruit, ...fruit].map((face, index) => ({ id: index, face, matched: false }));
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    return list;
+  }
+  function readBest() {
+    try { const saved = JSON.parse(localStorage.getItem(BEST_KEY) || 'null'); if (typeof saved === 'number') return saved; const m = saved && saved[0] && saved[0].moves; return typeof m === 'number' ? m : null; } catch (e) { return null; }
+  }
+  function saveBest(v) { try { localStorage.setItem(BEST_KEY, JSON.stringify(v)); } catch (e) {} }
+  const stars = (m) => (m <= PAIRS * 1.5 ? 3 : m <= PAIRS * 2.4 ? 2 : 1);
+  const fmt = (n) => t.inMoves(n);
+
+  /* 分数卡图片（存成图片用） */
+  function scoreCard(res, fruit) {
+    const size = 1080;
+    const canvas = document.createElement('canvas');
+    canvas.width = size; canvas.height = size;
+    const g = canvas.getContext('2d');
+    const sky = g.createLinearGradient(0, 0, size, size);
+    sky.addColorStop(0, '#ffb35c'); sky.addColorStop(1, '#ff6a4d');
+    g.fillStyle = sky; g.fillRect(0, 0, size, size);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const ring = [[150, 160], [930, 170], [120, 930], [950, 910], [540, 110], [90, 540], [990, 560]];
+    ring.forEach(([x, y], n) => { g.font = `${n % 2 ? 120 : 150}px system-ui`; g.fillText(fruit[n % fruit.length], x, y); });
+    const round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    g.fillStyle = 'rgba(255, 255, 255, 0.94)'; round(200, 240, 680, 600, 72); g.fill();
+    const earned = stars(res.moves);
+    [0, 1, 2].forEach((n) => { g.font = `${n === 1 ? 140 : 110}px system-ui`; g.globalAlpha = n < earned ? 1 : 0.18; g.fillText('⭐', 380 + n * 160, n === 1 ? 390 : 410); });
+    g.globalAlpha = 1; g.fillStyle = '#2a1712'; g.font = '800 72px system-ui'; g.fillText(t.won, 540, 560);
+    g.fillStyle = '#8a6a60'; g.font = '600 48px system-ui'; g.fillText(fmt(res.moves), 540, 650);
+    if (res.record) { g.fillStyle = '#20a36b'; g.font = '800 40px system-ui'; g.fillText(t.newBest, 540, 730); }
+    g.fillStyle = 'rgba(255, 255, 255, 0.92)'; g.font = '700 40px system-ui';
+    g.fillText(`🍉 ${t.title} · ${new Date().toLocaleDateString(navigator.language)}`, 540, 1000);
+    return canvas;
+  }
+
+  /* 构建界面 */
+  const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+  const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+  const ICON_RESTART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+
+  root.innerHTML = `
+    <main class="table">
+      <header class="score">
+        <div><span id="lblMoves"></span><b id="movesEl">0</b></div>
+        <ol class="found" id="foundEl"></ol>
+        <div><span id="lblBest"></span><b id="bestEl">–</b></div>
+      </header>
+      <div class="board" id="board"></div>
+      <footer class="foot">
+        <span aria-hidden="true"></span>
+        <div id="footMid"></div>
+        <button class="sound" id="soundBtn"></button>
+      </footer>
+      <div id="wonHost"></div>
+      <p class="ff-credit">水果翻翻 · 点两张牌找出一样的水果<br>Copyright © 2026 MP. All Rights Reserved.</p>
+    </main>`;
+  const boardEl = document.getElementById('board'), movesEl = document.getElementById('movesEl'), bestEl = document.getElementById('bestEl'), foundEl = document.getElementById('foundEl'), footMid = document.getElementById('footMid'), soundBtn = document.getElementById('soundBtn'), wonHost = document.getElementById('wonHost');
+  document.getElementById('lblMoves').textContent = t.moves;
+  document.getElementById('lblBest').textContent = t.best;
+  foundEl.innerHTML = Array.from({ length: PAIRS }, () => '<li></li>').join('');
+  foundEl.setAttribute('aria-label', `0/${PAIRS}`);
+
+  function renderCards() {
+    boardEl.innerHTML = '';
+    cardEls = cards.map((card, index) => {
+      const b = document.createElement('button');
+      b.className = 'card';
+      b.style.setProperty('--order', index);
+      b.setAttribute('aria-label', t.hidden);
+      b.innerHTML = `<span class="card-inner"><span class="card-back" aria-hidden="true"></span><span class="card-face" aria-hidden="true">${card.face}</span></span>`;
+      b.addEventListener('pointerdown', () => flip(index));
+      boardEl.appendChild(b);
+      return b;
+    });
+    paintCards();
+  }
+  function paintCards() {
+    cardEls.forEach((el, i) => {
+      const c = cards[i];
+      const up = c.matched || open.includes(i);
+      el.classList.toggle('up', up);
+      el.classList.toggle('matched', c.matched);
+      el.classList.toggle('miss', miss.includes(i));
+      el.setAttribute('aria-label', up ? c.face : t.hidden);
+    });
+  }
+  function paintScore() {
+    movesEl.textContent = moves;
+    bestEl.textContent = best == null ? '–' : best;
+    const found = cards.filter(c => c.matched).length / 2;
+    foundEl.setAttribute('aria-label', `${found}/${PAIRS}`);
+    [...foundEl.children].forEach((li, n) => li.classList.toggle('on', n < found));
+  }
+  function paintFoot() {
+    if (moves === 0) { footMid.innerHTML = `<p class="hint">${t.hint}</p>`; }
+    else { footMid.innerHTML = `<button class="restart" id="restartBtn">${ICON_RESTART}${t.restart}</button>`; document.getElementById('restartBtn').onclick = start; }
+    soundBtn.innerHTML = sound.on ? ICON_SOUND_ON : ICON_SOUND_OFF;
+    soundBtn.setAttribute('aria-pressed', String(sound.on));
+    soundBtn.setAttribute('aria-label', sound.on ? t.soundOff : t.soundOn);
+  }
+  function paintAll() { paintCards(); paintScore(); paintFoot(); }
+
+  function start() {
+    timers.forEach(clearTimeout); timers = [];
+    busy = false; result = null;
+    cards = deal(); open = []; miss = []; moves = 0;
+    wonHost.innerHTML = '';
+    renderCards(); paintScore(); paintFoot();
+    play('restart'); play('deal', PAIRS * 2);
+  }
+  function later(fn, delay) { timers.push(setTimeout(fn, delay)); }
+
+  function flip(index) {
+    if (busy || open.includes(index) || cards[index].matched) return;
+    const next = [...open, index];
+    open = next;
+    paintCards();
+    play('flip');
+    if (next.length < 2) return;
+    const total = moves + 1; moves = total; paintScore();
+    const [a, b] = next;
+    busy = true;
+    if (cards[a].face === cards[b].face) {
+      later(() => {
+        cards = cards.map((c, i) => (i === a || i === b ? { ...c, matched: true } : c));
+        open = []; busy = false;
+        paintCards(); paintScore();
+        play('match', cards.filter(c => c.matched).length / 2);
+        if (cards.every(c => c.matched)) later(() => finish(total), 520);
+      }, 380);
+    } else {
+      later(() => { miss = next; paintCards(); play('miss'); }, 420);
+      later(() => { miss = []; open = []; busy = false; paintCards(); }, 900);
+    }
+  }
+  function finish(total) {
+    const record = best == null || total < best;
+    if (record) { best = total; saveBest(best); }
+    result = { moves: total, record };
+    paintScore();
+    showWon(); paintFoot();
+    play('win', stars(total), record);
+  }
+  function showWon() {
+    const fruit = cards.map(c => c.face);
+    const earned = stars(result.moves);
+    const rain = Array.from({ length: 18 }, (_, n) => ({ face: fruit[n % fruit.length], left: 4 + ((n * 37) % 92), delay: (n % 9) * 0.12, length: 2.2 + ((n * 7) % 10) / 8, size: 26 + ((n * 13) % 22) }));
+    wonHost.innerHTML = `<div class="won" role="dialog" aria-label="${t.won}">
+      <div class="rain" aria-hidden="true">${rain.map(d => `<span style="left:${d.left}%;font-size:${d.size}px;animation-delay:${d.delay}s;animation-duration:${d.length}s">${d.face}</span>`).join('')}</div>
+      <div class="won-card">
+        <div class="stars" aria-label="${earned}/3">${[1, 2, 3].map(n => `<svg viewBox="0 0 24 24" class="${n <= earned ? 'lit' : ''}" style="--order:${n}" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" stroke-linejoin="round"/></svg>`).join('')}</div>
+        <h2>${t.won}</h2>
+        <p class="won-line">${fmt(result.moves)}</p>
+        ${result.record ? `<p class="won-best">${t.newBest}</p>` : ''}
+        <button class="again" id="againBtn">${t.again}</button>
+        <button class="keep" id="keepBtn">${t.saveCard}</button>
+      </div>
+    </div>`;
+    document.getElementById('againBtn').onclick = start;
+    document.getElementById('keepBtn').onclick = () => {
+      const btn = document.getElementById('keepBtn');
+      try {
+        const canvas = scoreCard(result, fruit);
+        canvas.toBlob(blob => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = '水果翻翻.png';
+          document.body.appendChild(a); a.click();
+          setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+          btn.textContent = '已保存图片';
+          btn.disabled = true;
+        });
+      } catch (e) { btn.textContent = t.cardFailed; }
+    };
+  }
+  function toggleSound() {
+    sound.set(!sound.on);
+    paintFoot();
+    play('toggle');
+  }
+  soundBtn.onclick = toggleSound;
+
+  start();
+})();
+
+</script>
+</body>
+</html>
