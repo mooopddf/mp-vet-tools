@@ -5155,7 +5155,7 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
       return d;
     }
 
-    TC.buildCar('m3_old');
+    TC.buildCar('my_new');
     TC.applyConfig(TC.defaultConfig());
 
     // render loop
@@ -5933,7 +5933,7 @@ TC.updateCarPivot = function () {};
     ['presets', '⚡', '预设方案'], ['saved', '💾', '我的方案']
   ];
   const app = {
-    model: 'm3_old', cfg: TC.defaultConfig(), cat: 'paint',
+    model: 'my_new', cfg: TC.defaultConfig(), cat: 'paint',
     history: [], future: [],
     saved: (() => { try { return JSON.parse(localStorage.getItem('tesla-custom-saved') || '[]'); } catch (e) { return []; } })(),
     dragBase: null
