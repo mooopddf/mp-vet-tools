@@ -178,6 +178,18 @@ input[type=color]{width:100%;height:38px;border-radius:10px;border:1px solid var
 /* toast */
 .toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(10px);background:rgba(255,255,255,.95);color:#0a0b0d;font-size:12.5px;font-weight:600;padding:9px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:80;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* real-model loader */
+.loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,7,9,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:5;padding:16px}
+.loader.hidden{display:none}
+.loader .ldr{display:flex;align-items:center;gap:10px;padding:11px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:12px;color:#dfe4ea;max-width:86%;text-align:left}
+.loader .ldr i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:var(--red);animation:ldrSpin .8s linear infinite}
+@keyframes ldrSpin{to{transform:rotate(360deg)}}
+.tagBtn:disabled,.tagBtn.na{opacity:.32}
+.creditList{display:flex;flex-direction:column;gap:9px;max-height:52vh;overflow:auto}
+.creditItem{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:rgba(255,255,255,.03);font-size:11.5px;line-height:1.6;color:#c3c9d2}
+.creditItem b{display:block;color:#fff;font-size:12.5px;margin-bottom:2px}
+.creditItem a{color:#8fc4ff;text-decoration:none;word-break:break-all}
 </style>
 </head>
 <body>
@@ -199,12 +211,13 @@ input[type=color]{width:100%;height:38px;border-radius:10px;border:1px solid var
 
     <section class="stage" id="stage">
       <canvas id="gl"></canvas>
+      <div id="loader" class="loader hidden"><div class="ldr"><i></i><span>正在加载真实车模…</span></div></div>
       <div class="stageTop">
         <div class="seg" id="viewsDef"></div>
         <div class="seg" id="scenesDef"></div>
       </div>
       <div class="stageTags" id="togglesDef"></div>
-      <div class="hint">拖动旋转 · 滚轮/双指缩放 · 双击自动旋转</div>
+      <div class="hint">拖动旋转 · 滚轮/双指缩放 · 双击自动旋转 · 真实车模 CC BY 4.0 / CC BY-NC 4.0</div>
     </section>
 
     <aside class="panel" id="panel"></aside>
@@ -3870,6 +3883,773 @@ input[type=color]{width:100%;height:38px;border-radius:10px;border:1px solid var
 
 } )();
 </script>
+<script>// This file is part of meshoptimizer library and is distributed under the terms of MIT License.
+// Copyright (C) 2016-2023, by Arseny Kapoulkine (arseny.kapoulkine@gmail.com)
+var MeshoptDecoder = (function() {
+	"use strict";
+	// Built with clang version 16.0.0
+	// Built from meshoptimizer 0.20
+	var wasm_base = "b9H79Tebbbe8Fv9Gbb9Gvuuuuueu9Giuuub9Geueu9Giuuueuikqbeeedddillviebeoweuec:q;iekr;leDo9TW9T9VV95dbH9F9F939H79T9F9J9H229F9Jt9VV7bb8A9TW79O9V9Wt9F9KW9J9V9KW9wWVtW949c919M9MWVbeY9TW79O9V9Wt9F9KW9J9V9KW69U9KW949c919M9MWVbdE9TW79O9V9Wt9F9KW9J9V9KW69U9KW949tWG91W9U9JWbiL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9p9JtblK9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9r919HtbvL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVT949Wbol79IV9Rbrq;d8Yqdbk:yzeHu8Jjjjjbcj;eb9Rgv8Kjjjjbc9:hodnadcefal0mbcuhoaiRbbc:Ge9hmbavaialfgrad9Radz1jjjbhwcj;abad9UhlaicefhodnadTmbalc;WFbGglcjdalcjd6EhDcbhqinaqae9pmeaDaeaq9RaqaDfae6Egkcsfglcl4cifcd4hxdndndndnalc9WGgmTmbcbhPcehsawcjdfhzaohHinaraH9Rax6midnaraHaxfgo9RcK6mbczhlcbhOinalgic9WfgAawcj;cbffhldndndndndnaHaAco4fRbbaOcoG4ciGPlbedibkal9cb83ibalcwf9cb83ibxikalaoRblaoRbbgAco4gCaCciSgCE86bbawcj;cbfaifglcGfaoclfaCfgCRbbaAcl4ciGgXaXciSgXE86bbalcVfaCaXfgCRbbaAcd4ciGgXaXciSgXE86bbalc7faCaXfgCRbbaAciGgAaAciSgAE86bbalctfaCaAfgCRbbaoRbegAco4gXaXciSgXE86bbalc91faCaXfgCRbbaAcl4ciGgXaXciSgXE86bbalc4faCaXfgCRbbaAcd4ciGgXaXciSgXE86bbalc93faCaXfgCRbbaAciGgAaAciSgAE86bbalc94faCaAfgCRbbaoRbdgAco4gXaXciSgXE86bbalc95faCaXfgCRbbaAcl4ciGgXaXciSgXE86bbalc96faCaXfgCRbbaAcd4ciGgXaXciSgXE86bbalc97faCaXfgCRbbaAciGgAaAciSgAE86bbalc98faCaAfgARbbaoRbigoco4gCaCciSgCE86bbalc99faAaCfgARbbaocl4ciGgCaCciSgCE86bbalc9:faAaCfgARbbaocd4ciGgCaCciSgCE86bbalcufaAaCfglRbbaociGgoaociSgoE86bbalaofhoxdkalaoRbwaoRbbgAcl4gCaCcsSgCE86bbawcj;cbfaifglcGfaocwfaCfgCRbbaAcsGgAaAcsSgAE86bbalcVfaCaAfgARbbaoRbegCcl4gXaXcsSgXE86bbalc7faAaXfgARbbaCcsGgCaCcsSgCE86bbalctfaAaCfgARbbaoRbdgCcl4gXaXcsSgXE86bbalc91faAaXfgARbbaCcsGgCaCcsSgCE86bbalc4faAaCfgARbbaoRbigCcl4gXaXcsSgXE86bbalc93faAaXfgARbbaCcsGgCaCcsSgCE86bbalc94faAaCfgARbbaoRblgCcl4gXaXcsSgXE86bbalc95faAaXfgARbbaCcsGgCaCcsSgCE86bbalc96faAaCfgARbbaoRbvgCcl4gXaXcsSgXE86bbalc97faAaXfgARbbaCcsGgCaCcsSgCE86bbalc98faAaCfgARbbaoRbogCcl4gXaXcsSgXE86bbalc99faAaXfgARbbaCcsGgCaCcsSgCE86bbalc9:faAaCfgARbbaoRbrgocl4gCaCcsSgCE86bbalcufaAaCfglRbbaocsGgoaocsSgoE86bbalaofhoxekalao8Pbb83bbalcwfaocwf8Pbb83bbaoczfhokdnaiam9pmbaOcdfhOaiczfhlarao9RcL0mekkaiam6miaoTmidnakTmbawaPfRbbhOawcj;cbfhlazhiakhAinaialRbbgHce4cbaHceG9R7aOfgO86bbaiadfhialcefhlaAcufgAmbkkazcefhzaPcefgPad6hsaohHaPad9hmexvkkcbhoasceGmdxikaoaxad2fhXdnakTmbcbhmcehsawcjdfhCinarao9Rax6miaoTmdaoaxfhoawamfRbbhOawcj;cbfhlaChiakhAinaialRbbgHce4cbaHceG9R7aOfgO86bbaiadfhialcefhlaAcufgAmbkaCcefhCamcefgmad6hsamad9hmbkaXhoxikcbhlcehsinarao9Rax6mdaoTmeaoaxfhoalcefglad6hsadal9hmbkaXhoxdkcbhoasceGTmekc9:hoxikabaqad2fawcjdfakad2z1jjjb8Aawawcjdfakcufad2fadz1jjjb8Aakaqfhqaombkc9:hoxekcbc99arao9Radcaadca0ESEhokavcj;ebf8Kjjjjbaok;xzeHu8Jjjjjbc;ae9Rgv8Kjjjjbc9:hodnaeci9UgrcHfal0mbcuhoaiRbbgwc;WeGc;Ge9hmbawcsGgDce0mbavc;abfcFecjez:jjjjb8AavcUf9cu83ibavc8Wf9cu83ibavcyf9cu83ibavcaf9cu83ibavcKf9cu83ibavczf9cu83ibav9cu83iwav9cu83ibaialfc9WfhqaicefgwarfhodnaeTmbcmcsaDceSEhkcbhxcbhmcbhrcbhicbhlindnaoaq9nmbc9:hoxikdndnawRbbgDc;Ve0mbavc;abfalaDcu7gPcl4fcsGcitfgsydlhzasydbhHdnaDcsGgDak9pmbavaiaPfcsGcdtfydbaxaDEhsaDThDdndnadcd9hmbabarcetfgPaH87ebaPcdfaz87ebaPclfas87ebxekabarcdtfgPaHBdbaPclfazBdbaPcwfasBdbkaxaDfhxavc;abfalcitfgPasBdbaPazBdlavaicdtfasBdbavc;abfalcefcsGglcitfgPaHBdbaPasBdlaiaDfhialcefhlxdkdndnaDcsSmbamaDfaDc987fcefhmxekaocefhDao8SbbgscFeGhPdndnascu9mmbaDhoxekaocvfhoaPcFbGhPcrhsdninaD8SbbgOcFbGastaPVhPaOcu9kmeaDcefhDascrfgsc8J9hmbxdkkaDcefhokaPce4cbaPceG9R7amfhmkdndnadcd9hmbabarcetfgDaH87ebaDcdfaz87ebaDclfam87ebxekabarcdtfgDaHBdbaDclfazBdbaDcwfamBdbkavc;abfalcitfgDamBdbaDazBdlavaicdtfamBdbavc;abfalcefcsGglcitfgDaHBdbaDamBdlaicefhialcefhlxekdnaDcpe0mbaxcefgOavaiaqaDcsGfRbbgscl49RcsGcdtfydbascz6gPEhDavaias9RcsGcdtfydbaOaPfgzascsGgOEhsaOThOdndnadcd9hmbabarcetfgHax87ebaHcdfaD87ebaHclfas87ebxekabarcdtfgHaxBdbaHclfaDBdbaHcwfasBdbkavaicdtfaxBdbavc;abfalcitfgHaDBdbaHaxBdlavaicefgicsGcdtfaDBdbavc;abfalcefcsGcitfgHasBdbaHaDBdlavaiaPfcsGgicdtfasBdbavc;abfalcdfcsGglcitfgDaxBdbaDasBdlalcefhlaiaOfhiazaOfhxxekaxcbaoRbbgHEgAaDc;:eSgDfhzaHcsGhCaHcl4hXdndnaHcs0mbazcefhOxekazhOavaiaX9RcsGcdtfydbhzkdndnaCmbaOcefhxxekaOhxavaiaH9RcsGcdtfydbhOkdndnaDTmbaocefhDxekaocdfhDao8SbegPcFeGhsdnaPcu9kmbaocofhAascFbGhscrhodninaD8SbbgPcFbGaotasVhsaPcu9kmeaDcefhDaocrfgoc8J9hmbkaAhDxekaDcefhDkasce4cbasceG9R7amfgmhAkdndnaXcsSmbaDhsxekaDcefhsaD8SbbgocFeGhPdnaocu9kmbaDcvfhzaPcFbGhPcrhodninas8SbbgDcFbGaotaPVhPaDcu9kmeascefhsaocrfgoc8J9hmbkazhsxekascefhskaPce4cbaPceG9R7amfgmhzkdndnaCcsSmbashoxekascefhoas8SbbgDcFeGhPdnaDcu9kmbascvfhOaPcFbGhPcrhDdninao8SbbgscFbGaDtaPVhPascu9kmeaocefhoaDcrfgDc8J9hmbkaOhoxekaocefhokaPce4cbaPceG9R7amfgmhOkdndnadcd9hmbabarcetfgDaA87ebaDcdfaz87ebaDclfaO87ebxekabarcdtfgDaABdbaDclfazBdbaDcwfaOBdbkavc;abfalcitfgDazBdbaDaABdlavaicdtfaABdbavc;abfalcefcsGcitfgDaOBdbaDazBdlavaicefgicsGcdtfazBdbavc;abfalcdfcsGcitfgDaABdbaDaOBdlavaiaHcz6aXcsSVfgicsGcdtfaOBdbaiaCTaCcsSVfhialcifhlkawcefhwalcsGhlaicsGhiarcifgrae6mbkkcbc99aoaqSEhokavc;aef8Kjjjjbaok:flevu8Jjjjjbcz9Rhvc9:hodnaecvfal0mbcuhoaiRbbc;:eGc;qe9hmbav9cb83iwaicefhraialfc98fhwdnaeTmbdnadcdSmbcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcdtfaic8Etc8F91aicd47avcwfaiceGcdtVgoydbfglBdbaoalBdbaDcefgDae9hmbxdkkcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcetfaic8Etc8F91aicd47avcwfaiceGcdtVgoydbfgl87ebaoalBdbaDcefgDae9hmbkkcbc99arawSEhokaok:Lvoeue99dud99eud99dndnadcl9hmbaeTmeindndnabcdfgd8Sbb:Yab8Sbbgi:Ygl:l:tabcefgv8Sbbgo:Ygr:l:tgwJbb;:9cawawNJbbbbawawJbbbb9GgDEgq:mgkaqaicb9iEalMgwawNakaqaocb9iEarMgqaqNMM:r:vglNJbbbZJbbb:;aDEMgr:lJbbb9p9DTmbar:Ohixekcjjjj94hikadai86bbdndnaqalNJbbbZJbbb:;aqJbbbb9GEMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkavad86bbdndnawalNJbbbZJbbb:;awJbbbb9GEMgw:lJbbb9p9DTmbaw:Ohdxekcjjjj94hdkabad86bbabclfhbaecufgembxdkkaeTmbindndnabclfgd8Ueb:Yab8Uebgi:Ygl:l:tabcdfgv8Uebgo:Ygr:l:tgwJb;:FSawawNJbbbbawawJbbbb9GgDEgq:mgkaqaicb9iEalMgwawNakaqaocb9iEarMgqaqNMM:r:vglNJbbbZJbbb:;aDEMgr:lJbbb9p9DTmbar:Ohixekcjjjj94hikadai87ebdndnaqalNJbbbZJbbb:;aqJbbbb9GEMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkavad87ebdndnawalNJbbbZJbbb:;awJbbbb9GEMgw:lJbbb9p9DTmbaw:Ohdxekcjjjj94hdkabad87ebabcwfhbaecufgembkkk;siliui99iue99dnaeTmbcbhiabhlindndnJ;Zl81Zalcof8UebgvciV:Y:vgoal8Ueb:YNgrJb;:FSNJbbbZJbbb:;arJbbbb9GEMgw:lJbbb9p9DTmbaw:OhDxekcjjjj94hDkalclf8Uebhqalcdf8UebhkabaiavcefciGfcetfaD87ebdndnaoak:YNgwJb;:FSNJbbbZJbbb:;awJbbbb9GEMgx:lJbbb9p9DTmbax:Ohkxekcjjjj94hkkabaiavcdfciGfcetfak87ebdndnaoaq:YNgoJb;:FSNJbbbZJbbb:;aoJbbbb9GEMgx:lJbbb9p9DTmbax:Ohqxekcjjjj94hqkabaiavcufciGfcetfaq87ebdndnJbbjZararN:tawawN:taoaoN:tgrJbbbbarJbbbb9GE:rJb;:FSNJbbbZMgr:lJbbb9p9DTmbar:Ohqxekcjjjj94hqkabaiavciGfcetfaq87ebalcwfhlaiclfhiaecufgembkkk9mbdnadcd4ae2gdTmbinababydbgecwtcw91:Yaece91cjjj98Gcjjj;8if::NUdbabclfhbadcufgdmbkkk9teiucbcbydj1jjbgeabcifc98GfgbBdj1jjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaik;LeeeudndnaeabVciGTmbabhixekdndnadcz9pmbabhixekabhiinaiaeydbBdbaiclfaeclfydbBdbaicwfaecwfydbBdbaicxfaecxfydbBdbaeczfheaiczfhiadc9Wfgdcs0mbkkadcl6mbinaiaeydbBdbaeclfheaiclfhiadc98fgdci0mbkkdnadTmbinaiaeRbb86bbaicefhiaecefheadcufgdmbkkabk;aeedudndnabciGTmbabhixekaecFeGc:b:c:ew2hldndnadcz9pmbabhixekabhiinaialBdbaicxfalBdbaicwfalBdbaiclfalBdbaiczfhiadc9Wfgdcs0mbkkadcl6mbinaialBdbaiclfhiadc98fgdci0mbkkdnadTmbinaiae86bbaicefhiadcufgdmbkkabkkkebcjwklz9Kbb";
+	var wasm_simd = "b9H79TebbbeKl9Gbb9Gvuuuuueu9Giuuub9Geueuikqbbebeedddilve9Weeeviebeoweuec:q;Aekr;leDo9TW9T9VV95dbH9F9F939H79T9F9J9H229F9Jt9VV7bb8A9TW79O9V9Wt9F9KW9J9V9KW9wWVtW949c919M9MWVbdY9TW79O9V9Wt9F9KW9J9V9KW69U9KW949c919M9MWVblE9TW79O9V9Wt9F9KW9J9V9KW69U9KW949tWG91W9U9JWbvL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9p9JtboK9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9r919HtbrL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVT949Wbwl79IV9RbDq;b9tqlbzik9:evu8Jjjjjbcz9Rhbcbheincbhdcbhiinabcwfadfaicjuaead4ceGglE86bbaialfhiadcefgdcw9hmbkaec:q:yjjbfai86bbaecitc:q1jjbfab8Piw83ibaecefgecjd9hmbkk;e8JlHud97euo978Jjjjjbcj;kb9Rgv8Kjjjjbc9:hodnadcefal0mbcuhoaiRbbc:Ge9hmbavaialfgrad9Rad;8qbbcj;abad9UhoaicefhldnadTmbaoc;WFbGgocjdaocjd6EhwcbhDinaDae9pmeawaeaD9RaDawfae6Egqcsfgoc9WGgkci2hxakcethmaocl4cifcd4hPabaDad2fhscbhzdnincbhHalhOcbhAdninaraO9RaP6miavcj;cbfaAak2fhCaOaPfhlcbhidnakc;ab6mbaral9Rc;Gb6mbcbhoinaCaofhidndndndndnaOaoco4fRbbgXciGPlbedibkaipxbbbbbbbbbbbbbbbbpklbxikaialpbblalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklbalclfaYpQbfaKc:q:yjjbfRbbfhlxdkaialpbbwalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklbalcwfaYpQbfaKc:q:yjjbfRbbfhlxekaialpbbbpklbalczfhlkdndndndndnaXcd4ciGPlbedibkaipxbbbbbbbbbbbbbbbbpklzxikaialpbblalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklzalclfaYpQbfaKc:q:yjjbfRbbfhlxdkaialpbbwalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklzalcwfaYpQbfaKc:q:yjjbfRbbfhlxekaialpbbbpklzalczfhlkdndndndndnaXcl4ciGPlbedibkaipxbbbbbbbbbbbbbbbbpklaxikaialpbblalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklaalclfaYpQbfaKc:q:yjjbfRbbfhlxdkaialpbbwalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklaalcwfaYpQbfaKc:q:yjjbfRbbfhlxekaialpbbbpklaalczfhlkdndndndndnaXco4Plbedibkaipxbbbbbbbbbbbbbbbbpkl8WxikaialpbblalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibaXc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spkl8WalclfaYpQbfaXc:q:yjjbfRbbfhlxdkaialpbbwalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibaXc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spkl8WalcwfaYpQbfaXc:q:yjjbfRbbfhlxekaialpbbbpkl8Walczfhlkaoc;abfhiaocjefak0meaihoaral9Rc;Fb0mbkkdndnaiak9pmbaici4hoinaral9RcK6mdaCaifhXdndndndndnaOaico4fRbbaocoG4ciGPlbedibkaXpxbbbbbbbbbbbbbbbbpklbxikaXalpbblalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklbalclfaYpQbfaKc:q:yjjbfRbbfhlxdkaXalpbbwalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklbalcwfaYpQbfaKc:q:yjjbfRbbfhlxekaXalpbbbpklbalczfhlkaocdfhoaiczfgiak6mbkkalTmbaAcd0hHalhOaAcefgAclSmdxekkcbhlaHceGTmdkdnakTmbavcjdfazfhiavazfpbdbhYcbhXinaiavcj;cbfaXfgopblbgLcep9TaLpxeeeeeeeeeeeeeeeegQp9op9Hp9rgLaoakfpblbg8Acep9Ta8AaQp9op9Hp9rg8ApmbzeHdOiAlCvXoQrLgEaoamfpblbg3cep9Ta3aQp9op9Hp9rg3aoaxfpblbg5cep9Ta5aQp9op9Hp9rg5pmbzeHdOiAlCvXoQrLg8EpmbezHdiOAlvCXorQLgQaQpmbedibedibedibediaYp9UgYp9AdbbaiadfgoaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaoadfgoaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaoadfgoaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaoadfgoaYaEa8EpmwDKYqk8AExm35Ps8E8FgQaQpmbedibedibedibedip9UgYp9AdbbaoadfgoaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaoadfgoaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaoadfgoaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaoadfgoaYaLa8ApmwKDYq8AkEx3m5P8Es8FgLa3a5pmwKDYq8AkEx3m5P8Es8Fg8ApmbezHdiOAlvCXorQLgQaQpmbedibedibedibedip9UgYp9AdbbaoadfgoaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaoadfgoaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaoadfgoaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaoadfgoaYaLa8ApmwDKYqk8AExm35Ps8E8FgQaQpmbedibedibedibedip9UgYp9AdbbaoadfgoaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaoadfgoaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaoadfgoaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaoadfhiaXczfgXak6mbkkazclfgzad6mbkasavcjdfaqad2;8qbbavavcjdfaqcufad2fad;8qbbaqaDfhDc9:hoalmexikkc9:hoxekcbc99aral9Radcaadca0ESEhokavcj;kbf8Kjjjjbaokwbz:bjjjbk;tzeHu8Jjjjjbc;ae9Rgv8Kjjjjbc9:hodnaeci9UgrcHfal0mbcuhoaiRbbgwc;WeGc;Ge9hmbawcsGgDce0mbavc;abfcFecje;8kbavcUf9cu83ibavc8Wf9cu83ibavcyf9cu83ibavcaf9cu83ibavcKf9cu83ibavczf9cu83ibav9cu83iwav9cu83ibaialfc9WfhqaicefgwarfhodnaeTmbcmcsaDceSEhkcbhxcbhmcbhrcbhicbhlindnaoaq9nmbc9:hoxikdndnawRbbgDc;Ve0mbavc;abfalaDcu7gPcl4fcsGcitfgsydlhzasydbhHdnaDcsGgDak9pmbavaiaPfcsGcdtfydbaxaDEhsaDThDdndnadcd9hmbabarcetfgPaH87ebaPcdfaz87ebaPclfas87ebxekabarcdtfgPaHBdbaPclfazBdbaPcwfasBdbkaxaDfhxavc;abfalcitfgPasBdbaPazBdlavaicdtfasBdbavc;abfalcefcsGglcitfgPaHBdbaPasBdlaiaDfhialcefhlxdkdndnaDcsSmbamaDfaDc987fcefhmxekaocefhDao8SbbgscFeGhPdndnascu9mmbaDhoxekaocvfhoaPcFbGhPcrhsdninaD8SbbgOcFbGastaPVhPaOcu9kmeaDcefhDascrfgsc8J9hmbxdkkaDcefhokaPce4cbaPceG9R7amfhmkdndnadcd9hmbabarcetfgDaH87ebaDcdfaz87ebaDclfam87ebxekabarcdtfgDaHBdbaDclfazBdbaDcwfamBdbkavc;abfalcitfgDamBdbaDazBdlavaicdtfamBdbavc;abfalcefcsGglcitfgDaHBdbaDamBdlaicefhialcefhlxekdnaDcpe0mbaxcefgOavaiaqaDcsGfRbbgscl49RcsGcdtfydbascz6gPEhDavaias9RcsGcdtfydbaOaPfgzascsGgOEhsaOThOdndnadcd9hmbabarcetfgHax87ebaHcdfaD87ebaHclfas87ebxekabarcdtfgHaxBdbaHclfaDBdbaHcwfasBdbkavaicdtfaxBdbavc;abfalcitfgHaDBdbaHaxBdlavaicefgicsGcdtfaDBdbavc;abfalcefcsGcitfgHasBdbaHaDBdlavaiaPfcsGgicdtfasBdbavc;abfalcdfcsGglcitfgDaxBdbaDasBdlalcefhlaiaOfhiazaOfhxxekaxcbaoRbbgHEgAaDc;:eSgDfhzaHcsGhCaHcl4hXdndnaHcs0mbazcefhOxekazhOavaiaX9RcsGcdtfydbhzkdndnaCmbaOcefhxxekaOhxavaiaH9RcsGcdtfydbhOkdndnaDTmbaocefhDxekaocdfhDao8SbegPcFeGhsdnaPcu9kmbaocofhAascFbGhscrhodninaD8SbbgPcFbGaotasVhsaPcu9kmeaDcefhDaocrfgoc8J9hmbkaAhDxekaDcefhDkasce4cbasceG9R7amfgmhAkdndnaXcsSmbaDhsxekaDcefhsaD8SbbgocFeGhPdnaocu9kmbaDcvfhzaPcFbGhPcrhodninas8SbbgDcFbGaotaPVhPaDcu9kmeascefhsaocrfgoc8J9hmbkazhsxekascefhskaPce4cbaPceG9R7amfgmhzkdndnaCcsSmbashoxekascefhoas8SbbgDcFeGhPdnaDcu9kmbascvfhOaPcFbGhPcrhDdninao8SbbgscFbGaDtaPVhPascu9kmeaocefhoaDcrfgDc8J9hmbkaOhoxekaocefhokaPce4cbaPceG9R7amfgmhOkdndnadcd9hmbabarcetfgDaA87ebaDcdfaz87ebaDclfaO87ebxekabarcdtfgDaABdbaDclfazBdbaDcwfaOBdbkavc;abfalcitfgDazBdbaDaABdlavaicdtfaABdbavc;abfalcefcsGcitfgDaOBdbaDazBdlavaicefgicsGcdtfazBdbavc;abfalcdfcsGcitfgDaABdbaDaOBdlavaiaHcz6aXcsSVfgicsGcdtfaOBdbaiaCTaCcsSVfhialcifhlkawcefhwalcsGhlaicsGhiarcifgrae6mbkkcbc99aoaqSEhokavc;aef8Kjjjjbaok:flevu8Jjjjjbcz9Rhvc9:hodnaecvfal0mbcuhoaiRbbc;:eGc;qe9hmbav9cb83iwaicefhraialfc98fhwdnaeTmbdnadcdSmbcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcdtfaic8Etc8F91aicd47avcwfaiceGcdtVgoydbfglBdbaoalBdbaDcefgDae9hmbxdkkcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcetfaic8Etc8F91aicd47avcwfaiceGcdtVgoydbfgl87ebaoalBdbaDcefgDae9hmbkkcbc99arawSEhokaok:wPliuo97eue978Jjjjjbca9Rhiaec98Ghldndnadcl9hmbdnalTmbcbhvabhdinadadpbbbgocKp:RecKp:Sep;6egraocwp:RecKp:Sep;6earp;Geaoczp:RecKp:Sep;6egwp;Gep;Kep;LegDpxbbbbbbbbbbbbbbbbp:2egqarpxbbbjbbbjbbbjbbbjgkp9op9rp;Kegrpxbb;:9cbb;:9cbb;:9cbb;:9cararp;MeaDaDp;Meawaqawakp9op9rp;Kegrarp;Mep;Kep;Kep;Jep;Negwp;Mepxbbn0bbn0bbn0bbn0gqp;KepxFbbbFbbbFbbbFbbbp9oaopxbbbFbbbFbbbFbbbFp9op9qarawp;Meaqp;Kecwp:RepxbFbbbFbbbFbbbFbbp9op9qaDawp;Meaqp;Keczp:RepxbbFbbbFbbbFbbbFbp9op9qpkbbadczfhdavclfgval6mbkkalae9pmeaipxbbbbbbbbbbbbbbbbgqpklbaiabalcdtfgdaeciGglcdtgv;8qbbdnalTmbaiaipblbgocKp:RecKp:Sep;6egraocwp:RecKp:Sep;6earp;Geaoczp:RecKp:Sep;6egwp;Gep;Kep;LegDaqp:2egqarpxbbbjbbbjbbbjbbbjgkp9op9rp;Kegrpxbb;:9cbb;:9cbb;:9cbb;:9cararp;MeaDaDp;Meawaqawakp9op9rp;Kegrarp;Mep;Kep;Kep;Jep;Negwp;Mepxbbn0bbn0bbn0bbn0gqp;KepxFbbbFbbbFbbbFbbbp9oaopxbbbFbbbFbbbFbbbFp9op9qarawp;Meaqp;Kecwp:RepxbFbbbFbbbFbbbFbbp9op9qaDawp;Meaqp;Keczp:RepxbbFbbbFbbbFbbbFbp9op9qpklbkadaiav;8qbbskdnalTmbcbhvabhdinadczfgxaxpbbbgopxbbbbbbFFbbbbbbFFgkp9oadpbbbgDaopmlvorxmPsCXQL358E8FpxFubbFubbFubbFubbp9op;6eaDaopmbediwDqkzHOAKY8AEgoczp:Sep;6egrp;Geaoczp:Reczp:Sep;6egwp;Gep;Kep;Legopxb;:FSb;:FSb;:FSb;:FSawaopxbbbbbbbbbbbbbbbbp:2egqawpxbbbjbbbjbbbjbbbjgmp9op9rp;Kegwawp;Meaoaop;Mearaqaramp9op9rp;Kegoaop;Mep;Kep;Kep;Jep;Negrp;Mepxbbn0bbn0bbn0bbn0gqp;Keczp:Reawarp;Meaqp;KepxFFbbFFbbFFbbFFbbp9op9qgwaoarp;Meaqp;KepxFFbbFFbbFFbbFFbbp9ogopmwDKYqk8AExm35Ps8E8Fp9qpkbbadaDakp9oawaopmbezHdiOAlvCXorQLp9qpkbbadcafhdavclfgval6mbkkalae9pmbaiaeciGgvcitgdfcbcaad9R;8kbaiabalcitfglad;8qbbdnavTmbaiaipblzgopxbbbbbbFFbbbbbbFFgkp9oaipblbgDaopmlvorxmPsCXQL358E8FpxFubbFubbFubbFubbp9op;6eaDaopmbediwDqkzHOAKY8AEgoczp:Sep;6egrp;Geaoczp:Reczp:Sep;6egwp;Gep;Kep;Legopxb;:FSb;:FSb;:FSb;:FSawaopxbbbbbbbbbbbbbbbbp:2egqawpxbbbjbbbjbbbjbbbjgmp9op9rp;Kegwawp;Meaoaop;Mearaqaramp9op9rp;Kegoaop;Mep;Kep;Kep;Jep;Negrp;Mepxbbn0bbn0bbn0bbn0gqp;Keczp:Reawarp;Meaqp;KepxFFbbFFbbFFbbFFbbp9op9qgwaoarp;Meaqp;KepxFFbbFFbbFFbbFFbbp9ogopmwDKYqk8AExm35Ps8E8Fp9qpklzaiaDakp9oawaopmbezHdiOAlvCXorQLp9qpklbkalaiad;8qbbkk;4wllue97euv978Jjjjjbc8W9Rhidnaec98GglTmbcbhvabhoinaiaopbbbgraoczfgwpbbbgDpmlvorxmPsCXQL358E8Fgqczp:Segkclp:RepklbaopxbbjZbbjZbbjZbbjZpx;Zl81Z;Zl81Z;Zl81Z;Zl81Zakpxibbbibbbibbbibbbp9qp;6ep;NegkaraDpmbediwDqkzHOAKY8AEgrczp:Reczp:Sep;6ep;MegDaDp;Meakarczp:Sep;6ep;Megxaxp;Meakaqczp:Reczp:Sep;6ep;Megqaqp;Mep;Kep;Kep;Lepxbbbbbbbbbbbbbbbbp:4ep;Jepxb;:FSb;:FSb;:FSb;:FSgkp;Mepxbbn0bbn0bbn0bbn0grp;KepxFFbbFFbbFFbbFFbbgmp9oaxakp;Mearp;Keczp:Rep9qgxaqakp;Mearp;Keczp:ReaDakp;Mearp;Keamp9op9qgkpmbezHdiOAlvCXorQLgrp5baipblbpEb:T:j83ibaocwfarp5eaipblbpEe:T:j83ibawaxakpmwDKYqk8AExm35Ps8E8Fgkp5baipblbpEd:T:j83ibaocKfakp5eaipblbpEi:T:j83ibaocafhoavclfgval6mbkkdnalae9pmbaiaeciGgvcitgofcbcaao9R;8kbaiabalcitfgwao;8qbbdnavTmbaiaipblbgraipblzgDpmlvorxmPsCXQL358E8Fgqczp:Segkclp:RepklaaipxbbjZbbjZbbjZbbjZpx;Zl81Z;Zl81Z;Zl81Z;Zl81Zakpxibbbibbbibbbibbbp9qp;6ep;NegkaraDpmbediwDqkzHOAKY8AEgrczp:Reczp:Sep;6ep;MegDaDp;Meakarczp:Sep;6ep;Megxaxp;Meakaqczp:Reczp:Sep;6ep;Megqaqp;Mep;Kep;Kep;Lepxbbbbbbbbbbbbbbbbp:4ep;Jepxb;:FSb;:FSb;:FSb;:FSgkp;Mepxbbn0bbn0bbn0bbn0grp;KepxFFbbFFbbFFbbFFbbgmp9oaxakp;Mearp;Keczp:Rep9qgxaqakp;Mearp;Keczp:ReaDakp;Mearp;Keamp9op9qgkpmbezHdiOAlvCXorQLgrp5baipblapEb:T:j83ibaiarp5eaipblapEe:T:j83iwaiaxakpmwDKYqk8AExm35Ps8E8Fgkp5baipblapEd:T:j83izaiakp5eaipblapEi:T:j83iKkawaiao;8qbbkk:Pddiue978Jjjjjbc;ab9Rhidnadcd4ae2glc98GgvTmbcbheabhdinadadpbbbgocwp:Recwp:Sep;6eaocep:SepxbbjFbbjFbbjFbbjFp9opxbbjZbbjZbbjZbbjZp:Uep;Mepkbbadczfhdaeclfgeav6mbkkdnaval9pmbaialciGgecdtgdVcbc;abad9R;8kbaiabavcdtfgvad;8qbbdnaeTmbaiaipblbgocwp:Recwp:Sep;6eaocep:SepxbbjFbbjFbbjFbbjFp9opxbbjZbbjZbbjZbbjZp:Uep;Mepklbkavaiad;8qbbkk9teiucbcbydj1jjbgeabcifc98GfgbBdj1jjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaikkkebcjwklz9Tbb";
+
+	var detector = new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,3,2,0,0,5,3,1,0,1,12,1,0,10,22,2,12,0,65,0,65,0,65,0,252,10,0,0,11,7,0,65,0,253,15,26,11]);
+	var wasmpack = new Uint8Array([32,0,65,2,1,106,34,33,3,128,11,4,13,64,6,253,10,7,15,116,127,5,8,12,40,16,19,54,20,9,27,255,113,17,42,67,24,23,146,148,18,14,22,45,70,69,56,114,101,21,25,63,75,136,108,28,118,29,73,115]);
+
+	if (typeof WebAssembly !== 'object') {
+		return {
+			supported: false,
+		};
+	}
+
+	var wasm = WebAssembly.validate(detector) ? wasm_simd : wasm_base;
+
+	var instance;
+
+	var ready =
+		WebAssembly.instantiate(unpack(wasm), {})
+		.then(function(result) {
+			instance = result.instance;
+			instance.exports.__wasm_call_ctors();
+		});
+
+	function unpack(data) {
+		var result = new Uint8Array(data.length);
+		for (var i = 0; i < data.length; ++i) {
+			var ch = data.charCodeAt(i);
+			result[i] = ch > 96 ? ch - 97 : ch > 64 ? ch - 39 : ch + 4;
+		}
+		var write = 0;
+		for (var i = 0; i < data.length; ++i) {
+			result[write++] = (result[i] < 60) ? wasmpack[result[i]] : (result[i] - 60) * 64 + result[++i];
+		}
+		return result.buffer.slice(0, write);
+	}
+
+	function decode(instance, fun, target, count, size, source, filter) {
+		var sbrk = instance.exports.sbrk;
+		var count4 = (count + 3) & ~3;
+		var tp = sbrk(count4 * size);
+		var sp = sbrk(source.length);
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		heap.set(source, sp);
+		var res = fun(tp, count, size, sp, source.length);
+		if (res == 0 && filter) {
+			filter(tp, count4, size);
+		}
+		target.set(heap.subarray(tp, tp + count * size));
+		sbrk(tp - sbrk(0));
+		if (res != 0) {
+			throw new Error("Malformed buffer data: " + res);
+		}
+	}
+
+	var filters = {
+		NONE: "",
+		OCTAHEDRAL: "meshopt_decodeFilterOct",
+		QUATERNION: "meshopt_decodeFilterQuat",
+		EXPONENTIAL: "meshopt_decodeFilterExp",
+	};
+
+	var decoders = {
+		ATTRIBUTES: "meshopt_decodeVertexBuffer",
+		TRIANGLES: "meshopt_decodeIndexBuffer",
+		INDICES: "meshopt_decodeIndexSequence",
+	};
+
+	var workers = [];
+	var requestId = 0;
+
+	function createWorker(url) {
+		var worker = {
+			object: new Worker(url),
+			pending: 0,
+			requests: {}
+		};
+
+		worker.object.onmessage = function(event) {
+			var data = event.data;
+
+			worker.pending -= data.count;
+			worker.requests[data.id][data.action](data.value);
+			delete worker.requests[data.id];
+		};
+
+		return worker;
+	}
+
+	function initWorkers(count) {
+		var source =
+			"self.ready = WebAssembly.instantiate(new Uint8Array([" + new Uint8Array(unpack(wasm)) + "]), {})" +
+			".then(function(result) { result.instance.exports.__wasm_call_ctors(); return result.instance; });" +
+			"self.onmessage = " + workerProcess.name + ";" + decode.toString() + workerProcess.toString();
+
+		var blob = new Blob([source], {type: 'text/javascript'});
+		var url = URL.createObjectURL(blob);
+
+		for (var i = workers.length; i < count; ++i) {
+			workers[i] = createWorker(url);
+		}
+
+		for (var i = count; i < workers.length; ++i) {
+			workers[i].object.postMessage({});
+		}
+
+		workers.length = count;
+
+		URL.revokeObjectURL(url);
+	}
+
+	function decodeWorker(count, size, source, mode, filter) {
+		var worker = workers[0];
+
+		for (var i = 1; i < workers.length; ++i) {
+			if (workers[i].pending < worker.pending) {
+				worker = workers[i];
+			}
+		}
+
+		return new Promise(function (resolve, reject) {
+			var data = new Uint8Array(source);
+			var id = ++requestId;
+
+			worker.pending += count;
+			worker.requests[id] = { resolve: resolve, reject: reject };
+			worker.object.postMessage({ id: id, count: count, size: size, source: data, mode: mode, filter: filter }, [ data.buffer ]);
+		});
+	}
+
+	function workerProcess(event) {
+		var data = event.data;
+		if (!data.id) {
+			return self.close();
+		}
+		self.ready.then(function(instance) {
+			try {
+				var target = new Uint8Array(data.count * data.size);
+				decode(instance, instance.exports[data.mode], target, data.count, data.size, data.source, instance.exports[data.filter]);
+				self.postMessage({ id: data.id, count: data.count, action: "resolve", value: target }, [ target.buffer ]);
+			} catch (error) {
+				self.postMessage({ id: data.id, count: data.count, action: "reject", value: error });
+			}
+		});
+	}
+
+	return {
+		ready: ready,
+		supported: true,
+		useWorkers: function(count) {
+			initWorkers(count);
+		},
+		decodeVertexBuffer: function(target, count, size, source, filter) {
+			decode(instance, instance.exports.meshopt_decodeVertexBuffer, target, count, size, source, instance.exports[filters[filter]]);
+		},
+		decodeIndexBuffer: function(target, count, size, source) {
+			decode(instance, instance.exports.meshopt_decodeIndexBuffer, target, count, size, source);
+		},
+		decodeIndexSequence: function(target, count, size, source) {
+			decode(instance, instance.exports.meshopt_decodeIndexSequence, target, count, size, source);
+		},
+		decodeGltfBuffer: function(target, count, size, source, mode, filter) {
+			decode(instance, instance.exports[decoders[mode]], target, count, size, source, instance.exports[filters[filter]]);
+		},
+		decodeGltfBufferAsync: function(count, size, source, mode, filter) {
+			if (workers.length > 0) {
+				return decodeWorker(count, size, source, decoders[mode], filters[filter]);
+			}
+
+			return ready.then(function() {
+				var target = new Uint8Array(count * size);
+				decode(instance, instance.exports[decoders[mode]], target, count, size, source, instance.exports[filters[filter]]);
+				return target;
+			});
+		}
+	};
+})();
+
+// UMD-style export
+if (typeof exports === 'object' && typeof module === 'object')
+	module.exports = MeshoptDecoder;
+else if (typeof define === 'function' && define['amd'])
+	define([], function() {
+		return MeshoptDecoder;
+	});
+else if (typeof exports === 'object')
+	exports["MeshoptDecoder"] = MeshoptDecoder;
+else
+	(typeof self !== 'undefined' ? self : this).MeshoptDecoder = MeshoptDecoder;
+</script>
+<script>( function () {
+
+	const _taskCache = new WeakMap();
+
+	class DRACOLoader extends THREE.Loader {
+
+		constructor( manager ) {
+
+			super( manager );
+			this.decoderPath = '';
+			this.decoderConfig = {};
+			this.decoderBinary = null;
+			this.decoderPending = null;
+			this.workerLimit = 4;
+			this.workerPool = [];
+			this.workerNextTaskID = 1;
+			this.workerSourceURL = '';
+			this.defaultAttributeIDs = {
+				position: 'POSITION',
+				normal: 'NORMAL',
+				color: 'COLOR',
+				uv: 'TEX_COORD'
+			};
+			this.defaultAttributeTypes = {
+				position: 'Float32Array',
+				normal: 'Float32Array',
+				color: 'Float32Array',
+				uv: 'Float32Array'
+			};
+
+		}
+
+		setDecoderPath( path ) {
+
+			this.decoderPath = path;
+			return this;
+
+		}
+
+		setDecoderConfig( config ) {
+
+			this.decoderConfig = config;
+			return this;
+
+		}
+
+		setWorkerLimit( workerLimit ) {
+
+			this.workerLimit = workerLimit;
+			return this;
+
+		}
+
+		load( url, onLoad, onProgress, onError ) {
+
+			const loader = new THREE.FileLoader( this.manager );
+			loader.setPath( this.path );
+			loader.setResponseType( 'arraybuffer' );
+			loader.setRequestHeader( this.requestHeader );
+			loader.setWithCredentials( this.withCredentials );
+			loader.load( url, buffer => {
+
+				const taskConfig = {
+					attributeIDs: this.defaultAttributeIDs,
+					attributeTypes: this.defaultAttributeTypes,
+					useUniqueIDs: false
+				};
+				this.decodeGeometry( buffer, taskConfig ).then( onLoad ).catch( onError );
+
+			}, onProgress, onError );
+
+		}
+		/** @deprecated Kept for backward-compatibility with previous DRACOLoader versions. */
+
+
+		decodeDracoFile( buffer, callback, attributeIDs, attributeTypes ) {
+
+			const taskConfig = {
+				attributeIDs: attributeIDs || this.defaultAttributeIDs,
+				attributeTypes: attributeTypes || this.defaultAttributeTypes,
+				useUniqueIDs: !! attributeIDs
+			};
+			this.decodeGeometry( buffer, taskConfig ).then( callback );
+
+		}
+
+		decodeGeometry( buffer, taskConfig ) {
+
+			// TODO: For backward-compatibility, support 'attributeTypes' objects containing
+			// references (rather than names) to typed array constructors. These must be
+			// serialized before sending them to the worker.
+			for ( const attribute in taskConfig.attributeTypes ) {
+
+				const type = taskConfig.attributeTypes[ attribute ];
+
+				if ( type.BYTES_PER_ELEMENT !== undefined ) {
+
+					taskConfig.attributeTypes[ attribute ] = type.name;
+
+				}
+
+			} //
+
+
+			const taskKey = JSON.stringify( taskConfig ); // Check for an existing task using this buffer. A transferred buffer cannot be transferred
+			// again from this thread.
+
+			if ( _taskCache.has( buffer ) ) {
+
+				const cachedTask = _taskCache.get( buffer );
+
+				if ( cachedTask.key === taskKey ) {
+
+					return cachedTask.promise;
+
+				} else if ( buffer.byteLength === 0 ) {
+
+					// Technically, it would be possible to wait for the previous task to complete,
+					// transfer the buffer back, and decode again with the second configuration. That
+					// is complex, and I don't know of any reason to decode a Draco buffer twice in
+					// different ways, so this is left unimplemented.
+					throw new Error( 'THREE.DRACOLoader: Unable to re-decode a buffer with different ' + 'settings. Buffer has already been transferred.' );
+
+				}
+
+			} //
+
+
+			let worker;
+			const taskID = this.workerNextTaskID ++;
+			const taskCost = buffer.byteLength; // Obtain a worker and assign a task, and construct a geometry instance
+			// when the task completes.
+
+			const geometryPending = this._getWorker( taskID, taskCost ).then( _worker => {
+
+				worker = _worker;
+				return new Promise( ( resolve, reject ) => {
+
+					worker._callbacks[ taskID ] = {
+						resolve,
+						reject
+					};
+					worker.postMessage( {
+						type: 'decode',
+						id: taskID,
+						taskConfig,
+						buffer
+					}, [ buffer ] ); // this.debug();
+
+				} );
+
+			} ).then( message => this._createGeometry( message.geometry ) ); // Remove task from the task list.
+			// Note: replaced '.finally()' with '.catch().then()' block - iOS 11 support (#19416)
+
+
+			geometryPending.catch( () => true ).then( () => {
+
+				if ( worker && taskID ) {
+
+					this._releaseTask( worker, taskID ); // this.debug();
+
+				}
+
+			} ); // Cache the task result.
+
+			_taskCache.set( buffer, {
+				key: taskKey,
+				promise: geometryPending
+			} );
+
+			return geometryPending;
+
+		}
+
+		_createGeometry( geometryData ) {
+
+			const geometry = new THREE.BufferGeometry();
+
+			if ( geometryData.index ) {
+
+				geometry.setIndex( new THREE.BufferAttribute( geometryData.index.array, 1 ) );
+
+			}
+
+			for ( let i = 0; i < geometryData.attributes.length; i ++ ) {
+
+				const attribute = geometryData.attributes[ i ];
+				const name = attribute.name;
+				const array = attribute.array;
+				const itemSize = attribute.itemSize;
+				geometry.setAttribute( name, new THREE.BufferAttribute( array, itemSize ) );
+
+			}
+
+			return geometry;
+
+		}
+
+		_loadLibrary( url, responseType ) {
+
+			const loader = new THREE.FileLoader( this.manager );
+			loader.setPath( this.decoderPath );
+			loader.setResponseType( responseType );
+			loader.setWithCredentials( this.withCredentials );
+			return new Promise( ( resolve, reject ) => {
+
+				loader.load( url, resolve, undefined, reject );
+
+			} );
+
+		}
+
+		preload() {
+
+			this._initDecoder();
+
+			return this;
+
+		}
+
+		_initDecoder() {
+
+			if ( this.decoderPending ) return this.decoderPending;
+			const useJS = typeof WebAssembly !== 'object' || this.decoderConfig.type === 'js';
+			const librariesPending = [];
+
+			if ( useJS ) {
+
+				librariesPending.push( this._loadLibrary( 'draco_decoder.js', 'text' ) );
+
+			} else {
+
+				librariesPending.push( this._loadLibrary( 'draco_wasm_wrapper.js', 'text' ) );
+				librariesPending.push( this._loadLibrary( 'draco_decoder.wasm', 'arraybuffer' ) );
+
+			}
+
+			this.decoderPending = Promise.all( librariesPending ).then( libraries => {
+
+				const jsContent = libraries[ 0 ];
+
+				if ( ! useJS ) {
+
+					this.decoderConfig.wasmBinary = libraries[ 1 ];
+
+				}
+
+				const fn = DRACOWorker.toString();
+				const body = [ '/* draco decoder */', jsContent, '', '/* worker */', fn.substring( fn.indexOf( '{' ) + 1, fn.lastIndexOf( '}' ) ) ].join( '\n' );
+				this.workerSourceURL = URL.createObjectURL( new Blob( [ body ] ) );
+
+			} );
+			return this.decoderPending;
+
+		}
+
+		_getWorker( taskID, taskCost ) {
+
+			return this._initDecoder().then( () => {
+
+				if ( this.workerPool.length < this.workerLimit ) {
+
+					const worker = new Worker( this.workerSourceURL );
+					worker._callbacks = {};
+					worker._taskCosts = {};
+					worker._taskLoad = 0;
+					worker.postMessage( {
+						type: 'init',
+						decoderConfig: this.decoderConfig
+					} );
+
+					worker.onmessage = function ( e ) {
+
+						const message = e.data;
+
+						switch ( message.type ) {
+
+							case 'decode':
+								worker._callbacks[ message.id ].resolve( message );
+
+								break;
+
+							case 'error':
+								worker._callbacks[ message.id ].reject( message );
+
+								break;
+
+							default:
+								console.error( 'THREE.DRACOLoader: Unexpected message, "' + message.type + '"' );
+
+						}
+
+					};
+
+					this.workerPool.push( worker );
+
+				} else {
+
+					this.workerPool.sort( function ( a, b ) {
+
+						return a._taskLoad > b._taskLoad ? - 1 : 1;
+
+					} );
+
+				}
+
+				const worker = this.workerPool[ this.workerPool.length - 1 ];
+				worker._taskCosts[ taskID ] = taskCost;
+				worker._taskLoad += taskCost;
+				return worker;
+
+			} );
+
+		}
+
+		_releaseTask( worker, taskID ) {
+
+			worker._taskLoad -= worker._taskCosts[ taskID ];
+			delete worker._callbacks[ taskID ];
+			delete worker._taskCosts[ taskID ];
+
+		}
+
+		debug() {
+
+			console.log( 'Task load: ', this.workerPool.map( worker => worker._taskLoad ) );
+
+		}
+
+		dispose() {
+
+			for ( let i = 0; i < this.workerPool.length; ++ i ) {
+
+				this.workerPool[ i ].terminate();
+
+			}
+
+			this.workerPool.length = 0;
+			return this;
+
+		}
+
+	}
+	/* WEB WORKER */
+
+
+	function DRACOWorker() {
+
+		let decoderConfig;
+		let decoderPending;
+
+		onmessage = function ( e ) {
+
+			const message = e.data;
+
+			switch ( message.type ) {
+
+				case 'init':
+					decoderConfig = message.decoderConfig;
+					decoderPending = new Promise( function ( resolve
+						/*, reject*/
+					) {
+
+						decoderConfig.onModuleLoaded = function ( draco ) {
+
+							// Module is Promise-like. Wrap before resolving to avoid loop.
+							resolve( {
+								draco: draco
+							} );
+
+						};
+
+						DracoDecoderModule( decoderConfig ); // eslint-disable-line no-undef
+
+					} );
+					break;
+
+				case 'decode':
+					const buffer = message.buffer;
+					const taskConfig = message.taskConfig;
+					decoderPending.then( module => {
+
+						const draco = module.draco;
+						const decoder = new draco.Decoder();
+						const decoderBuffer = new draco.DecoderBuffer();
+						decoderBuffer.Init( new Int8Array( buffer ), buffer.byteLength );
+
+						try {
+
+							const geometry = decodeGeometry( draco, decoder, decoderBuffer, taskConfig );
+							const buffers = geometry.attributes.map( attr => attr.array.buffer );
+							if ( geometry.index ) buffers.push( geometry.index.array.buffer );
+							self.postMessage( {
+								type: 'decode',
+								id: message.id,
+								geometry
+							}, buffers );
+
+						} catch ( error ) {
+
+							console.error( error );
+							self.postMessage( {
+								type: 'error',
+								id: message.id,
+								error: error.message
+							} );
+
+						} finally {
+
+							draco.destroy( decoderBuffer );
+							draco.destroy( decoder );
+
+						}
+
+					} );
+					break;
+
+			}
+
+		};
+
+		function decodeGeometry( draco, decoder, decoderBuffer, taskConfig ) {
+
+			const attributeIDs = taskConfig.attributeIDs;
+			const attributeTypes = taskConfig.attributeTypes;
+			let dracoGeometry;
+			let decodingStatus;
+			const geometryType = decoder.GetEncodedGeometryType( decoderBuffer );
+
+			if ( geometryType === draco.TRIANGULAR_MESH ) {
+
+				dracoGeometry = new draco.Mesh();
+				decodingStatus = decoder.DecodeBufferToMesh( decoderBuffer, dracoGeometry );
+
+			} else if ( geometryType === draco.POINT_CLOUD ) {
+
+				dracoGeometry = new draco.PointCloud();
+				decodingStatus = decoder.DecodeBufferToPointCloud( decoderBuffer, dracoGeometry );
+
+			} else {
+
+				throw new Error( 'THREE.DRACOLoader: Unexpected geometry type.' );
+
+			}
+
+			if ( ! decodingStatus.ok() || dracoGeometry.ptr === 0 ) {
+
+				throw new Error( 'THREE.DRACOLoader: Decoding failed: ' + decodingStatus.error_msg() );
+
+			}
+
+			const geometry = {
+				index: null,
+				attributes: []
+			}; // Gather all vertex attributes.
+
+			for ( const attributeName in attributeIDs ) {
+
+				const attributeType = self[ attributeTypes[ attributeName ] ];
+				let attribute;
+				let attributeID; // A Draco file may be created with default vertex attributes, whose attribute IDs
+				// are mapped 1:1 from their semantic name (POSITION, NORMAL, ...). Alternatively,
+				// a Draco file may contain a custom set of attributes, identified by known unique
+				// IDs. glTF files always do the latter, and `.drc` files typically do the former.
+
+				if ( taskConfig.useUniqueIDs ) {
+
+					attributeID = attributeIDs[ attributeName ];
+					attribute = decoder.GetAttributeByUniqueId( dracoGeometry, attributeID );
+
+				} else {
+
+					attributeID = decoder.GetAttributeId( dracoGeometry, draco[ attributeIDs[ attributeName ] ] );
+					if ( attributeID === - 1 ) continue;
+					attribute = decoder.GetAttribute( dracoGeometry, attributeID );
+
+				}
+
+				geometry.attributes.push( decodeAttribute( draco, decoder, dracoGeometry, attributeName, attributeType, attribute ) );
+
+			} // Add index.
+
+
+			if ( geometryType === draco.TRIANGULAR_MESH ) {
+
+				geometry.index = decodeIndex( draco, decoder, dracoGeometry );
+
+			}
+
+			draco.destroy( dracoGeometry );
+			return geometry;
+
+		}
+
+		function decodeIndex( draco, decoder, dracoGeometry ) {
+
+			const numFaces = dracoGeometry.num_faces();
+			const numIndices = numFaces * 3;
+			const byteLength = numIndices * 4;
+
+			const ptr = draco._malloc( byteLength );
+
+			decoder.GetTrianglesUInt32Array( dracoGeometry, byteLength, ptr );
+			const index = new Uint32Array( draco.HEAPF32.buffer, ptr, numIndices ).slice();
+
+			draco._free( ptr );
+
+			return {
+				array: index,
+				itemSize: 1
+			};
+
+		}
+
+		function decodeAttribute( draco, decoder, dracoGeometry, attributeName, attributeType, attribute ) {
+
+			const numComponents = attribute.num_components();
+			const numPoints = dracoGeometry.num_points();
+			const numValues = numPoints * numComponents;
+			const byteLength = numValues * attributeType.BYTES_PER_ELEMENT;
+			const dataType = getDracoDataType( draco, attributeType );
+
+			const ptr = draco._malloc( byteLength );
+
+			decoder.GetAttributeDataArrayForAllPoints( dracoGeometry, attribute, dataType, byteLength, ptr );
+			const array = new attributeType( draco.HEAPF32.buffer, ptr, numValues ).slice();
+
+			draco._free( ptr );
+
+			return {
+				name: attributeName,
+				array: array,
+				itemSize: numComponents
+			};
+
+		}
+
+		function getDracoDataType( draco, attributeType ) {
+
+			switch ( attributeType ) {
+
+				case Float32Array:
+					return draco.DT_FLOAT32;
+
+				case Int8Array:
+					return draco.DT_INT8;
+
+				case Int16Array:
+					return draco.DT_INT16;
+
+				case Int32Array:
+					return draco.DT_INT32;
+
+				case Uint8Array:
+					return draco.DT_UINT8;
+
+				case Uint16Array:
+					return draco.DT_UINT16;
+
+				case Uint32Array:
+					return draco.DT_UINT32;
+
+			}
+
+		}
+
+	}
+
+	THREE.DRACOLoader = DRACOLoader;
+
+} )();
+</script>
 <script>/* ================= TESLA CUSTOM — core ================= */
 const TC = window.TC = {};
 
@@ -3892,8 +4672,8 @@ TC.PAINTS = [
   { id:'black',  name:'纯黑',   color:'#0b0c0f', metalness:0.75, roughness:0.25, price:8000 },
   { id:'grey',   name:'星空灰', color:'#5d636b', metalness:0.8, roughness:0.32, price:8000 },
   { id:'silver', name:'银色',   color:'#b9bec6', metalness:0.95, roughness:0.22, price:8000 },
-  { id:'matteblack', name:'哑光黑', color:'#111214', metalness:0.2, roughness:0.85, price:12000 },
-  { id:'mattegrey', name:'磨砂灰', color:'#7c8188', metalness:0.15, roughness:0.86, price:12000 },
+  { id:'matteblack', name:'哑光黑', color:'#0a0b0d', metalness:0.2, roughness:0.85, price:12000 },
+  { id:'mattegrey', name:'磨砂灰', color:'#5c6168', metalness:0.15, roughness:0.86, price:12000 },
   { id:'nardo', name:'纳多灰', color:'#62676c', metalness:0.45, roughness:0.55, price:15000 },
   { id:'liquid', name:'液态银', color:'#c7ccd3', metalness:1.0, roughness:0.1, price:18000 },
   { id:'midnight', name:'午夜紫', color:'#2a1b4d', metalness:0.85, roughness:0.3, price:16000 },
@@ -3914,10 +4694,10 @@ TC.WHEEL_STYLES = [
   { id:'turbine', name:'涡轮', price:9500 }
 ];
 TC.WHEEL_COLORS = [
-  { id:'black', name:'亮黑', color:'#16181c', metalness:0.7, roughness:0.28 },
-  { id:'gunmetal', name:'枪灰', color:'#5b6068', metalness:0.85, roughness:0.3 },
-  { id:'silver', name:'银色', color:'#c8ccd2', metalness:0.95, roughness:0.22 },
-  { id:'bronze', name:'古铜', color:'#9c6b3a', metalness:0.85, roughness:0.32 }
+  { id:'black', name:'亮黑', color:'#131518', metalness:0.25, roughness:0.34 },
+  { id:'gunmetal', name:'枪灰', color:'#5a616b', metalness:0.42, roughness:0.34 },
+  { id:'silver', name:'银色', color:'#cbd1d8', metalness:0.5, roughness:0.28 },
+  { id:'bronze', name:'古铜', color:'#946231', metalness:0.42, roughness:0.34 }
 ];
 TC.CALIPERS = [
   { id:'red', name:'红', color:'#d7131b' },
@@ -4035,29 +4815,111 @@ TC.computePrice = function (cfg, modelKey) {
 
 TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
 </script>
-<script>/* ================= TESLA CUSTOM — 3D ================= */
+<script>/* ================= TESLA CUSTOM — 真实车模配置 ================= */
+/* 所有 3D 车模均为社区作者作品，按 CC BY 4.0 / CC BY-NC 4.0 使用并署名。
+   页面是非商业个人演示；如要商用，请替换 CC BY-NC 模型。 */
+(function () {
+  const TC = window.TC = window.TC || {};
+  const S = 'M_2022_Tesla_Model_S_Plaid_';
+
+  const CREDITS = TC.MODEL_CREDITS = [
+    { model: 'Model 3 老款', title: 'Tesla 2018 Model 3', author: 'Ameer Studio', lic: 'CC BY 4.0', licUrl: 'https://creativecommons.org/licenses/by/4.0/', url: 'https://sketchfab.com/3d-models/tesla-2018-model-3-5ef9b845aaf44203b6d04e2c677e444f', changes: '去徽标、拆分车轮、贴图降采样、Draco 压缩（cjyhhstudio-glithh 处理）' },
+    { model: 'Model 3 焕新版', title: '2024 Tesla Model 3', author: 'RBLXSupercars（上传 brandonleong28）', lic: 'CC BY 4.0', licUrl: 'https://creativecommons.org/licenses/by/4.0/', url: 'https://sketchfab.com/3d-models/2024-tesla-model-3-fd22be415215453693d67e33aa7812d0', changes: '转换为 GLB、贴图整理（e96031413 / erictfree 处理）' },
+    { model: 'Model Y 老款', title: '2021 Tesla Model Y', author: 'tonielpro520', lic: 'CC BY 4.0', licUrl: 'https://creativecommons.org/licenses/by/4.0/', url: 'https://sketchfab.com/3d-models/2021-tesla-model-y-59e2ead369984b1a85c800ff6cf6789d', changes: '去徽标、重建法线、烘焙白色后视镜、重做车轮与饰条（unclestev 处理）' },
+    { model: 'Model Y 焕新版 / Performance', title: '2026 Tesla Model Y Performance', author: 'BloxBloger', lic: 'CC BY-NC 4.0（非商业）', licUrl: 'https://creativecommons.org/licenses/by-nc/4.0/', url: 'https://sketchfab.com/3d-models/2026-tesla-model-y-performance-8a0bc252f9da4015a02a7bd99efd4847', changes: '拆分为车门/机盖/尾门/车轮并绑定开合、Meshopt 与 WebP 压缩（jamesalmeida 处理）' },
+    { model: 'Model S', title: 'Tesla Model S Plaid 2021', author: '3D Hawk', lic: 'CC BY 4.0', licUrl: 'https://creativecommons.org/licenses/by/4.0/', url: 'https://sketchfab.com/3d-models/tesla-model-s-plaid-2021-481866a0b23143b18e8e4e7f642cee53', changes: '面拆分、尺寸归一、Meshopt 压缩（jz237 处理）' },
+    { model: 'Model X', title: 'Tesla Model X', author: 'David_Holiday', lic: 'CC BY 4.0', licUrl: 'https://creativecommons.org/licenses/by/4.0/', url: 'https://sketchfab.com/3d-models/tesla-model-x-5c08f723bfc94a98b7d7918e3e4ff1dc', changes: 'Meshopt 压缩（salieri009 处理），本页重新分配了车漆/玻璃/内饰材质' },
+    { model: 'Cybertruck', title: 'Tesla Cybertruck', author: 'PolyDucky', lic: 'CC BY 4.0', licUrl: 'https://creativecommons.org/licenses/by/4.0/', url: 'https://sketchfab.com/3d-models/tesla-cybertruck-1ab0c3f248fa47019c4311abce9731a0', changes: '转为单文件 GLB（本页处理）' }
+  ];
+
+  const wheel = (x, zF, zR, r) => ({ x, zF, zR, r });
+  const R = {};
+  TC.REAL = R;
+
+  R.m3_old = {
+    file: 'tesla-model3-2018.glb', flip: true,
+    paint: ['primary'], glass: ['glass.0', 'glass.1'],
+    hide: { materials: [/^hub_/, /^wheels\./, /^suspensi\./] },
+    head: ['left_front_light', 'right_front_light', 'aluminium_light.0', 'foglight_l', 'foglight_r', 'indicator_lf', 'indicator_rf'],
+    tail: ['left_rear_light', 'right_rear_light', 'breaklight_l', 'revlight_L', 'indicator_lr', 'indicator_rr'],
+    seats: ['Seat_Leather_white.0', 'Putih.0'], trim: ['movsteer_1.0.0'], chrome: ['movsteer_1.0.1', 'aluminium2.0'],
+    wheels: wheel(0.869, 1.578, -1.278, 0.335),
+    doors: { nodes: ['door_lf_dummy', 'door_rf_dummy', 'door_lr_dummy', 'door_rr_dummy'], trunk: 'boot_dummy' }
+  };
+
+  R.m3_new = {
+    file: 'tesla-model3-highland.glb', flip: true,
+    paint: ['Geohoodsub00021Mtl', 'Geohoodsub00031Mtl'],
+    glass: ['Geodoorl2sub31Mtl', 'Geodoorr2sub31Mtl', 'Geoextwindow0021Mtl'],
+    hide: { nodes: ['Object_15', 'Object_19'] },
+    head: ['Ln7Mtl'], tail: ['Ln12Mtl'],
+    seats: [], trim: [], chrome: [],
+    wheels: wheel(0.803, 1.441, -1.441, 0.345),
+    doors: {}
+  };
+  R.m3_perf = Object.assign({}, R.m3_new, { wheels: R.m3_new.wheels });
+
+  R.my_old = {
+    file: 'tesla-model-y.glb', flip: false,
+    paint: ['Paint'], glass: ['Glass'],
+    hide: { nodes: ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR'] },
+    head: ['Headlight'], tail: ['Taillight', 'LensRed', 'Reflector'],
+    seats: ['InteriorSeat'], trim: ['InteriorDash', 'InteriorSteering'], chrome: [],
+    wheels: wheel(0.798, 1.465, -1.415, 0.394),
+    doors: {}
+  };
+
+  R.my_new = {
+    file: 'tesla-model-y-2026.glb', flip: true,
+    paint: ['paint'], glass: ['glass_base'],
+    hide: { nodes: ['wheels', 'wheels.001'] },
+    head: ['front_white_light'], tail: ['back_red_Light', 'red_plastic111'],
+    seats: [], trim: [], chrome: [],
+    wheels: wheel(0.831, 1.473, -1.473, 0.367),
+    doors: { nodes: ['door_lf_dummy', 'door_rf_dummy', 'door_lr_dummy', 'door_rr_dummy'], bonnet: 'bonnet_dummy', trunk: 'boot_dummy' }
+  };
+  R.my_perf = Object.assign({}, R.my_new);
+
+  R.ms = {
+    file: 'tesla-model-s.glb', flip: false,
+    paint: [S + 'Pearl_White_Multi_Coat'], glass: [S + 'Windows'],
+    hide: { materials: [new RegExp(S + 'Rims$'), new RegExp(S + 'ceramic_brake1__spec$')], near: [new RegExp(S + 'dinghyblack__spec$')] },
+    head: [S + 'lights_lod0_a__spec', S + 'gls_turn_left_0', S + 'gls_turn_right_0'],
+    tail: [S + 'RedMain', S + 'Reflectors'],
+    seats: [S + 'Interior'], trim: [], chrome: [S + '47__spec'],
+    wheels: wheel(0.890, 1.578, -1.441, 0.360),
+    doors: {}
+  };
+
+  R.mx = {
+    file: 'tesla-model-x.glb', flip: false,
+    paint: [], glass: [],
+    hide: {},
+    meshMap: { Object_2: 'hide', Object_3: 'splitBody', Object_4: 'paint', Object_5: 'interior', Object_6: 'paint', Object_7: 'paint' }, glassOpacity: 0.4,
+    head: [], tail: [],
+    seats: ['__interior__'], trim: [], chrome: [],
+    wheels: wheel(0.900, 1.560, -1.413, 0.390),
+    doors: {}, extraLights: true
+  };
+
+  R.ct = {
+    file: 'tesla-cybertruck.glb', flip: false,
+    paint: ['body', 'shader'], glass: ['glass'],
+    hide: { nodes: ['tires001', 'tires001_1'] },
+    head: ['lights'], tail: ['warninglights'],
+    seats: [], trim: [], chrome: [],
+    wheels: wheel(0.900, 1.820, -1.820, 0.447),
+    doors: {}
+  };
+})();
+</script>
+<script>/* ================= TESLA CUSTOM — 3D（真实车模版） ================= */
 (function () {
   const T = window.THREE;
   const TC = window.TC;
   const D = Math.PI / 180;
 
-  const PROFILES = {
-    sedan: [
-      [0.03,0.10],[0.00,0.30],[0.01,0.50],[0.05,0.62],[0.16,0.68],
-      [0.36,0.97],[0.52,1.00],[0.66,0.99],[0.84,0.68],[0.94,0.63],
-      [0.99,0.55],[1.00,0.38],[0.95,0.14],[0.86,0.06],[0.20,0.06],[0.08,0.09]
-    ],
-    suv: [
-      [0.03,0.10],[0.00,0.32],[0.01,0.60],[0.05,0.70],[0.10,0.96],[0.22,1.00],
-      [0.56,1.00],[0.66,0.96],[0.84,0.70],[0.94,0.64],[0.99,0.55],[1.00,0.38],
-      [0.95,0.14],[0.86,0.06],[0.20,0.06],[0.08,0.09]
-    ],
-    wedge: [
-      [0.03,0.10],[0.00,0.22],[0.00,0.92],[0.05,1.00],[0.34,1.00],[0.50,0.95],
-      [0.80,0.64],[1.00,0.50],[1.00,0.30],[0.96,0.14],[0.86,0.08],[0.20,0.08],[0.08,0.10]
-    ]
-  };
-
+  /* ---------- 程序化贴图 ---------- */
   function canvasTex(w, h, draw) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     draw(c.getContext('2d'), w, h);
@@ -4098,6 +4960,15 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     g.fillStyle = '#5a5f66'; g.beginPath(); g.arc(0, 0, 34, 0, 7); g.fill();
   });
 
+  const glowTex = canvasTex(128, 128, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,0.95)');
+    gr.addColorStop(0.45, 'rgba(255,255,255,0.38)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+  glowTex.wrapS = glowTex.wrapT = T.ClampToEdgeWrapping;
+
   let gradTex = null;
   function getGradientTex() {
     if (!gradTex) gradTex = canvasTex(256, 64, (g, w, h) => {
@@ -4112,12 +4983,49 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
   TC.orbit = { az: -0.7, pol: 1.22, dist: 8.4, target: new T.Vector3(0, 0.75, 0), auto: false };
 
   const ENV_SPECS = {
-    studio: { sky: ['#2a2d33', '#0b0c0e'], strips: ['#ffffff', '#dfe8ff'], bg: '#08090b', floor: '#14161a', floorRough: 0.22, floorMetal: 0.55, fog: 0x08090b, key: 1.65, fill: 0.45, rim: 1.2, hemi: 0.28 },
+    studio: { sky: ['#2a2d33', '#0b0c0e'], strips: ['#ffffff', '#dfe8ff'], bg: '#08090b', floor: '#14161a', floorRough: 0.22, floorMetal: 0.55, fog: 0x08090b, key: 1.55, fill: 0.42, rim: 1.15, hemi: 0.26 },
     day:    { sky: ['#bfe0ff', '#eef6ff'], strips: ['#ffffff', '#fff4e0'], bg: '#cfe6fb', floor: '#9aa3ad', floorRough: 0.8, floorMetal: 0.05, fog: 0xcfe6fb, key: 3.0, fill: 1.0, rim: 0.5, hemi: 0.9 },
     night:  { sky: ['#0b1430', '#03050c'], strips: ['#8fb4ff', '#ff5a4a'], bg: '#04060e', floor: '#0b101d', floorRough: 0.2, floorMetal: 0.6, fog: 0x04060e, key: 0.9, fill: 0.25, rim: 1.2, hemi: 0.18 },
     garage: { sky: ['#3a3f45', '#17191c'], strips: ['#fff1c8', '#dfe8ff'], bg: '#15171a', floor: '#3a3d42', floorRough: 0.62, floorMetal: 0.2, fog: 0x15171a, key: 1.6, fill: 0.5, rim: 0.9, hemi: 0.3 }
   };
 
+  /* ---------- 加载遮罩 ---------- */
+  function loaderEl() {
+    let el = document.getElementById('loader');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'loader'; el.className = 'loader hidden';
+      el.innerHTML = '<div class="ldr"><i></i><span></span></div>';
+      (document.getElementById('stage') || document.body).appendChild(el);
+    }
+    return el;
+  }
+  function showLoader(text) {
+    const el = loaderEl(); el.classList.remove('hidden');
+    el.querySelector('span').textContent = text || '正在加载真实车模…';
+  }
+  function hideLoader() { const el = loaderEl(); el.classList.add('hidden'); }
+
+  /* ---------- 模型加载器（Meshopt + Draco） ---------- */
+  const glbCache = new Map();
+  function loadGLB(file, onProgress) {
+    const entry = glbCache.get(file);
+    if (entry && entry.scene) return Promise.resolve(entry.scene);
+    if (entry && entry.promise) return entry.promise;
+    const e = {};
+    glbCache.set(file, e);
+    e.promise = new Promise((resolve, reject) => {
+      if (!TC.gltfLoader) { reject(new Error('loader not ready')); return; }
+      TC.gltfLoader.load(file, (gltf) => {
+        e.scene = gltf.scene; e.animations = gltf.animations;
+        resolve(gltf.scene);
+      }, (ev) => {
+        if (ev && ev.total && onProgress) onProgress(Math.min(1, ev.loaded / ev.total));
+      }, (err) => { glbCache.delete(file); reject(err); });
+    });
+    return e.promise;
+  }
+
+  /* ---------- 初始化 ---------- */
   TC.initThree = function (container) {
     const W = container.clientWidth, H = container.clientHeight;
     const existing = container.querySelector('canvas');
@@ -4126,9 +5034,11 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     renderer.setSize(W, H);
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.95;
+    renderer.toneMappingExposure = 0.86;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     if (!existing) container.appendChild(renderer.domElement);
     TC.renderer = renderer;
 
@@ -4164,6 +5074,16 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
 
     TC.pmrem = new T.PMREMGenerator(renderer);
     TC.pmrem.compileEquirectangularShader();
+
+    // GLTF 加载器
+    const loader = new T.GLTFLoader();
+    if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
+    if (T.DRACOLoader) {
+      const draco = new T.DRACOLoader();
+      draco.setDecoderPath('./');
+      loader.setDRACOLoader(draco);
+    }
+    TC.gltfLoader = loader;
 
     TC.applyScene('studio');
 
@@ -4258,22 +5178,18 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
         o.target.z + o.dist * Math.sin(o.pol) * Math.cos(o.az)
       );
       camera.lookAt(o.target);
-      if (TC.car && TC.car.group) {
-        // 开门/前备箱/后备箱动画
-        TC.animateOpen && TC.animateOpen(dt);
-      }
+      if (TC.car && TC.car.group) TC.animateOpen && TC.animateOpen(dt);
       renderer.render(scene, camera);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   };
 
-  /* ---------- environment & scenes ---------- */
+  /* ---------- 环境与场景 ---------- */
   TC.applyScene = function (name) {
     const spec = ENV_SPECS[name] || ENV_SPECS.studio;
     const scene = TC.scene, r = TC.renderer;
     if (!scene) return;
-    // build env map from procedural scene
     const envScene = new T.Scene();
     const skyTex = canvasTex(64, 256, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, 0, h);
@@ -4282,7 +5198,6 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     });
     const sky = new T.Mesh(new T.SphereGeometry(30, 24, 16), new T.MeshBasicMaterial({ map: skyTex, side: T.BackSide }));
     envScene.add(sky);
-    // light strips
     for (let i = 0; i < 4; i++) {
       const col = spec.strips[i % spec.strips.length];
       const strip = new T.Mesh(new T.PlaneGeometry(16, 2.4), new T.MeshBasicMaterial({ color: new T.Color(col), side: T.DoubleSide }));
@@ -4308,9 +5223,10 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     fl.color.set(spec.floor); fl.roughness = spec.floorRough; fl.metalness = spec.floorMetal;
     TC.ring.material.opacity = name === 'day' ? 0.15 : 0.8;
     TC.currentScene = name;
+    if (TC.renderer) TC.renderer.shadowMap.needsUpdate = true;
   };
 
-  /* ---------- materials ---------- */
+  /* ---------- 自建材质 ---------- */
   function makeMaterials() {
     const paint = new T.MeshPhysicalMaterial({
       color: 0xeceef0, metalness: 0.25, roughness: 0.28,
@@ -4323,282 +5239,40 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     const rubber = new T.MeshStandardMaterial({ color: 0x0c0d0f, metalness: 0.0, roughness: 0.92 });
     const lightW = new T.MeshStandardMaterial({ color: 0xdfe6ee, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.2, metalness: 0.5 });
     const lightR = new T.MeshStandardMaterial({ color: 0x5a0a0c, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.3, metalness: 0.3 });
-    const seam = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55 });
     const stripeW = new T.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.4, metalness: 0.2 });
     const stripeR = new T.MeshStandardMaterial({ color: 0xd81a20, roughness: 0.4, metalness: 0.2 });
-    const glowMat = new T.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.55, side: T.DoubleSide, depthWrite: false });
-    return { paint, glass, carbon, chrome, blackTrim, rubber, lightW, lightR, seam, stripeW, stripeR, glowMat };
+    const glowMat = new T.MeshBasicMaterial({ color: 0x00e5ff, map: glowTex, transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending });
+    const interior = new T.MeshStandardMaterial({ color: 0x1c1e22, metalness: 0.05, roughness: 0.82 });
+    const chassis = new T.MeshStandardMaterial({ color: 0x101113, metalness: 0.2, roughness: 0.75 });
+    const mark = (m) => { m.userData.__own = true; return m; };
+    [paint, glass, carbon, chrome, blackTrim, rubber, lightW, lightR, stripeW, stripeR, glowMat, interior, chassis].forEach(mark);
+    return { paint, glass, carbon, chrome, blackTrim, rubber, lightW, lightR, stripeW, stripeR, glowMat, interior, chassis };
   }
 
-  /* ---------- car builder ---------- */
-  TC.buildCar = function (modelKey) {
-    const M = TC.MODELS[modelKey];
-    if (TC.car && TC.car.group) { TC.scene.remove(TC.car.group); }
-    const group = new T.Group(); TC.scene.add(group);
-    const bodyGroup = new T.Group(); const bodyBaseY = 0.10; bodyGroup.position.y = bodyBaseY;
-    group.add(bodyGroup);
-    const mats = makeMaterials();
-    const refs = { modelKey, M, group, bodyGroup, bodyBaseY, mats, parts: {}, wheels: [], doors: [], wheelKey: '' };
-
-    const L = M.L, W = M.W, H = M.H, bevel = M.type === 'wedge' ? 0.025 : 0.075;
-    const prof = PROFILES[M.type];
-
-    // --- body shell ---
-    const shape = new T.Shape();
-    prof.forEach(([x, y], i) => { const px = x * L, py = y * H; if (i === 0) shape.moveTo(px, py); else shape.lineTo(px, py); });
-    shape.closePath();
-    const extrude = new T.ExtrudeGeometry(shape, { depth: Math.max(0.1, W - bevel * 2), bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.95, bevelSegments: M.type === 'wedge' ? 1 : 4, curveSegments: 10, steps: 1 });
-    extrude.rotateY(-Math.PI / 2);
-    extrude.computeBoundingBox();
-    const bb = extrude.boundingBox;
-    extrude.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
-    const bodyMesh = new T.Mesh(extrude, mats.paint);
-    bodyMesh.castShadow = true; bodyMesh.receiveShadow = true;
-    bodyGroup.add(bodyMesh); refs.bodyMesh = bodyMesh;
-
-    // --- glass ---
-    if (M.type !== 'wedge') {
-      // side windows (shape z is negated to match rotateY)
-      const winZ = M.type === 'suv'
-        ? [[-1.62, 0.66], [-1.20, 0.95], [0.45, 0.96], [1.05, 0.68]]
-        : [[-1.45, 0.69], [-1.02, 0.955], [0.35, 0.965], [0.95, 0.70]];
-      const wsShape = new T.Shape();
-      winZ.forEach(([z, y], i) => { const u = -z, v = y * H; if (i === 0) wsShape.moveTo(u, v); else wsShape.lineTo(u, v); });
-      wsShape.closePath();
-      const wsg = new T.ShapeGeometry(wsShape);
-      wsg.rotateY(Math.PI / 2);
-      const wsL = new T.Mesh(wsg, mats.glass); wsL.position.x = -(W / 2 + 0.006);
-      const wsR = new T.Mesh(wsg, mats.glass); wsR.position.x = (W / 2 + 0.006);
-      bodyGroup.add(wsL, wsR); refs.sideGlass = [wsL, wsR];
-      // windshield & rear window, slightly above surface
-      const w1 = M.type === 'suv' ? [0.66, 0.995] : [0.66, 0.99];
-      const w2 = M.type === 'suv' ? [0.84, 0.70] : [0.84, 0.68];
-      const wsF = slopedPanel((w1[0] - 0.5) * L, w1[1] * H, (w2[0] - 0.5) * L, w2[1] * H, W * 0.74, 0.095, 1);
-      wsF.material = mats.glass; bodyGroup.add(wsF); refs.windshield = wsF;
-      const r1 = M.type === 'suv' ? [0.10, 0.97] : [0.36, 0.975];
-      const r2 = M.type === 'suv' ? [0.05, 0.70] : [0.16, 0.685];
-      const wsB = slopedPanel((r1[0] - 0.5) * L, r1[1] * H, (r2[0] - 0.5) * L, r2[1] * H, W * 0.7, 0.095, -1);
-      wsB.material = mats.glass; bodyGroup.add(wsB); refs.rearGlass = wsB;
-      // glass roof
-      const roof = new T.Mesh(new T.PlaneGeometry(W * 0.6, L * 0.2), mats.glass);
-      roof.rotation.x = -Math.PI / 2; roof.position.set(0, H * 0.985 + 0.085, -0.02);
-      bodyGroup.add(roof); refs.roofGlass = roof;
-    } else {
-      const wsF = slopedPanel(0.06 * L, 1.0 * H, 0.34 * L, 0.58 * H, W * 0.76, 0.03, -1);
-      wsF.material = mats.glass; bodyGroup.add(wsF);
-      const sideW = new T.Mesh(new T.PlaneGeometry(L * 0.30, H * 0.2), mats.glass);
-      sideW.rotation.y = Math.PI / 2; sideW.position.set(-(W / 2 + 0.006), H * 0.80, 0.35); bodyGroup.add(sideW);
-      const sideW2 = sideW.clone(); sideW2.position.x = (W / 2 + 0.006); bodyGroup.add(sideW2);
-      refs.sideGlass = [sideW, sideW2]; refs.windshield = wsF;
-    }
-
-    // front intake strip
-    if (M.type !== 'wedge') {
-      const intake = new T.Mesh(new T.BoxGeometry(W * 0.62, 0.07, 0.04), mats.blackTrim);
-      intake.position.set(0, H * 0.24, L / 2 - 0.06);
-      bodyGroup.add(intake);
-    }
-
-    // --- headlights / taillights ---
-    const lightZ = L / 2, lightY = H * (M.type === 'wedge' ? 0.52 : 0.56);
-    const hlGeo = new T.BoxGeometry(W * 0.20, 0.045, 0.05);
-    const hlL = new T.Mesh(hlGeo, mats.lightW); hlL.position.set(-W * 0.30, lightY, lightZ - 0.16); hlL.rotation.y = -0.2;
-    const hlR = new T.Mesh(hlGeo, mats.lightW); hlR.position.set(W * 0.30, lightY, lightZ - 0.16); hlR.rotation.y = 0.2;
-    bodyGroup.add(hlL, hlR); refs.headlights = [hlL, hlR];
-    const tlGeo = new T.BoxGeometry(W * 0.26, 0.05, 0.05);
-    const tlL = new T.Mesh(tlGeo, mats.lightR); tlL.position.set(-W * 0.26, H * 0.60, -lightZ + 0.10); tlL.rotation.y = 0.18;
-    const tlR = new T.Mesh(tlGeo, mats.lightR); tlR.position.set(W * 0.26, H * 0.60, -lightZ + 0.10); tlR.rotation.y = -0.18;
-    bodyGroup.add(tlL, tlR); refs.taillights = [tlL, tlR];
-
-    // light beams
-    const beamL = new T.SpotLight(0xffffff, 0, 16, 0.42, 0.5, 1.2);
-    beamL.position.set(-W * 0.3, lightY + 0.1, lightZ + 0.1); beamL.target.position.set(-W * 0.4, 0, lightZ + 7);
-    const beamR = beamL.clone(); beamR.position.x = W * 0.3; beamR.target.position.x = W * 0.4;
-    bodyGroup.add(beamL, beamL.target, beamR, beamR.target);
-    refs.beams = [beamL, beamR];
-    const tailGlow = new T.PointLight(0xff2a22, 0, 4.5); tailGlow.position.set(0, H * 0.5, -lightZ - 0.2); bodyGroup.add(tailGlow); refs.tailGlow = tailGlow;
-
-    // --- mirrors ---
-    const mirrorGeo = new T.BoxGeometry(0.2, 0.095, 0.1);
-    const mL = new T.Mesh(mirrorGeo, mats.paint); mL.position.set(-(W / 2 + 0.09), H * 0.73, 1.0);
-    const mR = new T.Mesh(mirrorGeo, mats.paint); mR.position.set(W / 2 + 0.09, H * 0.73, 1.0);
-    bodyGroup.add(mL, mR); refs.mirrors = [mL, mR];
-
-    // --- hood panel (also carbon option / frunk) ---
-    const hoodPivot = new T.Group(); hoodPivot.position.set(0, H * 0.665 + 0.07, L * 0.345);
-    const hood = new T.Mesh(new T.BoxGeometry(W * 0.70, 0.02, L * 0.115), mats.paint);
-    hood.position.set(0, 0, L * 0.045); hood.rotation.x = 0.13;
-    hoodPivot.add(hood); bodyGroup.add(hoodPivot);
-    refs.hood = hood; refs.hoodPivot = hoodPivot;
-
-    // --- trunk hatch ---
-    const trunkPivot = new T.Group(); trunkPivot.position.set(0, H * 0.675 + 0.065, -L * 0.345);
-    const trunkMesh = new T.Mesh(new T.BoxGeometry(W * 0.68, 0.02, L * 0.105), mats.paint);
-    trunkMesh.position.set(0, 0, -L * 0.055); trunkMesh.rotation.x = -0.16;
-    trunkPivot.add(trunkMesh); bodyGroup.add(trunkPivot);
-    refs.trunk = trunkMesh; refs.trunkPivot = trunkPivot;
-
-    // --- wheels ---
-    const track = W / 2 - 0.105;
-    const wb = M.wb;
-    const wheelRects = [ [-track, wb / 2], [track, wb / 2], [-track, -wb / 2], [track, -wb / 2] ];
-    refs.wheelPos = wheelRects;
-    bodyGroup.userData.wb = wb;
-
-    // wheel arches
-    wheelRects.forEach(([wx, wz]) => {
-      const side = wx < 0 ? -1 : 1;
-      const arch = new T.Mesh(new T.TorusGeometry(0.42, 0.035, 6, 20, Math.PI), mats.blackTrim);
-      arch.rotation.y = Math.PI / 2;
-      arch.position.set(side * (W / 2 + 0.012), 0.26, wz);
-      bodyGroup.add(arch);
-    });
-
-    // --- kits ---
-    const kitGroup = new T.Group(); bodyGroup.add(kitGroup); refs.kitGroup = kitGroup;
-    const mk = (geo, mat, x, y, z, rx, ry, rz) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz; m.castShadow = true; kitGroup.add(m); return m; };
-    // front lip
-    refs.parts.lip = mk(new T.BoxGeometry(W * 0.78, 0.035, 0.24), mats.carbon, 0, 0.01, L / 2 - 0.22);
-    // side skirts
-    const skirtL = mk(new T.BoxGeometry(0.06, 0.07, L * 0.42), mats.carbon, -(W / 2 + 0.01), 0.02, 0);
-    const skirtR = mk(new T.BoxGeometry(0.06, 0.07, L * 0.42), mats.carbon, (W / 2 + 0.01), 0.02, 0);
-    refs.parts.skirt = [skirtL, skirtR];
-    // roof spoiler (rear lip)
-    refs.parts.spoiler = mk(new T.BoxGeometry(W * 0.64, 0.035, 0.14), mats.carbon, 0, H * 0.985, -L * 0.24, -0.18);
-    // ducktail
-    refs.parts.ducktail = mk(new T.BoxGeometry(W * 0.74, 0.035, 0.22), mats.paint, 0, H * 0.68, -L / 2 + 0.16, 0.28);
-    // gt wing
-    const gt = new T.Group();
-    const wing = new T.Mesh(new T.BoxGeometry(W * 0.96, 0.035, 0.34), mats.carbon); wing.position.set(0, 0.36, 0.02); wing.rotation.x = 0.12;
-    const sL = new T.Mesh(new T.BoxGeometry(0.035, 0.30, 0.12), mats.carbon); sL.position.set(-W * 0.36, 0.2, 0);
-    const sR = sL.clone(); sR.position.x = W * 0.36;
-    const eL = new T.Mesh(new T.BoxGeometry(0.03, 0.12, 0.42), mats.carbon); eL.position.set(-W * 0.47, 0.36, 0.02);
-    const eR = eL.clone(); eR.position.x = W * 0.47;
-    gt.add(wing, sL, sR, eL, eR); gt.position.set(0, H * 0.72, -L / 2 + 0.30);
-    kitGroup.add(gt); refs.parts.gtwing = gt;
-    // diffuser
-    const dif = new T.Group();
-    const dBase = new T.Mesh(new T.BoxGeometry(W * 0.72, 0.035, 0.3), mats.carbon); dBase.position.set(0, 0.03, -L / 2 + 0.12);
-    dif.add(dBase);
-    for (let i = -2; i <= 2; i++) { const fin = new T.Mesh(new T.BoxGeometry(0.025, 0.09, 0.28), mats.carbon); fin.position.set(i * W * 0.12, 0.07, -L / 2 + 0.12); dif.add(fin); }
-    kitGroup.add(dif); refs.parts.diffuser = dif;
-    // wide body flares
-    const flares = [];
-    const flareGeo = new T.TorusGeometry(0.42, 0.055, 8, 20, Math.PI);
-    wheelRects.forEach(([wx, wz]) => {
-      const f = new T.Mesh(flareGeo, mats.carbon);
-      f.rotation.y = Math.PI / 2;
-      f.position.set(wx > 0 ? W / 2 + 0.02 : -(W / 2 + 0.02), 0.28, wz + (wx > 0 ? 0.06 : -0.06));
-      kitGroup.add(f); flares.push(f);
-    });
-    refs.parts.wide = flares;
-    // decal stripes
-    const decals = [];
-    [-1, 1].forEach(side => {
-      const s1 = new T.Mesh(new T.BoxGeometry(0.012, 0.09, L * 0.72), mats.stripeW);
-      s1.position.set(side * (W / 2 + 0.006), H * 0.48, -0.05);
-      const s2 = new T.Mesh(new T.BoxGeometry(0.012, 0.035, L * 0.72), mats.stripeR);
-      s2.position.set(side * (W / 2 + 0.008), H * 0.48 - 0.075, -0.05);
-      kitGroup.add(s1, s2); decals.push(s1, s2);
-    });
-    refs.parts.decal = decals;
-    // underglow
-    const glow = new T.Group();
-    const glowPlane = new T.Mesh(new T.PlaneGeometry(W * 1.1, L * 0.95), mats.glowMat);
-    glowPlane.rotation.x = -Math.PI / 2; glowPlane.position.y = 0.03;
-    const gl1 = new T.PointLight(0x00e5ff, 0, 3.2); gl1.position.set(0, 0.12, 0.8);
-    const gl2 = new T.PointLight(0x00e5ff, 0, 3.2); gl2.position.set(0, 0.12, -0.8);
-    glow.add(glowPlane, gl1, gl2);
-    kitGroup.add(glow); refs.parts.underglow = glow; refs.underglowLights = [gl1, gl2];
-
-    // --- interior (door panels & seats) ---
-    const seatsGroup = new T.Group(); bodyGroup.add(seatsGroup); refs.seatsGroup = seatsGroup;
-    const seatMat = new T.MeshStandardMaterial({ color: 0x18191c, roughness: 0.7, metalness: 0.05 });
-    const trimMat = new T.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.3, metalness: 0.6 });
-    refs.seatMat = seatMat; refs.trimMat = trimMat;
-    const seatGeo = new T.BoxGeometry(0.46, 0.16, 0.5);
-    const backGeo = new T.BoxGeometry(0.46, 0.52, 0.12);
-    const addSeat = (x, z) => {
-      const s = new T.Mesh(seatGeo, seatMat); s.position.set(x, 0.42, z);
-      const b = new T.Mesh(backGeo, seatMat); b.position.set(x, 0.70, z - 0.24); b.rotation.x = -0.12;
-      seatsGroup.add(s, b);
-    };
-    addSeat(-0.38, 0.15); addSeat(0.38, 0.15);
-    const rear = new T.Mesh(new T.BoxGeometry(W * 0.62, 0.16, 0.5), seatMat); rear.position.set(0, 0.42, -0.75); seatsGroup.add(rear);
-    const rearB = new T.Mesh(new T.BoxGeometry(W * 0.62, 0.5, 0.12), seatMat); rearB.position.set(0, 0.68, -1.03); rearB.rotation.x = -0.15; seatsGroup.add(rearB);
-    // dash + trim
-    const dash = new T.Mesh(new T.BoxGeometry(W * 0.74, 0.1, 0.34), trimMat); dash.position.set(0, 0.78, 0.86); seatsGroup.add(dash);
-    const trimStrip = new T.Mesh(new T.BoxGeometry(W * 0.6, 0.03, 0.05), trimMat); trimStrip.position.set(0, 0.80, 0.70); seatsGroup.add(trimStrip);
-    // steering wheel
-    const steerGroup = new T.Group(); steerGroup.position.set(-0.38, 0.80, 0.62); seatsGroup.add(steerGroup);
-    const swRing = new T.Mesh(new T.TorusGeometry(0.16, 0.022, 10, 28), new T.MeshStandardMaterial({ color: 0x141518, roughness: 0.5 }));
-    swRing.rotation.x = 1.15; steerGroup.add(swRing);
-    const swSpoke = new T.Mesh(new T.BoxGeometry(0.28, 0.03, 0.02), new T.MeshStandardMaterial({ color: 0x141518 })); swSpoke.rotation.x = 1.15; steerGroup.add(swSpoke);
-    refs.steerGroup = steerGroup;
-    // star roof
-    const starGeo = new T.BufferGeometry();
-    const pts = [];
-    for (let i = 0; i < 90; i++) pts.push((Math.random() - 0.5) * W * 0.6, 0, (Math.random() - 0.5) * L * 0.26 - 0.05);
-    starGeo.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
-    const stars = new T.Points(starGeo, new T.PointsMaterial({ color: 0xffffff, size: 0.03, transparent: true, opacity: 0.95 }));
-    stars.position.y = H - 0.02;
-    bodyGroup.add(stars); refs.stars = stars;
-    // interior ambient light
-    const amb = new T.PointLight(0x00b3ff, 0, 1.4); amb.position.set(0, 0.82, 0.2); seatsGroup.add(amb); refs.amb = amb;
-
-    // --- doors ---
-    const doorMat = mats.paint;
-    const sides = [-1, 1];
-    refs.doors = [];
-    sides.forEach(side => {
-      const frontPivot = new T.Group();
-      frontPivot.position.set(side * (W / 2 + 0.004), 0, 0.92);
-      const panelF = new T.Mesh(new T.BoxGeometry(0.03, H * 0.42, 0.95), doorMat);
-      panelF.position.set(0, H * 0.43, -0.48);
-      frontPivot.add(panelF); bodyGroup.add(frontPivot);
-      refs.doors.push({ pivot: frontPivot, side, base: 0 });
-      const rearPivot = new T.Group();
-      rearPivot.position.set(side * (W / 2 + 0.004), 0, -0.15);
-      const panelR = new T.Mesh(new T.BoxGeometry(0.03, H * 0.42, 0.85), doorMat);
-      panelR.position.set(0, H * 0.43, -0.43);
-      rearPivot.add(panelR); bodyGroup.add(rearPivot);
-      refs.doors.push({ pivot: rearPivot, side, base: 0 });
-    });
-
-    TC.car = refs;
-    return refs;
-  };
-
-  function slopedPanel(z1, y1, z2, y2, width, off, sign) {
-    const len = Math.hypot(z2 - z1, y2 - y1);
-    const m = new T.Mesh(new T.PlaneGeometry(width, len), new T.MeshStandardMaterial({ color: 0x0a0f16, transparent: true, opacity: 0.75, metalness: 0.6, roughness: 0.08, side: T.DoubleSide }));
-    const midY = (y1 + y2) / 2, midZ = (z1 + z2) / 2;
-    const ang = Math.atan2(z2 - z1, y2 - y1);
-    const dz = z2 - z1, dy = y2 - y1, nl = Math.hypot(dz, dy) || 1;
-    const nz = (-dy / nl) * (sign || 1), ny = (dz / nl) * (sign || 1);
-    m.position.set(0, midY + ny * (off || 0), midZ + nz * (off || 0));
-    m.rotation.x = ang;
-    return m;
-  }
-
-  /* ---------- wheels ---------- */
-  function buildWheel(refs, cfg, size, rimColor, caliper, discKind, sport) {
-    const T = window.THREE;
+  /* ---------- 轮子 ---------- */
+  function buildWheel(refs, cfg, size, rimColor, caliper, discKind, sport, radiusOverride) {
     const M = refs.M;
     const mats = refs.mats;
-    const r = size * 0.0127 + 0.095;
-    const width = 0.25 + (cfg.tireWidth || 0) * 0.35;
+    const r = radiusOverride || (size * 0.0127 + 0.095);
+    const width = (0.235 + (cfg.tireWidth || 0) * 0.35) * Math.max(0.92, r / 0.33);
     const g = new T.Group();
-    // tire
-    const tg = new T.CylinderGeometry(r, r, width, 36, 1); tg.rotateZ(Math.PI / 2);
+    g.userData.__own = true;
+    // tire（开口圆筒 + 侧壁环，露出轮辐）
+    const tg = new T.CylinderGeometry(r, r, width, 36, 1, true); tg.rotateZ(Math.PI / 2);
     const tire = new T.Mesh(tg, mats.rubber); tire.castShadow = true; g.add(tire);
-    // sidewall rings
-    [-1, 1].forEach(s => {
-      const ring = new T.Mesh(new T.TorusGeometry(r * 0.86, 0.02, 6, 30), mats.rubber);
-      ring.rotation.y = Math.PI / 2; ring.position.x = s * (width / 2 - 0.015); g.add(ring);
-    });
     const rimR = r * 0.67;
-    const rimMat = new T.MeshStandardMaterial({ color: rimColor.color, metalness: rimColor.metalness, roughness: rimColor.roughness, envMapIntensity: 1.2 });
+    const shoulderGeo = new T.TorusGeometry(r * 0.93, 0.028, 8, 32);
+    [-1, 1].forEach(s => {
+      const sh = new T.Mesh(shoulderGeo, mats.blackTrim); sh.rotation.y = Math.PI / 2; sh.position.x = s * (width / 2 - 0.02); g.add(sh);
+      const wall = new T.Mesh(new T.RingGeometry(rimR * 0.99, r * 0.995, 40), mats.rubber);
+      wall.rotation.y = s * Math.PI / 2; wall.position.x = s * (width / 2 - 0.004); g.add(wall);
+      const ring = new T.Mesh(new T.TorusGeometry(r * 0.86, 0.018, 6, 30), mats.rubber);
+      ring.rotation.y = Math.PI / 2; ring.position.x = s * (width / 2 - 0.012); g.add(ring);
+    });
+    const rimMat = new T.MeshStandardMaterial({ color: rimColor.color, metalness: rimColor.metalness != null ? rimColor.metalness : 0.35, roughness: 0.42, envMapIntensity: 0.85 });
+    const lipMat = new T.MeshStandardMaterial({ color: new T.Color(rimColor.color).offsetHSL(0, 0, 0.08), metalness: 0.45, roughness: 0.3, envMapIntensity: 1.0 });
+    lipMat.userData.__own = true;
+    rimMat.userData.__own = true;
     // barrel
     const barrelGeo = new T.CylinderGeometry(rimR, rimR, width * 0.86, 32, 1, true); barrelGeo.rotateZ(Math.PI / 2);
     const barrel = new T.Mesh(barrelGeo, rimMat); barrel.material.side = T.DoubleSide; g.add(barrel);
@@ -4608,10 +5282,8 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
       const face = new T.Group();
       const off = s * (width * 0.43);
       face.position.x = off;
-      // hub
       const hub = new T.Mesh(new T.CylinderGeometry(rimR * 0.24, rimR * 0.24, 0.04, 20), rimMat); hub.rotation.z = Math.PI / 2; face.add(hub);
-      // lip
-      const lip = new T.Mesh(new T.TorusGeometry(rimR, 0.018, 8, 32), rimMat); lip.rotation.y = Math.PI / 2; face.add(lip);
+      const lip = new T.Mesh(new T.TorusGeometry(rimR, 0.02, 8, 32), lipMat); lip.rotation.y = Math.PI / 2; face.add(lip);
       const inward = style === 'deep' ? -s * width * 0.22 : 0;
       const spokeLen = rimR * 0.92;
       const addSpoke = (angle, len, thick, wdt, roll) => {
@@ -4622,27 +5294,30 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
         if (roll) sp.rotation.y = roll;
         face.add(sp);
       };
-      if (style === 'five') { for (let i = 0; i < 5; i++) addSpoke(i * Math.PI * 2 / 5, spokeLen, 0.05, 0.085); }
-      else if (style === 'six') { for (let i = 0; i < 6; i++) addSpoke(i * Math.PI * 2 / 6, spokeLen, 0.045, 0.07); }
-      else if (style === 'multi') { for (let i = 0; i < 12; i++) addSpoke(i * Math.PI * 2 / 12, spokeLen, 0.035, 0.04); }
-      else if (style === 'forged') { for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; addSpoke(a - 0.14, spokeLen, 0.035, 0.045); addSpoke(a + 0.14, spokeLen, 0.035, 0.045); } }
-      else if (style === 'deep') { for (let i = 0; i < 5; i++) addSpoke(i * Math.PI * 2 / 5, spokeLen * 1.05, 0.06, 0.09); }
-      else if (style === 'turbine') { for (let i = 0; i < 18; i++) addSpoke(i * Math.PI * 2 / 18, spokeLen, 0.03, 0.1, 0.55); }
+      if (style === 'five') { for (let i = 0; i < 5; i++) addSpoke(i * Math.PI * 2 / 5, spokeLen, 0.038, 0.062); }
+      else if (style === 'six') { for (let i = 0; i < 6; i++) addSpoke(i * Math.PI * 2 / 6, spokeLen, 0.034, 0.052); }
+      else if (style === 'multi') { for (let i = 0; i < 14; i++) addSpoke(i * Math.PI * 2 / 14, spokeLen, 0.026, 0.03); }
+      else if (style === 'forged') { for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; addSpoke(a - 0.14, spokeLen, 0.03, 0.04); addSpoke(a + 0.14, spokeLen, 0.03, 0.04); } }
+      else if (style === 'deep') { for (let i = 0; i < 5; i++) addSpoke(i * Math.PI * 2 / 5, spokeLen * 1.05, 0.045, 0.07); }
+      else if (style === 'turbine') { for (let i = 0; i < 18; i++) addSpoke(i * Math.PI * 2 / 18, spokeLen, 0.028, 0.1, 0.55); }
       g.add(face);
     });
     // brake disc
-    const discR = r * (sport ? 0.58 : 0.50);
+    const discR = r * (sport ? 0.56 : 0.46);
     const discGeo = new T.CylinderGeometry(discR, discR, 0.02, 28); discGeo.rotateZ(Math.PI / 2);
-    const discMetal = new T.MeshStandardMaterial({ color: 0x8d9299, metalness: 0.9, roughness: 0.35 });
+    const discMetal = new T.MeshStandardMaterial({ color: 0x5c6169, metalness: 0.8, roughness: 0.38 });
+    discMetal.userData.__own = true;
     const disc = new T.Mesh(discGeo, discMetal); g.add(disc);
-    [-1, 1].forEach(s => {
-      const faceTex = discKind === 'plain' ? null : discTex(discKind);
-      const dm = new T.MeshStandardMaterial({ color: 0xffffff, metalness: 0.75, roughness: 0.4, map: faceTex || null });
+    if (discKind !== 'plain') [-1, 1].forEach(s => {
+      const faceTex = discTex(discKind);
+      const dm = new T.MeshStandardMaterial({ color: 0xcfd3d8, metalness: 0.7, roughness: 0.4, map: faceTex });
+      dm.userData.__own = true;
       const p = new T.Mesh(new T.CircleGeometry(discR * 0.98, 28), dm);
       p.rotation.y = s * Math.PI / 2; p.position.x = s * 0.012; g.add(p);
     });
     // caliper
     const calMat = new T.MeshStandardMaterial({ color: caliper.color, metalness: 0.5, roughness: 0.35, emissive: caliper.color, emissiveIntensity: 0.06 });
+    calMat.userData.__own = true;
     const calSize = sport ? [0.09, 0.2, 0.13] : [0.07, 0.16, 0.1];
     [-1, 1].forEach(s => {
       const cal = new T.Mesh(new T.BoxGeometry(calSize[0], calSize[1], calSize[2]), calMat);
@@ -4654,124 +5329,595 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     return { group: g, r };
   }
 
-  /* ---------- apply config ---------- */
+  /* ---------- 车模构建 ---------- */
+  let loadSeq = 0;
+  TC.pendingCfg = null;
+
+  function collectMats(root) {
+    const map = new Map();
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      ms.forEach(m => { if (m && m.name && !map.has(m.name)) map.set(m.name, m); });
+    });
+    return map;
+  }
+  function pickMats(names, matMap) {
+    const out = [];
+    (names || []).forEach(n => { const m = matMap.get(n); if (m && out.indexOf(m) < 0) out.push(m); });
+    return out;
+  }
+  function hasAncestorIn(o, names) {
+    if (!names || !names.length) return false;
+    let p = o;
+    while (p) { if (names.indexOf(p.name) >= 0) return true; p = p.parent; }
+    return false;
+  }
+  function disposeCar(R) {
+    if (!R || !R.group) return;
+    if (R.mats) Object.keys(R.mats).forEach(k => { const m = R.mats[k]; if (m && m.userData && m.userData.__own && m.dispose) m.dispose(); });
+    R.group.traverse(o => {
+      if (o.geometry && o.geometry.userData && o.geometry.userData.__own) o.geometry.dispose();
+      if (o.material) {
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        ms.forEach(m => { if (m && m.userData && m.userData.__cloned) m.dispose(); });
+      }
+    });
+  }
+
+
+  /* 把合并的网格按世界坐标拆成车身/玻璃两部分 */
+  function splitMeshByWorld(mesh, matA, matB, pred) {
+    mesh.updateWorldMatrix(true, false);
+    const geo = mesh.geometry;
+    const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+    if (!pos) return;
+    const idx = geo.index ? geo.index.array : null;
+    const triCount = (idx ? idx.length : pos.count) / 3;
+    const m = mesh.matrixWorld;
+    const v = new T.Vector3();
+    const buckets = [[], []];
+    for (let t = 0; t < triCount; t++) {
+      const i0 = idx ? idx[t * 3] : t * 3, i1 = idx ? idx[t * 3 + 1] : t * 3 + 1, i2 = idx ? idx[t * 3 + 2] : t * 3 + 2;
+      v.set((pos.getX(i0) + pos.getX(i1) + pos.getX(i2)) / 3, (pos.getY(i0) + pos.getY(i1) + pos.getY(i2)) / 3, (pos.getZ(i0) + pos.getZ(i1) + pos.getZ(i2)) / 3).applyMatrix4(m);
+      buckets[pred(v) ? 1 : 0].push(i0, i1, i2);
+    }
+    const parent = mesh.parent; if (!parent) return;
+    const holder = new T.Group(); holder.name = mesh.name + '_split';
+    holder.position.copy(mesh.position); holder.quaternion.copy(mesh.quaternion); holder.scale.copy(mesh.scale);
+    holder.castShadow = true;
+    const mats = [matA, matB];
+    for (let b = 0; b < 2; b++) {
+      const ids = buckets[b]; if (!ids.length) continue;
+      const P = new Float32Array(ids.length * 3), N = new Float32Array(ids.length * 3), U = uv ? new Float32Array(ids.length * 2) : null;
+      for (let k = 0; k < ids.length; k++) {
+        const i = ids[k];
+        P[k * 3] = pos.getX(i); P[k * 3 + 1] = pos.getY(i); P[k * 3 + 2] = pos.getZ(i);
+        if (nor) { N[k * 3] = nor.getX(i); N[k * 3 + 1] = nor.getY(i); N[k * 3 + 2] = nor.getZ(i); }
+        if (U) { U[k * 2] = uv.getX(i); U[k * 2 + 1] = uv.getY(i); }
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+      if (nor) g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
+      if (U) g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
+      g.userData.__own = true;
+      const mm = new T.Mesh(g, mats[b]);
+      mm.castShadow = true; mm.receiveShadow = true;
+      holder.add(mm);
+    }
+    parent.add(holder);
+    mesh.visible = false;
+  }
+
+  function buildRealCar(R, key, Rc, baseScene) {
+    const M = R.M, mats = R.mats;
+    const L = M.L, W = M.W, H = M.H;
+
+    // 克隆 & 克隆材质（几何与贴图共享，材质独立可改）
+    const root = baseScene.clone(true);
+    const matCache = new Map();
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = true;
+      const src = o.material;
+      if (Array.isArray(src)) {
+        o.material = src.map(m => { if (!matCache.has(m)) { const c = m.clone(); c.userData.__cloned = true; matCache.set(m, c); } return matCache.get(m); });
+      } else if (src) {
+        if (!matCache.has(src)) { const c = src.clone(); c.userData.__cloned = true; matCache.set(src, c); }
+        o.material = matCache.get(src);
+      }
+    });
+
+    // 归一化：长度 = M.L，车头朝 +Z，底面落地
+    let box = new T.Box3().setFromObject(root);
+    let size = box.getSize(new T.Vector3());
+    if (size.x > size.z) { root.rotation.y = Math.PI / 2; root.updateMatrixWorld(true); box = new T.Box3().setFromObject(root); size = box.getSize(new T.Vector3()); }
+    const scale = L / Math.max(0.001, size.z);
+    root.scale.multiplyScalar(scale);
+    if (Rc.flip) root.rotation.y += Math.PI;
+    root.updateMatrixWorld(true);
+    box = new T.Box3().setFromObject(root);
+    const c0 = box.getCenter(new T.Vector3());
+    root.position.x -= c0.x; root.position.z -= c0.z; root.position.y -= box.min.y;
+    root.updateMatrixWorld(true);
+
+    const bodyFrame = new T.Group();
+    bodyFrame.add(root);
+    R.group.add(bodyFrame);
+    R.bodyFrame = bodyFrame;
+    R.bodyRoot = root;
+
+    // 特殊网格材质映射（Model X 单材质模型）
+    if (Rc.meshMap) {
+      const splits = [];
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        const role = Rc.meshMap[o.name];
+        if (role === 'hide') { o.visible = false; return; }
+        if (role === 'glass') { o.material = mats.glass; return; }
+        if (role === 'interior') { o.material = mats.interior; return; }
+        if (role === 'chassis') { o.material = mats.chassis; return; }
+        if (role === 'paint') { o.material = mats.paint; return; }
+        if (role === 'splitBody') { splits.push({ o, role }); }
+        if (role === 'splitSide') { splits.push({ o, role }); }
+      });
+      splits.forEach(({ o, role }) => {
+        if (role === 'splitBody') splitMeshByWorld(o, mats.paint, mats.glass, (v) => (v.y > 1.04 && v.z < 1.45));
+        else if (role === 'splitSide') splitMeshByWorld(o, mats.interior, mats.paint, (v) => Math.abs(v.x) > 0.72);
+      });
+    }
+
+    let matMap = collectMats(root);
+
+    // 车漆 / 玻璃 / 灯 / 内饰 材质
+    R.paintMats = Rc.meshMap ? [mats.paint] : pickMats(Rc.paint, matMap);
+    if (Rc.meshMap) R.paintMats = [mats.paint];
+    R.glassMats = pickMats(Rc.glass, matMap).map(m => ({
+      mat: m,
+      baseOpacity: m.transparent ? m.opacity : Math.max(0.42, Math.min(0.6, m.opacity || 0.5)),
+      baseColor: m.color.clone()
+    }));
+    if (Rc.meshMap) R.glassMats = [{ mat: mats.glass, baseOpacity: (Rc.glassOpacity || 0.46), baseColor: mats.glass.color.clone() }];
+    R.glassMats.forEach(g => {
+      const m = g.mat;
+      m.transparent = true; m.depthWrite = false; m.side = T.DoubleSide;
+      if (m.opacity === 1) m.opacity = g.baseOpacity;
+      m.needsUpdate = true;
+    });
+    R.headMats = pickMats(Rc.head, matMap).map(m => ({ mat: m, base: m.emissive ? m.emissive.getHex() : 0, baseI: m.emissiveIntensity || 0 }));
+    R.tailMats = pickMats(Rc.tail, matMap).map(m => ({ mat: m, base: m.emissive ? m.emissive.getHex() : 0, baseI: m.emissiveIntensity || 0 }));
+    R.seatMats = pickMats(Rc.seats, matMap);
+    if (Rc.meshMap) R.seatMats = [mats.interior];
+    R.trimMats = pickMats(Rc.trim, matMap);
+    R.chromeMats = pickMats(Rc.chrome, matMap);
+    // Model X: 直接使用自定义内饰材质
+    if (Rc.meshMap) {
+      [mats.interior, mats.paint, mats.glass, mats.chassis].forEach(m => { m.userData.__baseColor = m.color.getHex(); m.userData.__baseMap = m.map || null; m.userData.__baseRough = m.roughness; m.userData.__baseMetal = m.metalness; });
+    }
+    [].concat(R.seatMats, R.trimMats, R.chromeMats).forEach(m => {
+      if (!m.userData.__base) m.userData.__base = { color: m.color.getHex(), map: m.map || null, rough: m.roughness, metal: m.metalness };
+    });
+
+    // 隐藏真实车轮
+    const wpos = Rc.wheels;
+    if (Rc.hide) {
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        const mn = (o.material && o.material.name) || '';
+        let hide = false;
+        if (Rc.hide.materials && Rc.hide.materials.some(re => re.test(mn))) hide = true;
+        if (!hide && Rc.hide.nodes && hasAncestorIn(o, Rc.hide.nodes)) hide = true;
+        if (!hide && Rc.hide.near && Rc.hide.near.some(re => re.test(mn))) {
+          const b = new T.Box3().setFromObject(o); const c = b.getCenter(new T.Vector3());
+          const nearF = Math.hypot(Math.abs(c.x) - wpos.x, c.z - wpos.zF);
+          const nearR = Math.hypot(Math.abs(c.x) - wpos.x, c.z - wpos.zR);
+          if ((nearF < 0.42 || nearR < 0.42) && c.y < 1.05) hide = true;
+        }
+        if (hide) { o.visible = false; o.castShadow = false; }
+      });
+    }
+
+    // 轮位
+    R.wheelsSpec = { x: wpos.x, zF: wpos.zF, zR: wpos.zR, r: wpos.r };
+    R.wheelPos = [[-1, wpos.zF], [1, wpos.zF], [-1, wpos.zR], [1, wpos.zR]];
+    R.wheels = []; R.wheelKey = '';
+
+    // 套件 / 内饰氛围 / 大灯
+    buildLights(R);
+    buildAddons(R);
+    buildStars(R);
+    buildDoors(R, key);
+
+    // 记录边界与支持能力
+    R.caps = {
+      doors: !!(Rc.doors && Rc.doors.nodes && Rc.doors.nodes.length),
+      frunk: !!(Rc.doors && Rc.doors.bonnet),
+      trunk: !!(Rc.doors && Rc.doors.trunk)
+    };
+    R.ready = true; R.loading = false;
+    try { document.dispatchEvent(new CustomEvent('tc-carready', { detail: { modelKey: key } })); } catch (e) {}
+    TC.orbit.target.set(0, H * 0.45, 0);
+    R.cur = { doors: 0, frunk: 0, trunk: 0 };
+    R.targets = { doors: 0, frunk: 0, trunk: 0 };
+    R.deckY = M.type === 'suv' ? H * 0.74 : M.type === 'wedge' ? H * 0.74 : H * 0.72;
+    TC.renderer.shadowMap.needsUpdate = true;
+  }
+
+  function buildLights(R) {
+    const M = R.M, L = M.L, H = M.H;
+    const frame = R.bodyFrame;
+    const beams = [];
+    [-1, 1].forEach(s => {
+      const sp = new T.SpotLight(0xfff4e0, 0, 16, 0.32, 0.65, 1.2);
+      sp.position.set(s * 0.52, H * 0.56, L * 0.47);
+      sp.target.position.set(s * 0.7, -0.15, L * 0.47 + 5);
+      frame.add(sp); frame.add(sp.target);
+      beams.push(sp);
+    });
+    R.beams = beams;
+    const tg = new T.PointLight(0xff1a12, 0, 2.4, 2);
+    tg.position.set(0, H * 0.5, -L * 0.49);
+    frame.add(tg); R.tailGlow = tg;
+    // 环境氛围灯
+    const amb = new T.PointLight(0x00b3ff, 0, 1.6, 2);
+    amb.position.set(0, H * 0.55, 0.1);
+    frame.add(amb); R.amb = amb;
+    // Model X 等无独立灯材质：补灯带
+    if (RcExtraLights(R)) {
+      const hm = new T.MeshStandardMaterial({ color: 0x9aa0a8, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.25, metalness: 0.4 });
+      const tm = new T.MeshStandardMaterial({ color: 0x3a0808, emissive: 0xff1a12, emissiveIntensity: 0, roughness: 0.3, metalness: 0.3 });
+      hm.userData.__own = true; tm.userData.__own = true;
+      const hg = new T.BoxGeometry(M.W * 0.62, 0.03, 0.03);
+      const h1 = new T.Mesh(hg, hm); h1.position.set(0, H * 0.55, L * 0.493);
+      const tg2 = new T.BoxGeometry(M.W * 0.64, 0.028, 0.03);
+      const t1 = new T.Mesh(tg2, tm); t1.position.set(0, H * 0.58, -L * 0.49);
+      frame.add(h1, t1);
+      R.extraHead = h1; R.extraTail = t1; R.extraHeadMat = hm; R.extraTailMat = tm;
+    }
+  }
+  function RcExtraLights(R) { return !!(R && R.M && TC.REAL && ((R.M.real && TC.REAL[R.M.real]) || TC.REAL[R.modelKey] || {}).extraLights); }
+
+  function buildAddons(R) {
+    const M = R.M, L = M.L, W = M.W, H = M.H, mats = R.mats;
+    const g = new T.Group(); R.bodyFrame.add(g); R.addons = g;
+    const mk = (geo, mat) => { const m = new T.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; geo.userData.__own = true; return m; };
+    const box = (w, h, d, mat) => { const geo = new T.BoxGeometry(w, h, d); return mk(geo, mat); };
+    const kit = {};
+
+    // 前铲
+    const lip = new T.Group();
+    const lb = box(W * 0.56, 0.045, 0.26, mats.carbon); lb.position.set(0, 0.145, L / 2 - 0.055); lip.add(lb);
+    [-1, 1].forEach(s => { const w = box(0.09, 0.07, 0.18, mats.carbon); w.position.set(s * W * 0.30, 0.16, L / 2 - 0.005); w.rotation.y = s * 0.35; lip.add(w); });
+    g.add(lip); kit.lip = lip;
+
+    // 侧裙
+    kit.skirt = [];
+    [-1, 1].forEach(s => {
+      const m = box(0.055, 0.04, L * 0.46, mats.carbon);
+      m.position.set(s * (W * 0.492), 0.135, -0.02);
+      g.add(m); kit.skirt.push(m);
+    });
+
+    function topY(x, z) {
+      try {
+        const rc = new T.Raycaster(new T.Vector3(x, H + 1.5, z), new T.Vector3(0, -1, 0), 0, 12);
+        const hits = rc.intersectObject(R.bodyRoot, true).filter(h => h.object.visible && h.object.isMesh);
+        return hits.length ? hits[0].point.y : null;
+      } catch (e) { return null; }
+    }
+    let deckY = M.type === 'suv' ? H * 0.74 : M.type === 'wedge' ? H * 0.74 : H * 0.72;
+    const ty = topY(0, -L * 0.43); if (ty != null) deckY = ty;
+    // 后扰流板
+    const spoiler = box(W * 0.60, 0.028, 0.16, mats.carbon);
+    spoiler.position.set(0, deckY + 0.015, -L / 2 + 0.17);
+    g.add(spoiler); kit.spoiler = spoiler;
+    // 鸭尾
+    const ducktail = box(W * 0.62, 0.035, 0.20, mats.carbon);
+    ducktail.position.set(0, deckY + 0.045, -L / 2 + 0.17); ducktail.rotation.x = 0.32;
+    g.add(ducktail); kit.ducktail = ducktail;
+    // GT 尾翼
+    const gtwing = new T.Group();
+    const wingY = Math.max(deckY + 0.30, H * 0.80), pillarH = Math.max(0.12, wingY - deckY);
+    const wing = box(W * 0.82, 0.035, 0.34, mats.carbon); wing.position.set(0, wingY, -L / 2 + 0.24); wing.rotation.x = -0.08; gtwing.add(wing);
+    [-1, 1].forEach(s => {
+      const p = box(0.05, pillarH, 0.13, mats.carbon); p.position.set(s * W * 0.27, deckY + pillarH / 2, -L / 2 + 0.24); p.rotation.x = 0.08; gtwing.add(p);
+      const ep = box(0.035, 0.12, 0.2, mats.carbon); ep.position.set(s * W * 0.41, wingY - 0.01, -L / 2 + 0.24); gtwing.add(ep);
+    });
+    g.add(gtwing); kit.gtwing = gtwing;
+    // 后扩散器
+    const diffuser = new T.Group();
+    const db = box(W * 0.56, 0.085, 0.22, mats.blackTrim); db.position.set(0, 0.16, -L / 2 + 0.055); diffuser.add(db);
+    for (let i = -2; i <= 2; i++) { const f = box(0.02, 0.11, 0.24, mats.carbon); f.position.set(i * W * 0.09, 0.12, -L / 2 + 0.03); diffuser.add(f); }
+    g.add(diffuser); kit.diffuser = diffuser;
+    // 碳纤维后视镜
+    kit.mirrors = [];
+    [-1, 1].forEach(s => {
+      const m = box(0.15, 0.085, 0.11, mats.carbon);
+      m.position.set(s * (W * 0.525), H * 0.66, L * 0.105);
+      g.add(m); kit.mirrors.push(m);
+    });
+    // 碳纤维机盖（用射线找真实机盖高度和坡度）
+    const hz1 = L * 0.19, hz2 = L * 0.33;
+    const hy1 = topY(0, hz1), hy2 = topY(0, hz2);
+    let hoodY = M.type === 'suv' ? H * 0.62 : M.type === 'wedge' ? H * 0.72 : H * 0.565, hoodTilt = 0.085;
+    if (hy1 != null && hy2 != null) { hoodY = (hy1 + hy2) / 2 + 0.014; hoodTilt = -Math.atan2(hy2 - hy1, hz2 - hz1); }
+    const hood = box(W * 0.58, 0.012, L * 0.24, mats.carbon);
+    hood.position.set(0, hoodY, (hz1 + hz2) / 2);
+    hood.rotation.x = hoodTilt;
+    g.add(hood); kit.hood = hood;
+    // 个性拉花（两侧）
+    kit.decals = [];
+    [-1, 1].forEach(s => {
+      const st = box(0.012, 0.085, L * 0.42, mats.stripeW);
+      st.position.set(s * (W * 0.498), H * 0.46, 0.0);
+      const st2 = box(0.014, 0.03, L * 0.42, mats.stripeR);
+      st2.position.set(s * (W * 0.498), H * 0.46 + 0.07, 0.0);
+      g.add(st, st2); kit.decals.push(st, st2);
+    });
+    // 底盘氛围灯
+    const ug = new T.Group();
+    const plane = new T.Mesh(new T.PlaneGeometry(W * 1.55, L * 1.32), mats.glowMat);
+    plane.rotation.x = -Math.PI / 2; plane.position.y = 0.03; plane.renderOrder = 2; ug.add(plane);
+    const lights = [];
+    [-1, 1].forEach(s => { const pl = new T.PointLight(0x00e5ff, 0, 2.6, 2); pl.position.set(s * W * 0.3, 0.12, 0.3); ug.add(pl); lights.push(pl); });
+    R.group.add(ug);
+    kit.underglow = plane; kit.underglowLights = lights; R.underglowGroup = ug;
+
+    g.traverse(o => { if (o.isMesh) o.visible = false; });
+    R.kit = kit;
+  }
+
+  function buildStars(R) {
+    const M = R.M, L = M.L, W = M.W, H = M.H;
+    const starGeo = new T.BufferGeometry();
+    const pts = [];
+    for (let i = 0; i < 110; i++) pts.push((Math.random() - 0.5) * W * 0.62, 0, (Math.random() - 0.5) * L * 0.46 - 0.05);
+    starGeo.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+    starGeo.userData.__own = true;
+    const starMat = new T.PointsMaterial({ color: 0xffffff, size: 0.035, transparent: true, opacity: 0.95, depthTest: false });
+    starMat.userData.__own = true;
+    const stars = new T.Points(starGeo, starMat);
+    stars.position.y = H * 0.955;
+    stars.renderOrder = 4;
+    R.bodyFrame.add(stars); R.stars = stars;
+  }
+
+  function buildDoors(R, key) {
+    const Rc = ((R.M.real && TC.REAL[R.M.real]) || TC.REAL[R.modelKey]) || {};
+    R.doors = [];
+    R.doorNodes = {};
+    const dc = Rc.doors || {};
+    const find = (name) => { let hit = null; R.bodyRoot.traverse(o => { if (!hit && o.name === name) hit = o; }); return hit; };
+    const localX = (node) => {
+      const wp = node.getWorldPosition(new T.Vector3());
+      R.bodyRoot.updateMatrixWorld(true);
+      const lp = R.bodyRoot.worldToLocal(wp.clone());
+      return lp.x;
+    };
+    (dc.nodes || []).forEach(n => {
+      const node = find(n); if (!node) return;
+      R.doors.push({ node, baseX: node.rotation.x, baseY: node.rotation.y, baseZ: node.rotation.z, sign: localX(node) < 0 ? -1 : 1, kind: 'door' });
+      R.doorNodes[n] = node;
+    });
+    if (dc.bonnet) { const n = find(dc.bonnet); if (n) { R.doorNodes.bonnet = { node: n, baseX: n.rotation.x }; } }
+    if (dc.trunk) { const n = find(dc.trunk); if (n) { R.doorNodes.trunk = { node: n, baseX: n.rotation.x }; } }
+  }
+
+  TC.canToggle = function (t) {
+    const R = TC.car;
+    if (t === 'head' || t === 'tail') return true;
+    if (!R || !R.caps) return false;
+    if (t === 'doors') return !!R.caps.doors;
+    if (t === 'frunk') return !!R.caps.frunk;
+    if (t === 'trunk') return !!R.caps.trunk;
+    return false;
+  };
+
+  TC.buildCar = function (modelKey) {
+    const M = TC.MODELS[modelKey];
+    const adapterKey = (M && M.real) || modelKey;
+    const Rc = (TC.REAL && (TC.REAL[adapterKey] || TC.REAL[modelKey])) || null;
+    if (TC.car && TC.car.group) { TC.scene.remove(TC.car.group); disposeCar(TC.car); }
+    const group = new T.Group(); TC.scene.add(group);
+    const R = {
+      modelKey, M, group, mats: makeMaterials(), ready: false, loading: true,
+      wheels: [], wheelPos: [], wheelKey: '', cur: { doors: 0, frunk: 0, trunk: 0 }, targets: { doors: 0, frunk: 0, trunk: 0 }
+    };
+    TC.car = R;
+    const seq = ++loadSeq;
+    if (!Rc) { showLoader('该车型暂未配置真实车模'); R.loading = false; return R; }
+    showLoader('正在加载真实车模 · ' + M.name);
+    loadGLB(Rc.file, p => { if (seq === loadSeq) showLoader('正在加载真实车模 · ' + M.name + ' ' + Math.round(p * 100) + '%'); })
+      .then(scene => {
+        if (seq !== loadSeq) return;
+        try {
+          buildRealCar(R, adapterKey, Rc, scene);
+          hideLoader();
+          TC.renderer.shadowMap.needsUpdate = true;
+          TC.applyConfig(TC.pendingCfg || TC.defaultConfig());
+        } catch (e) {
+          console.error('buildRealCar failed', e);
+          R.loading = false;
+          showLoader('车模初始化失败：' + (e && e.message ? e.message : e));
+        }
+      }).catch(err => {
+        if (seq !== loadSeq) return;
+        console.error('GLB load failed', err);
+        R.loading = false;
+        showLoader('车模加载失败，请检查网络后刷新重试');
+      });
+    return R;
+  };
+
+  /* ---------- 应用配置 ---------- */
   TC.applyConfig = function (cfg) {
+    TC.pendingCfg = cfg;
     const R = TC.car; if (!R) return;
+    if (!R.ready) return;
     const M = R.M, mats = R.mats, H = M.H, W = M.W, L = M.L;
 
-    /* ---- paint ---- */
+    /* ---- 车漆 ---- */
     const p = TC.PAINTS.find(x => x.id === cfg.paint) || TC.PAINTS[0];
-    const pm = mats.paint;
-    pm.map = null; pm.color.set(p.color);
-    if (cfg.paint === 'custom') pm.color.set(cfg.customColor);
-    pm.metalness = p.id === 'custom' ? cfg.metalness : p.metalness;
-    pm.roughness = p.id === 'custom' ? Math.max(0.02, 1 - cfg.gloss) : p.roughness;
-    if (p.id === 'matteblack' || p.id === 'mattegrey') pm.metalness = 0.2;
-    if (cfg.matte > 0) { pm.roughness = Math.min(1, pm.roughness + cfg.matte * 0.6); pm.clearcoat = Math.max(0, 1 - cfg.matte * 0.8); }
-    else pm.clearcoat = 1;
-    if (cfg.gradientOn || p.id === 'gradient') { pm.map = getGradientTex(); pm.color.set(0xffffff); }
-    pm.needsUpdate = true;
+    let metal, rough, clearcoat;
+    let col = (p.id === 'custom' ? cfg.customColor : p.color);
+    if (p.id === 'custom') { metal = cfg.metalness; rough = Math.max(0.02, 1 - cfg.gloss); }
+    else { metal = p.metalness; rough = p.roughness; }
+    if (p.id === 'matteblack') { metal = 0.05; }
+    if (p.id === 'mattegrey') { metal = 0.12; }
+    if (cfg.matte > 0) { rough = Math.min(1, rough + cfg.matte * 0.6); clearcoat = Math.max(0, 1 - cfg.matte * 0.8); }
+    else clearcoat = 1;
+    const grad = cfg.gradientOn || p.id === 'gradient';
+    R.paintMats.forEach(pm => {
+      if (!pm || !pm.color) return;
+      pm.map = grad ? getGradientTex() : null;
+      pm.color.set(grad ? 0xffffff : col);
+      pm.metalness = metal; pm.roughness = rough;
+      if ('clearcoat' in pm) { pm.clearcoat = clearcoat; pm.clearcoatRoughness = 0.06; }
+      if ('envMapIntensity' in pm) pm.envMapIntensity = 1.15;
+      pm.needsUpdate = true;
+    });
 
-    /* ---- kits ---- */
-    const k = cfg.kits;
-    R.parts.lip.visible = !!k.lip;
-    R.parts.skirt.forEach(m => m.visible = !!k.skirt);
-    R.parts.spoiler.visible = !!k.spoiler;
-    R.parts.ducktail.visible = !!k.ducktail;
-    R.parts.gtwing.visible = !!k.gtwing;
-    R.parts.diffuser.visible = !!k.diffuser;
-    R.parts.wide.forEach(m => m.visible = !!k.wide);
-    R.parts.decal.forEach(m => m.visible = !!k.decal && M.type !== 'wedge');
-    R.doors.forEach(d => { d.pivot.visible = M.type !== 'wedge' || !!cfg.doors; });
-    R.parts.underglow.visible = !!k.underglow;
-    if (k.underglow) {
+    /* ---- 玻璃 ---- */
+    const tint = !!(cfg.kits && cfg.kits.tint);
+    R.glassMats.forEach(g => {
+      const m = g.mat;
+      m.transparent = true; m.depthWrite = false; m.side = T.DoubleSide;
+      m.opacity = Math.min(0.94, g.baseOpacity + (tint ? 0.22 : 0));
+      m.color.copy(g.baseColor);
+      if (tint) m.color.multiplyScalar(0.42);
+      m.roughness = 0.06; m.metalness = 0.22;
+      m.needsUpdate = true;
+    });
+
+    /* ---- 套件 ---- */
+    const k = cfg.kits || {};
+    const kit = R.kit || {};
+    const vis = (o, v) => { if (o) o.visible = !!v; };
+    vis(kit.lip, k.lip);
+    (kit.skirt || []).forEach(m => vis(m, k.skirt));
+    vis(kit.spoiler, k.spoiler);
+    vis(kit.ducktail, k.ducktail);
+    vis(kit.gtwing, k.gtwing);
+    vis(kit.diffuser, k.diffuser);
+    (kit.mirrors || []).forEach(m => vis(m, k.carbonMirror));
+    vis(kit.hood, k.carbonHood);
+    (kit.decals || []).forEach(m => vis(m, k.decal));
+    if (kit.underglow) {
+      kit.underglow.visible = !!k.underglow;
       const c = new T.Color(cfg.underglowColor || '#00e5ff');
       mats.glowMat.color.copy(c);
-      R.underglowLights.forEach(l => { l.color.copy(c); l.intensity = 2.2; });
-    } else R.underglowLights.forEach(l => l.intensity = 0);
-    R.mirrors.forEach(m => m.material = k.carbonMirror ? mats.carbon : mats.paint);
-    R.hood.material = k.carbonHood ? mats.carbon : mats.paint;
-    // tint
-    mats.glass.opacity = k.tint ? 0.88 : 0.68;
-    mats.glass.color.set(k.tint ? 0x04070b : 0x101820);
-    // chrome delete
-    R.mirrors.forEach(m => {});
-    R.doors.forEach(d => d.pivot.children.forEach(p2 => p2.material = mats.paint));
-    // headlights / taillights
-    const headOn = cfg.lights.head;
-    mats.lightW.emissive.set(headOn ? 0xffffff : 0x000000);
-    mats.lightW.emissiveIntensity = headOn ? 2.2 : 0;
-    mats.lightW.color.set(headOn ? 0xffffff : 0xdfe6ee);
-    R.beams.forEach(b => b.intensity = headOn ? 2.6 : 0);
-    const tailOn = cfg.lights.tail;
-    mats.lightR.emissive.set(tailOn ? 0xff1a12 : 0x000000);
-    mats.lightR.emissiveIntensity = tailOn ? 2.4 : 0;
-    R.tailGlow.intensity = tailOn ? 1.4 : 0;
+      (kit.underglowLights || []).forEach(l => { l.color.copy(c); l.intensity = k.underglow ? 2.0 : 0; });
+    }
+    // 全车黑化
+    R.chromeMats.forEach(m => {
+      const b = m.userData.__base; if (!b) return;
+      if (k.chromeDelete) { m.color.set(0x0b0c0e); m.roughness = 0.45; m.metalness = 0.6; }
+      else { m.color.setHex(b.color); m.roughness = b.rough; m.metalness = b.metal; }
+      m.needsUpdate = true;
+    });
 
-    /* ---- wheels ---- */
-    const wheelKey = [M.L, cfg.wheelSize, cfg.wheelStyle, cfg.wheelColor, cfg.caliper, cfg.disc, cfg.sportBrake, cfg.tireWidth].join('|');
+    /* ---- 灯 ---- */
+    const headOn = !!(cfg.lights && cfg.lights.head);
+    const tailOn = !!(cfg.lights && cfg.lights.tail);
+    R.headMats.forEach(h => {
+      if (!h.mat.emissive) return;
+      if (headOn) { h.mat.emissive.setHex(0xffffff); h.mat.emissiveIntensity = 2.2; }
+      else { h.mat.emissive.setHex(h.base); h.mat.emissiveIntensity = h.baseI; }
+      h.mat.needsUpdate = true;
+    });
+    R.tailMats.forEach(h => {
+      if (!h.mat.emissive) return;
+      if (tailOn) { h.mat.emissive.setHex(0xff1a12); h.mat.emissiveIntensity = 2.4; }
+      else { h.mat.emissive.setHex(h.base); h.mat.emissiveIntensity = h.baseI; }
+      h.mat.needsUpdate = true;
+    });
+    if (R.extraHeadMat) R.extraHeadMat.emissiveIntensity = headOn ? 2.4 : 0;
+    if (R.extraTailMat) R.extraTailMat.emissiveIntensity = tailOn ? 2.4 : 0;
+    (R.beams || []).forEach(b => b.intensity = headOn ? 3.2 : 0);
+    if (R.tailGlow) R.tailGlow.intensity = tailOn ? 1.5 : 0;
+
+    /* ---- 轮毂 ---- */
+    const size = cfg.wheelSize || M.wheel;
+    const rTarget = Math.max(0.2, R.wheelsSpec.r + (size - M.wheel) * 0.0127);
+    const wheelKey = [M.L, size, cfg.wheelStyle, cfg.wheelColor, cfg.caliper, cfg.disc, cfg.sportBrake, cfg.tireWidth].join('|');
     if (R.wheelKey !== wheelKey) {
       R.wheelKey = wheelKey;
       const rimColor = TC.WHEEL_COLORS.find(x => x.id === cfg.wheelColor) || TC.WHEEL_COLORS[1];
       const caliper = TC.CALIPERS.find(x => x.id === cfg.caliper) || TC.CALIPERS[0];
       R.wheels.forEach(w => R.group.remove(w.group));
       R.wheels = [];
-      R.wheelPos.forEach(([wx, wz], i) => {
-        const w = buildWheel(R, cfg, cfg.wheelSize, rimColor, caliper, cfg.disc, cfg.sportBrake);
+      R.wheelPos.forEach(([wx, wz]) => {
+        const w = buildWheel(R, cfg, size, rimColor, caliper, cfg.disc, cfg.sportBrake, rTarget);
         R.group.add(w.group);
         R.wheels.push(w);
       });
-      R.wheelRadius = R.wheels[0] ? R.wheels[0].r : 0.33;
     }
-    {
-      const track = W / 2 - 0.105 + (cfg.track || 0);
-      const camberRad = -(cfg.camber || 0) * D;
-      R.wheels.forEach((w, i) => {
-        const [wx, wz] = R.wheelPos[i];
-        const side = wx < 0 ? -1 : 1;
-        w.group.position.set(side * track, w.r, wz);
-        w.group.rotation.z = side > 0 ? camberRad : -camberRad;
-      });
-    }
+    const wide = !!k.wide;
+    const track = R.wheelsSpec.x + (cfg.track || 0) + (wide ? 0.035 : 0);
+    const camberRad = -(cfg.camber || 0) * D;
+    R.wheels.forEach((w, i) => {
+      const [wx, wz] = R.wheelPos[i];
+      const side = wx < 0 ? -1 : 1;
+      w.group.position.set(side * track, w.r, wz);
+      w.group.rotation.z = side > 0 ? camberRad : -camberRad;
+    });
+    R.wheelRadius = rTarget;
 
-    /* ---- stance ---- */
+    /* ---- 车身姿态 ---- */
     const ride = cfg.ride || 0;
-    R.bodyGroup.position.y = R.bodyBaseY + ride;
-    // rear wheel arch etc unaffected
+    R.bodyFrame.position.y = Math.max(-0.02, ride + (rTarget - R.wheelsSpec.r));
+    R.bodyFrame.scale.x = wide ? 1.035 : 1;
 
-    /* ---- interior ---- */
+    /* ---- 内饰 ---- */
     const seat = TC.SEATS.find(s => s.id === cfg.interior.seats) || TC.SEATS[0];
-    R.seatMat.color.set(seat.color);
-    R.seatMat.roughness = cfg.interior.seats === 'white' ? 0.6 : 0.75;
+    R.seatMats.forEach(m => {
+      const b = m.userData.__base || (m.userData.__base = { color: m.color.getHex(), map: m.map || null, rough: m.roughness, metal: m.metalness });
+      m.color.set(seat.color);
+      m.roughness = cfg.interior.seats === 'white' ? 0.6 : 0.78;
+      m.needsUpdate = true;
+    });
     const trim = TC.TRIMS.find(t => t.id === cfg.interior.trim) || TC.TRIMS[0];
-    if (cfg.interior.trim === 'wood') { R.trimMat.map = null; R.trimMat.color.set(0x7a5230); R.trimMat.roughness = 0.6; R.trimMat.metalness = 0.05; }
-    else if (cfg.interior.trim === 'carbon') { R.trimMat.map = carbonTex; R.trimMat.color.set(0x2a2d33); R.trimMat.roughness = 0.35; R.trimMat.metalness = 0.4; }
-    else if (cfg.interior.trim === 'alu') { R.trimMat.map = null; R.trimMat.color.set(0xb9bfc7); R.trimMat.roughness = 0.3; R.trimMat.metalness = 0.9; }
-    else { R.trimMat.map = null; R.trimMat.color.set(0x0c0d10); R.trimMat.roughness = 0.12; R.trimMat.metalness = 0.5; }
-    R.trimMat.needsUpdate = true;
-    R.stars.visible = !!cfg.interior.starRoof;
-    R.amb.color.set(cfg.interior.ambient || '#00b3ff');
-    R.amb.intensity = 0.45;
-    R.steerGroup.visible = true;
+    R.trimMats.forEach(m => {
+      if (R.seatMats.indexOf(m) >= 0) return;
+      const b = m.userData.__base || (m.userData.__base = { color: m.color.getHex(), map: m.map || null, rough: m.roughness, metal: m.metalness });
+      if (cfg.interior.trim === 'wood') { m.map = null; m.color.set(0x7a5230); m.roughness = 0.6; m.metalness = 0.05; }
+      else if (cfg.interior.trim === 'carbon') { m.map = carbonTex; m.color.set(0x2a2d33); m.roughness = 0.35; m.metalness = 0.4; }
+      else if (cfg.interior.trim === 'alu') { m.map = null; m.color.set(0xb9bfc7); m.roughness = 0.3; m.metalness = 0.9; }
+      else { m.map = null; m.color.set(0x0c0d10); m.roughness = 0.12; m.metalness = 0.5; }
+      m.needsUpdate = true;
+    });
+    if (R.stars) R.stars.visible = !!(cfg.interior && cfg.interior.starRoof);
+    if (R.amb) {
+      R.amb.color.set((cfg.interior && cfg.interior.ambient) || '#00b3ff');
+      R.amb.intensity = 0.55;
+    }
 
-    /* ---- 动画：门 / 前备箱 / 后备箱 ---- */
-    R.targets = { doors: cfg.doors ? 1 : 0, frunk: cfg.frunk ? 1 : 0, trunk: cfg.trunk ? 1 : 0 };
-    R.cur = R.cur || { doors: 0, frunk: 0, trunk: 0 };
+    /* ---- 车门 / 前备箱 / 后备箱 ---- */
+    R.targets = {
+      doors: (cfg.doors && R.caps && R.caps.doors) ? 1 : 0,
+      frunk: (cfg.frunk && R.caps && R.caps.frunk) ? 1 : 0,
+      trunk: (cfg.trunk && R.caps && R.caps.trunk) ? 1 : 0
+    };
+    if (!R.cur) R.cur = { doors: 0, frunk: 0, trunk: 0 };
+
+    /* ---- 场景 ---- */
     if (TC.currentScene !== (cfg.scene || 'studio')) TC.applyScene(cfg.scene || 'studio');
+    TC.renderer.shadowMap.needsUpdate = true;
   };
 
   TC.animateOpen = function (dt) {
-    const R = TC.car; if (!R || !R.targets) return;
+    const R = TC.car; if (!R || !R.ready) return;
     const sp = Math.min(1, dt * 6);
     R.cur.doors += (R.targets.doors - R.cur.doors) * sp;
     R.cur.frunk += (R.targets.frunk - R.cur.frunk) * sp;
     R.cur.trunk += (R.targets.trunk - R.cur.trunk) * sp;
-    R.doors.forEach(d => { d.pivot.rotation.y = -d.side * R.cur.doors * 1.0; });
-    R.hoodPivot.rotation.x = -R.cur.frunk * 0.85;
-    R.trunkPivot.rotation.x = R.cur.trunk * 0.75;
+    R.doors.forEach(d => { d.node.rotation.y = d.baseY + d.sign * R.cur.doors * 1.0; });
+    if (R.doorNodes.bonnet) R.doorNodes.bonnet.node.rotation.x = R.doorNodes.bonnet.baseX + R.cur.frunk * 0.9;
+    if (R.doorNodes.trunk) R.doorNodes.trunk.node.rotation.x = R.doorNodes.trunk.baseX - R.cur.trunk * 0.95;
   };
 
   TC.getWheelRadius = function () { return TC.car ? (TC.car.wheelRadius || 0.33) : 0.33; };
+  TC.isLoading = function () { return !!(TC.car && TC.car.loading); };
 })();
 
 TC.updateCarPivot = function () {};
@@ -4839,6 +5985,7 @@ TC.updateCarPivot = function () {};
     if (k === app.model) return;
     pushHistory();
     app.model = k;
+    app.cfg.wheelSize = TC.MODELS[k].wheel;
     TC.buildCar(k);
     apply();
     updateModels();
@@ -4857,7 +6004,8 @@ TC.updateCarPivot = function () {};
       <button class="tagBtn" data-toggle="frunk">前备箱</button>
       <button class="tagBtn" data-toggle="trunk">后备箱</button>
       <button class="tagBtn" data-toggle="head">大灯</button>
-      <button class="tagBtn" data-toggle="tail">尾灯</button>`;
+      <button class="tagBtn" data-toggle="tail">尾灯</button>
+      <button class="tagBtn" id="btnCredits">ⓘ 模型来源</button>`;
     updateStageControls();
   }
   function updateStageControls() {
@@ -4865,8 +6013,10 @@ TC.updateCarPivot = function () {};
     $$('#scenesDef button').forEach(b => b.classList.toggle('on', b.dataset.scene === app.cfg.scene));
     $$('#togglesDef .tagBtn').forEach(b => {
       const t = b.dataset.toggle;
+      if (!t) return;
       const on = t === 'head' ? app.cfg.lights.head : t === 'tail' ? app.cfg.lights.tail : app.cfg[t];
       b.classList.toggle('on', !!on);
+      if (TC.canToggle) { const ok = TC.canToggle(t); b.disabled = !ok; b.classList.toggle('na', !ok); b.title = ok ? '' : (t === 'doors' ? '该车型真实模型未拆分车门' : t === 'frunk' ? '该车型真实模型未拆分前备箱' : '该车型真实模型未拆分后备箱'); }
     });
   }
 
@@ -4888,7 +6038,7 @@ TC.updateCarPivot = function () {};
     return `<div class="sl"><div class="slTop"><span>${label}</span><em data-val="${key}">${v}${unit || ''}</em></div>
       <input type="range" data-slider="${key}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
   };
-  const swatch = (active, color, name, attr, extra) => `<button class="sw${active ? ' on' : ''}" style="background:${color}" data-${attr}><span>${name}</span>${extra || ''}</button>`;
+  const swatch = (active, color, name, attr, value, extra) => `<button class="sw${active ? ' on' : ''}" style="background:${color}" data-${attr}="${value}"><span>${name}</span>${extra || ''}</button>`;
 
   function renderPanel() {
     const c = app.cfg, p = $('#panel');
@@ -4909,10 +6059,10 @@ TC.updateCarPivot = function () {};
       html = `<div class="pTitle"><h2>轮毂改装</h2><span>${c.wheelSize} 寸 · ${TC.WHEEL_STYLES.find(w => w.id === c.wheelStyle)?.name}</span></div>
         <div class="group">${sl('轮毂尺寸', 'wheelSize', 18, 22, 1, c.wheelSize, ' 寸')}</div>
         <div class="group"><h3>造型</h3><div class="row">${TC.WHEEL_STYLES.map(w => `<button class="opt${c.wheelStyle === w.id ? ' on' : ''}" data-wheelstyle="${w.id}">${w.name}<small>+¥${w.price}</small></button>`).join('')}</div></div>
-        <div class="group"><h3>颜色</h3><div class="swatches">${TC.WHEEL_COLORS.map(w => swatch(c.wheelColor === w.id, w.color, w.name, 'wheelcolor')).join('')}</div></div>`;
+        <div class="group"><h3>颜色</h3><div class="swatches">${TC.WHEEL_COLORS.map(w => swatch(c.wheelColor === w.id, w.color, w.name, 'wheelcolor', w.id)).join('')}</div></div>`;
     } else if (app.cat === 'brakes') {
       html = `<div class="pTitle"><h2>刹车系统</h2><span>${c.sportBrake ? '六活塞套件' : '原厂'}</span></div>
-        <div class="group"><h3>卡钳颜色</h3><div class="swatches">${TC.CALIPERS.map(x => swatch(c.caliper === x.id, x.color, x.name, 'caliper')).join('')}</div></div>
+        <div class="group"><h3>卡钳颜色</h3><div class="swatches">${TC.CALIPERS.map(x => swatch(c.caliper === x.id, x.color, x.name, 'caliper', x.id)).join('')}</div></div>
         <div class="group"><h3>刹车盘</h3><div class="row">${TC.DISCS.map(d => `<button class="opt${c.disc === d.id ? ' on' : ''}" data-disc="${d.id}">${d.name}${d.price ? `<small>+¥${d.price}</small>` : ''}</button>`).join('')}</div></div>
         <div class="group"><button class="opt${c.sportBrake ? ' on' : ''}" data-toggle-cfg="sportBrake" style="width:100%">运动刹车套件（大碟 + 六活塞卡钳）<small>+¥12,800</small></button></div>`;
     } else if (app.cat === 'stance') {
@@ -4929,12 +6079,12 @@ TC.updateCarPivot = function () {};
         <div class="group"><h3>底盘氛围灯颜色</h3><input type="color" data-color="underglowColor" value="${c.underglowColor}"></div>`;
     } else if (app.cat === 'interior') {
       html = `<div class="pTitle"><h2>内饰改装</h2></div>
-        <div class="group"><h3>座椅颜色</h3><div class="swatches">${TC.SEATS.map(s => swatch(c.interior.seats === s.id, s.color, s.name, 'seat')).join('')}</div></div>
+        <div class="group"><h3>座椅颜色</h3><div class="swatches">${TC.SEATS.map(s => swatch(c.interior.seats === s.id, s.color, s.name, 'seat', s.id)).join('')}</div></div>
         <div class="group"><h3>方向盘</h3><div class="row">${TC.STEER.map(s => `<button class="opt${c.interior.wheelStyle === s.id ? ' on' : ''}" data-steer="${s.id}">${s.name}${s.price ? `<small>+¥${s.price}</small>` : ''}</button>`).join('')}</div></div>
         <div class="group"><h3>内饰饰板</h3><div class="row">${TC.TRIMS.map(t => `<button class="opt${c.interior.trim === t.id ? ' on' : ''}" data-trim="${t.id}">${t.name}${t.price ? `<small>+¥${t.price}</small>` : ''}</button>`).join('')}</div></div>
         <div class="group"><h3>氛围灯颜色</h3><input type="color" data-color="ambient" value="${c.interior.ambient}"></div>
         <div class="group"><button class="opt${c.interior.starRoof ? ' on' : ''}" data-toggle-interior="starRoof" style="width:100%">星空顶 ${c.interior.starRoof ? '已开启' : '未开启'}<small>+¥5,200</small></button></div>
-        <div class="note">内饰为简化模型，透过车窗可见座椅、方向盘和氛围灯。</div>`;
+        <div class="note">座椅/饰板颜色会改到真实车模的内饰材质上；部分车型的模型没有拆分出对应内饰材质，颜色可能不变。星空顶与氛围灯为叠加效果。</div>`;
     } else if (app.cat === 'presets') {
       html = `<div class="pTitle"><h2>预设改装方案</h2><span>一键切换</span></div>
         <div class="presets">${TC.PRESETS.map(pr => `<button class="preset" data-preset="${pr.id}"><b>${pr.name}</b><small>${pr.desc}</small></button>`).join('')}</div>
@@ -4945,8 +6095,8 @@ TC.updateCarPivot = function () {};
         ${app.saved.length === 0 ? '<div class="emptyHint">还没有保存的方案</div>' : app.saved.map((s, i) => `
           <div class="savedItem"><div class="nm"><b>${s.name}</b><small>${TC.MODELS[s.model]?.name || s.model} · ${TC.formatRMB(TC.computePrice(s.cfg, s.model).total)}</small></div>
             <button class="smallBtn" data-load="${i}">载入</button><button class="smallBtn red" data-del="${i}">删除</button></div>`).join('')}
-        <div class="group" style="margin-top:16px"><h3>模型替换接口</h3>
-          <div class="note">本演示车辆为程序化生成的占位模型（PBR 材质）。可通过控制台调用 <code>TC.loadGLB('url.glb')</code> 加载真实高精度 GLB 模型替换车身，并自动套用当前漆面与场景（需联网加载模型文件）。<br>暂未实现：真实原厂 CAD 尺寸、内饰全细节、引擎声浪。</div>
+        <div class="group" style="margin-top:16px"><h3>关于车模</h3>
+          <div class="note">页面使用社区作者公开授权的真实 3D 车模（CC BY 4.0 / CC BY-NC 4.0），已按车型替换；点舞台上方的「ⓘ 模型来源」可查看每位作者、许可与修改说明。本页为非商业个人演示，如用于商业用途请替换 CC BY-NC 模型。<br>暂未实现：原厂 CAD 级尺寸、引擎声浪。</div>
         </div>
         <div class="note">所有价格均为模拟价格，仅供参考，不代表真实售价或改装报价。</div>`;
     }
@@ -4962,8 +6112,9 @@ TC.updateCarPivot = function () {};
       const view = t.closest('[data-view]'); if (view) { TC.setView(view.dataset.view); updateStageControls(); return; }
       const scene = t.closest('[data-scene]'); if (scene) { pushHistory(); app.cfg.scene = scene.dataset.scene; apply(); updateStageControls(); return; }
       const tg = t.closest('[data-toggle]'); if (tg) {
-        pushHistory();
         const k = tg.dataset.toggle;
+        if (TC.canToggle && !TC.canToggle(k)) { toast('该车型的真实模型未拆分' + (k === 'doors' ? '车门' : k === 'frunk' ? '前备箱' : '后备箱') + '，无法演示开合'); return; }
+        pushHistory();
         if (k === 'head') app.cfg.lights.head = !app.cfg.lights.head;
         else if (k === 'tail') app.cfg.lights.tail = !app.cfg.lights.tail;
         else app.cfg[k] = !app.cfg[k];
@@ -4981,6 +6132,7 @@ TC.updateCarPivot = function () {};
       const trim = t.closest('[data-trim]'); if (trim) { pushHistory(); app.cfg.interior.trim = trim.dataset.trim; apply(); renderPanel(); return; }
       const ti = t.closest('[data-toggle-interior]'); if (ti) { pushHistory(); app.cfg.interior[ti.dataset.toggleInterior] = !app.cfg.interior[ti.dataset.toggleInterior]; apply(); renderPanel(); return; }
       const tc = t.closest('[data-toggle-cfg]'); if (tc) { pushHistory(); app.cfg[tc.dataset.toggleCfg] = !app.cfg[tc.dataset.toggleCfg]; apply(); renderPanel(); return; }
+      const cr = t.closest('#btnCredits'); if (cr) { openCredits(); return; }
       const preset = t.closest('[data-preset]'); if (preset) { applyPreset(preset.dataset.preset); return; }
       const load = t.closest('[data-load]'); if (load) { loadSaved(Number(load.dataset.load)); return; }
       const del = t.closest('[data-del]'); if (del) { delSaved(Number(del.dataset.del)); return; }
@@ -5021,6 +6173,7 @@ TC.updateCarPivot = function () {};
       }
     });
     $('#btnFull').onclick = toggleFull;
+    document.addEventListener('tc-carready', () => { updateStageControls(); renderPanel(); });
     window.addEventListener('keydown', e => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); doAction(e.shiftKey ? 'redo' : 'undo'); }
       if ((e.metaKey || e.ctrlKey) && e.key === 'y') { e.preventDefault(); doAction('redo'); }
@@ -5198,39 +6351,24 @@ TC.updateCarPivot = function () {};
     else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
   }
 
-  /* ---------- GLB replacement hook ---------- */
-  TC.loadGLB = function (url, opts) {
-    opts = opts || {};
-    return new Promise((resolve, reject) => {
-      const loader = new THREE.GLTFLoader();
-      loader.load(url, (gltf) => {
-        const root = gltf.scene;
-        // normalize size to current model length
-        const box = new THREE.Box3().setFromObject(root);
-        const size = new THREE.Vector3(); box.getSize(size);
-        const M = TC.MODELS[app.model];
-        const scale = M.L / Math.max(size.z, size.x, 0.001);
-        root.scale.setScalar(scale);
-        const box2 = new THREE.Box3().setFromObject(root);
-        const c = new THREE.Vector3(); box2.getCenter(c);
-        root.position.sub(c);
-        root.position.y += (box2.max.y - box2.min.y) / 2;
-        root.traverse(o => {
-          if (o.isMesh) {
-            o.castShadow = true; o.receiveShadow = true;
-            const nm = (o.name + ' ' + (o.material && o.material.name) || '').toLowerCase();
-            if (opts.paintInclude ? opts.paintInclude.test(nm) : /body|paint|car|shell/.test(nm)) {
-              o.material = TC.car.mats.paint;
-            }
-          }
-        });
-        if (TC.car && TC.car.group) { TC.car.group.visible = false; }
-        TC.scene.add(root);
-        TC.glbRoot = root;
-        toast('GLB 模型已加载');
-        resolve(root);
-      }, undefined, (err) => { toast('GLB 加载失败'); reject(err); });
-    });
+  /* ---------- 模型来源（署名） ---------- */
+  function openCredits() {
+    const list = (TC.MODEL_CREDITS || []).map(c => `
+      <div class="creditItem">
+        <b>${c.model}</b>
+        <div>「<a href="${c.url}" target="_blank" rel="noopener">${c.title}</a>」 by ${c.author}</div>
+        <div>许可：<a href="${c.licUrl}" target="_blank" rel="noopener">${c.lic}</a> · 修改：${c.changes}</div>
+      </div>`).join('');
+    openModal(`<div class="mHead"><h2>3D 车模来源与署名</h2><button class="mClose" data-close>✕</button></div>
+      <div class="creditList">${list}</div>
+      <div class="note" style="margin-top:10px">以上车模均为社区作者作品，非特斯拉官方数据，本页与特斯拉公司无关。Model Y 焕新版 / Performance 使用的 2026 Model Y 模型为 CC BY-NC 4.0（仅限非商业使用）。</div>
+      <div class="mBtns"><button class="act accent" data-close>知道了</button></div>`);
+  }
+
+  /* ---------- 自定义 GLB 接口（保留说明） ---------- */
+  TC.loadGLB = function () {
+    toast('本页已内置真实车模，暂不支持再替换为外部 GLB');
+    return Promise.reject(new Error('not supported in real-model build'));
   };
 
   /* ---------- boot ---------- */
@@ -5244,7 +6382,7 @@ TC.updateCarPivot = function () {};
     renderPanel();
     bindGlobal();
     updateUndo();
-    setTimeout(() => toast('TELSA CUSTOM · 拖动旋转，右侧开始改装'), 600);
+    setTimeout(() => toast('TESLA CUSTOM · 拖动旋转，右侧开始改装'), 600);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
