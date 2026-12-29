@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TESLA CUSTOM · 特斯拉 3D 改装模拟</title>
-<meta name="theme-color" content="#08090b">
+<meta name="theme-color" content="#f4f5f7">
 <style>:root{
   --bg:#07080a; --bg2:#0d0f12; --panel:rgba(18,20,24,.78); --panel2:rgba(26,29,34,.9);
   --line:rgba(255,255,255,.08); --ink:#f2f4f7; --muted:#8a919c; --red:#e82127; --red2:#ff3b41;
@@ -190,6 +190,163 @@ input[type=color]{width:100%;height:38px;border-radius:10px;border:1px solid var
 .creditItem{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:rgba(255,255,255,.03);font-size:11.5px;line-height:1.6;color:#c3c9d2}
 .creditItem b{display:block;color:#fff;font-size:12.5px;margin-bottom:2px}
 .creditItem a{color:#8fc4ff;text-decoration:none;word-break:break-all}
+
+/* ================= 官网风格 · 浅色设计工作室 ================= */
+:root{
+  --bg:#f4f5f7; --bg2:#e9ecf0; --panel:rgba(255,255,255,.86); --panel2:#ffffff;
+  --line:#e3e6eb; --ink:#111418; --muted:#6b7280; --red:#3e6ae1; --red2:#2f57c8;
+  --glass:blur(20px) saturate(1.2);
+}
+html,body{background:#f4f5f7;color:var(--ink)}
+.app{background:#e9edf2;color:var(--ink)}
+.topbar{border-bottom:0;background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.8) 62%,rgba(255,255,255,0) 100%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#111}
+.brandMark{background:#111;color:#fff;box-shadow:none;border-radius:8px;width:30px;height:30px;font-size:16px}
+.brandName{color:#111;letter-spacing:1.8px;font-size:14px}
+.brandName b{color:#111}
+.brandSub{color:#7b8490;letter-spacing:.4px}
+.models{gap:2px}
+.mchip{border:0;background:transparent;color:#4b5563;border-radius:999px;padding:7px 12px;font-size:12.5px}
+.mchip:hover{border:0;color:#111;background:#eef1f5}
+.mchip.on{background:#111;color:#fff;border:0;font-weight:600}
+.iconBtn{background:rgba(255,255,255,.86);border:1px solid #e2e6ec;color:#111;border-radius:50%}
+.seg{background:rgba(255,255,255,.86);border:1px solid rgba(17,20,24,.07);border-radius:999px;padding:4px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 4px 18px rgba(20,40,80,.07)}
+.seg button{border-radius:999px;color:#4b5563;font-size:11.5px;padding:6px 12px}
+.seg button:hover{background:#eef1f5;color:#111}
+.seg button.on{background:#111;color:#fff;font-weight:600}
+.tagBtn{background:rgba(255,255,255,.86);border:1px solid rgba(17,20,24,.07);color:#374151;border-radius:999px;padding:7px 12px;font-size:11px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 3px 14px rgba(20,40,80,.06)}
+.tagBtn:hover{border-color:#c3cad3;color:#111}
+.tagBtn.on{background:#111;border-color:#111;color:#fff;font-weight:600}
+.tagBtn:disabled,.tagBtn.na{opacity:.34}
+.hint{display:none}
+.heroInfo{position:absolute;z-index:6;pointer-events:none}
+.heroName{font-size:30px;font-weight:700;letter-spacing:-.6px;color:#111;line-height:1.1}
+.heroSpecs{font-size:12px;color:#5b6470;margin-top:8px;letter-spacing:.1px}
+.heroSpecs b{color:#111;font-weight:600}
+.heroSpecs .sim{color:#96a0ad;font-size:10.5px;margin-left:4px}
+.panel{color:#111}
+.pTitle h2{color:#111;letter-spacing:0}
+.pTitle span{color:#7b8490}
+.group>h3{color:#7b8490;letter-spacing:.6px}
+.sw{border:2px solid rgba(17,20,24,.08);border-radius:12px}
+.sw:hover{border-color:rgba(17,20,24,.35);transform:translateY(-1px)}
+.sw.on{border-color:#111;box-shadow:0 0 0 2px rgba(17,20,24,.08)}
+.sw span{background:rgba(255,255,255,.86);color:#111}
+.sw i{background:#111}
+.opt{background:#f5f6f8;border:1px solid #e2e6ec;color:#374151}
+.opt:hover{border-color:#b9c1cc;background:#fff;color:#111}
+.opt.on{background:#111;color:#fff;border-color:#111}
+.opt small{color:#8b93a0}
+.opt.on small{color:#c9ced6}
+.sl .slTop{color:#4b5563}
+.sl .slTop em{color:#111}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#111,#c7ccd4)}
+input[type=range]::-webkit-slider-thumb{background:#fff;border:1px solid #d9dee6;box-shadow:0 2px 8px rgba(30,50,90,.25)}
+input[type=color]{background:#fff;border-color:#e2e6ec}
+.kit{background:#f7f8fa;border:1px solid #e2e6ec;color:#374151}
+.kit:hover{border-color:#b9c1cc}
+.kit.on{background:#eef3ff;border-color:#3e6ae1;color:#111}
+.kit.on small{color:#3e6ae1}
+.preset{background:#f7f8fa;border:1px solid #e2e6ec;color:#111}
+.preset:hover{border-color:#b9c1cc}
+.preset.on{border-color:#3e6ae1;background:#eef3ff}
+.preset small{color:#6b7280}
+.savedItem{background:#f7f8fa;border:1px solid #e2e6ec}
+.savedItem small{color:#6b7280}
+.smallBtn{background:#fff;border:1px solid #dfe3e8;color:#111}
+.smallBtn:hover{border-color:#111}
+.smallBtn.red{color:#c0392b;border-color:#f0c8c2}
+.note{background:#f7f8fa;border:1px dashed #dfe3e8;color:#6b7280}
+.emptyHint{color:#8b93a0}
+.bottombar{background:rgba(255,255,255,.94);border-top:1px solid #e6e9ee;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.priceBox span{color:#6b7280}
+.priceBox span i{color:#9aa1ac}
+.priceBox b{color:#111}
+.act{background:#fff;border:1px solid #dfe3e8;color:#222;border-radius:10px;padding:8px 12px;font-size:12px}
+.act:hover{border-color:#111;color:#111}
+.act:disabled{opacity:.35}
+.act.accent{background:#111;border-color:#111;color:#fff}
+.act.accent:hover{background:#2a2e35}
+.mobileCats{background:#fff;border-top:1px solid #e8ebef}
+.mcat{background:#f5f6f8;border:1px solid #e3e6eb;color:#4b5563}
+.mcat.on{background:#111;border-color:#111;color:#fff}
+.modal{background:rgba(16,22,32,.38);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.modalCard{background:#fff;border:1px solid #e6e9ee;color:#111;box-shadow:0 30px 80px rgba(20,40,80,.18)}
+.modalCard h2{color:#111}
+.mClose{background:#f1f3f5;color:#111}
+.cmpWrap{background:#e9edf2}
+.cfgLine{border-bottom-color:#e8ebef}
+.cfgLine span:last-child{color:#111}
+.cfgTotal{border-top-color:#e5e8ec;color:#111}
+.toast{background:#111;color:#fff}
+.creditItem{background:#f7f8fa;border-color:#e6e9ee;color:#4b5563}
+.creditItem b{color:#111}
+.creditItem a{color:#2f57c8}
+.loader{background:rgba(238,242,247,.72)}
+.loader .ldr{background:#fff;border-color:#e3e6ea;color:#222;box-shadow:0 12px 30px rgba(20,40,80,.12)}
+.loader .ldr i{border-color:#e1e6ee;border-top-color:#111}
+
+@media (min-width: 921px){
+  .app{display:block;position:relative;overflow:hidden}
+  .topbar{position:absolute;top:0;left:0;right:0;height:64px;padding:0 26px;z-index:20;display:flex;gap:16px;align-items:center}
+  .models{justify-content:center}
+  .main{position:absolute;inset:0;display:block;min-height:0;background:linear-gradient(180deg,#f6f7f9 0%,#eef1f4 46%,#e5e9ee 100%)}
+  .stage{position:absolute;inset:0;min-width:0}
+  .stageTop{top:80px;left:28px;right:28px;justify-content:flex-start;gap:8px;flex-wrap:wrap}
+  .stageTags{left:28px;top:122px;bottom:auto;max-width:52%;gap:6px}
+  .heroInfo{left:34px;bottom:98px;max-width:46%}
+  .side{position:absolute;z-index:12;left:50%;bottom:78px;transform:translateX(-50%);width:auto;height:auto;padding:6px;border:1px solid rgba(17,20,24,.07);border-radius:999px;background:rgba(255,255,255,.88);backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);box-shadow:0 12px 34px rgba(20,40,80,.11);display:flex;flex-direction:row;gap:2px;overflow:visible}
+  .cat{width:auto;padding:8px 13px;border-radius:999px;gap:5px;font-size:11.5px;color:#4b5563;white-space:nowrap;box-shadow:none;background:transparent;border:0;text-align:center}
+  .cat i{font-size:13px;width:auto}
+  .cat:hover{background:#eef1f5;color:#111}
+  .cat.on{background:#111;color:#fff;font-weight:600;box-shadow:none}
+  .panel{position:absolute;z-index:11;right:24px;top:84px;bottom:88px;width:308px;border:1px solid rgba(17,20,24,.07);border-left:1px solid rgba(17,20,24,.07);border-radius:18px;background:rgba(255,255,255,.9);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);box-shadow:0 18px 50px rgba(20,40,80,.12);padding:16px 16px 22px;margin:0;overflow-y:auto}
+  .bottombar{position:absolute;left:0;right:0;bottom:0;z-index:20;height:64px;padding:10px 26px;gap:12px;display:flex;align-items:center}
+  .mobileCats{display:none}
+  .toast{bottom:84px}
+}
+@media (max-width: 920px){
+  .app{display:flex;flex-direction:column;overflow:hidden}
+  .topbar{position:relative;flex:none;z-index:20;padding:8px 10px;gap:8px;background:#fff;border-bottom:1px solid #e8ebef;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .brandName{font-size:13px;letter-spacing:1.3px}
+  .brandSub{display:none}
+  .brandMark{width:28px;height:28px;font-size:15px;border-radius:7px}
+  .iconBtn{width:32px;height:32px;font-size:14px}
+  .mchip{padding:6px 11px;font-size:11.5px}
+  .main{position:relative;inset:auto;flex:1;min-height:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#f6f7f9 0%,#eef1f4 50%,#e6eaef 100%)}
+  .stage{position:relative;inset:auto;flex:1;min-height:36vh}
+  .stageTop{top:8px;left:8px;right:8px;justify-content:flex-start;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .stageTop::-webkit-scrollbar{display:none}
+  .seg{flex:none;padding:3px;border-radius:12px}
+  .seg button{padding:5px 9px;font-size:10.5px;min-height:28px}
+  .stageTags{top:46px;left:8px;right:8px;bottom:auto;max-width:none;gap:5px}
+  .tagBtn{padding:5px 9px;font-size:10.5px;min-height:28px}
+  .heroInfo{left:14px;bottom:12px;max-width:80%;pointer-events:none}
+  .heroName{font-size:20px;letter-spacing:-.3px}
+  .heroSpecs{font-size:10px;margin-top:4px}
+  .heroSpecs .sim{display:block;margin-left:0;font-size:9px}
+  .hint{display:none}
+  .panel{position:relative;z-index:5;right:auto;top:auto;bottom:auto;width:100%;flex:none;height:33dvh;border:0;border-top:0;border-radius:16px 16px 0 0;padding:11px 13px 16px;margin:0;background:#fff;box-shadow:0 -6px 20px rgba(20,40,80,.05);overflow-y:auto}
+  .mobileCats{display:flex;gap:6px;overflow-x:auto;padding:7px 10px;border-top:1px solid #e8ebef;border-bottom:1px solid #e8ebef;background:#fff;scrollbar-width:none}
+  .mcat{flex:none;padding:6px 12px;border-radius:999px;font-size:11.5px;white-space:nowrap;min-height:32px}
+  .bottombar{position:relative;left:auto;right:auto;bottom:auto;flex:none;height:auto;padding:7px 10px;gap:8px;flex-wrap:wrap;background:#fff}
+  .priceBox b{font-size:17px}
+  .priceBox span{font-size:9px}
+  .actions{justify-content:flex-start}
+  .act{padding:6px 9px;font-size:11px;min-height:34px}
+  .toast{bottom:92px}
+}
+@media (max-width: 920px) and (max-height: 620px){
+  .panel{height:29dvh}
+}
+
+/* round paint / color swatches like configurator chips */
+.swatches{grid-template-columns:repeat(4,1fr);gap:26px 6px;justify-items:center}
+.sw{width:46px;height:46px;border-radius:50%;border:2px solid rgba(17,20,24,.08);overflow:visible}
+.sw:hover{transform:translateY(-1px)}
+.sw.on{border-color:#111;box-shadow:0 0 0 2px rgba(17,20,24,.12)}
+.sw span{left:auto;right:auto;bottom:-15px;background:transparent!important;color:#5b6470;font-size:9px;line-height:1.2;white-space:nowrap;max-width:64px;overflow:visible}
+.panel .swatches{margin-bottom:14px}
+.sw i{left:5px;bottom:auto;top:5px;font-size:8px}
 </style>
 </head>
 <body>
@@ -199,7 +356,7 @@ input[type=color]{width:100%;height:38px;border-radius:10px;border:1px solid var
       <span class="brandMark">T</span>
       <div>
         <div class="brandName">TESLA <b>CUSTOM</b></div>
-        <div class="brandSub">3D 改装模拟工坊 · 非官方概念演示</div>
+        <div class="brandSub">设计工作室 · 非官方概念演示</div>
       </div>
     </div>
     <div class="models" id="models"></div>
@@ -212,6 +369,10 @@ input[type=color]{width:100%;height:38px;border-radius:10px;border:1px solid var
     <section class="stage" id="stage">
       <canvas id="gl"></canvas>
       <div id="loader" class="loader hidden"><div class="ldr"><i></i><span>正在加载真实车模…</span></div></div>
+      <div class="heroInfo">
+        <div class="heroName" id="heroName"></div>
+        <div class="heroSpecs" id="heroSpecs"></div>
+      </div>
       <div class="stageTop">
         <div class="seg" id="viewsDef"></div>
         <div class="seg" id="scenesDef"></div>
@@ -220,10 +381,9 @@ input[type=color]{width:100%;height:38px;border-radius:10px;border:1px solid var
       <div class="hint">拖动旋转 · 滚轮/双指缩放 · 双击自动旋转 · 真实车模 CC BY 4.0 / CC BY-NC 4.0</div>
     </section>
 
+    <div class="mobileCats" id="mobileCats"></div>
     <aside class="panel" id="panel"></aside>
   </div>
-
-  <div class="mobileCats" id="mobileCats"></div>
 
   <footer class="bottombar">
     <div class="priceBox">
@@ -4654,15 +4814,15 @@ else
 const TC = window.TC = {};
 
 TC.MODELS = {
-  m3_old:  { name:'Model 3 老款', type:'sedan', gen:'old',  L:4.694, W:1.85, H:1.443, wb:2.875, base:231900, wheel:18 },
-  m3_new:  { name:'Model 3 焕新版', type:'sedan', gen:'new', L:4.72,  W:1.85, H:1.441, wb:2.875, base:235500, wheel:18 },
-  m3_perf: { name:'Model 3 Performance', type:'sedan', gen:'new', perf:true, L:4.72, W:1.852, H:1.43, wb:2.875, base:335900, wheel:20 },
-  my_old:  { name:'Model Y 老款', type:'suv', gen:'old', L:4.75,  W:1.92, H:1.624, wb:2.89,  base:249900, wheel:19 },
-  my_new:  { name:'Model Y 焕新版', type:'suv', gen:'new', L:4.792, W:1.92, H:1.624, wb:2.89,  base:263500, wheel:19 },
-  my_perf: { name:'Model Y Performance', type:'suv', gen:'new', perf:true, L:4.792, W:1.92, H:1.62, wb:2.89, base:363500, wheel:21 },
-  ms:      { name:'Model S', type:'sedan', gen:'s', L:4.979, W:1.964, H:1.443, wb:2.96, base:684900, wheel:19 },
-  mx:      { name:'Model X', type:'suv', gen:'x', L:5.037, W:2.0, H:1.684, wb:2.965, base:738900, wheel:20 },
-  ct:      { name:'Cybertruck', type:'wedge', gen:'ct', L:5.682, W:2.029, H:1.79, wb:3.63, base:639800, wheel:20 }
+  m3_old:  { name:'Model 3 老款', type:'sedan', gen:'old',  L:4.694, W:1.85, H:1.443, wb:2.875, base:231900, specs: { range: 556, accel: '6.1', top: 225 }, wheel:18 },
+  m3_new:  { name:'Model 3 焕新版', type:'sedan', gen:'new', L:4.72,  W:1.85, H:1.441, wb:2.875, base:235500, specs: { range: 606, accel: '6.1', top: 200 }, wheel:18 },
+  m3_perf: { name:'Model 3 Performance', type:'sedan', gen:'new', perf:true, L:4.72, W:1.852, H:1.43, wb:2.875, base:335900, specs: { range: 623, accel: '3.1', top: 262 }, wheel:20 },
+  my_old:  { name:'Model Y 老款', type:'suv', gen:'old', L:4.75,  W:1.92, H:1.624, wb:2.89,  base:249900, specs: { range: 545, accel: '6.9', top: 217 }, wheel:19 },
+  my_new:  { name:'Model Y 焕新版', type:'suv', gen:'new', L:4.792, W:1.92, H:1.624, wb:2.89,  base:263500, specs: { range: 593, accel: '5.9', top: 201 }, wheel:19 },
+  my_perf: { name:'Model Y Performance', type:'suv', gen:'new', perf:true, L:4.792, W:1.92, H:1.62, wb:2.89, base:363500, specs: { range: 615, accel: '3.7', top: 250 }, wheel:21 },
+  ms:      { name:'Model S', type:'sedan', gen:'s', L:4.979, W:1.964, H:1.443, wb:2.96, base:684900, specs: { range: 715, accel: '3.2', top: 322 }, wheel:19 },
+  mx:      { name:'Model X', type:'suv', gen:'x', L:5.037, W:2.0, H:1.684, wb:2.965, base:738900, specs: { range: 700, accel: '3.9', top: 250 }, wheel:20 },
+  ct:      { name:'Cybertruck', type:'wedge', gen:'ct', L:5.682, W:2.029, H:1.79, wb:3.63, base:639800, specs: { range: 570, accel: '4.5', top: 200 }, wheel:20 }
 };
 
 TC.PAINTS = [
@@ -4695,7 +4855,7 @@ TC.WHEEL_STYLES = [
 ];
 TC.WHEEL_COLORS = [
   { id:'black', name:'亮黑', color:'#131518', metalness:0.25, roughness:0.34 },
-  { id:'gunmetal', name:'枪灰', color:'#5a616b', metalness:0.42, roughness:0.34 },
+  { id:'gunmetal', name:'枪灰', color:'#3d444d', metalness:0.38, roughness:0.36 },
   { id:'silver', name:'银色', color:'#cbd1d8', metalness:0.5, roughness:0.28 },
   { id:'bronze', name:'古铜', color:'#946231', metalness:0.42, roughness:0.34 }
 ];
@@ -4899,7 +5059,7 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     head: [], tail: [],
     seats: ['__interior__'], trim: [], chrome: [],
     wheels: wheel(0.900, 1.560, -1.413, 0.390),
-    doors: {}, extraLights: true
+    doors: {}, extraLights: false
   };
 
   R.ct = {
@@ -4918,6 +5078,7 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
   const T = window.THREE;
   const TC = window.TC;
   const D = Math.PI / 180;
+  let loadSeq = 0;
 
   /* ---------- 程序化贴图 ---------- */
   function canvasTex(w, h, draw) {
@@ -4980,10 +5141,11 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
   }
 
   TC.scene = null; TC.camera = null; TC.renderer = null; TC.car = null;
-  TC.orbit = { az: -0.7, pol: 1.22, dist: 8.4, target: new T.Vector3(0, 0.75, 0), auto: false };
+  TC.orbit = { az: -0.68, pol: 1.34, dist: 8.4, target: new T.Vector3(0, 0.75, 0), auto: false, autoFit: true };
+  TC.distScale = function () { const a = (TC.camera && TC.camera.aspect) ? TC.camera.aspect : 1.2; return Math.max(0.64, Math.min(1.16, 1.03 / a)); };
 
   const ENV_SPECS = {
-    studio: { sky: ['#2a2d33', '#0b0c0e'], strips: ['#ffffff', '#dfe8ff'], bg: '#08090b', floor: '#14161a', floorRough: 0.22, floorMetal: 0.55, fog: 0x08090b, key: 1.55, fill: 0.42, rim: 1.15, hemi: 0.26 },
+    studio: { sky: ['#ffffff', '#c3c9d2'], strips: ['#ffffff', '#eef3ff'], bg: '#e0e5eb', floor: '#c9d0d8', floorRough: 0.36, floorMetal: 0.14, fog: 0xe0e5eb, key: 2.25, fill: 0.72, rim: 0.9, hemi: 0.9 },
     day:    { sky: ['#bfe0ff', '#eef6ff'], strips: ['#ffffff', '#fff4e0'], bg: '#cfe6fb', floor: '#9aa3ad', floorRough: 0.8, floorMetal: 0.05, fog: 0xcfe6fb, key: 3.0, fill: 1.0, rim: 0.5, hemi: 0.9 },
     night:  { sky: ['#0b1430', '#03050c'], strips: ['#8fb4ff', '#ff5a4a'], bg: '#04060e', floor: '#0b101d', floorRough: 0.2, floorMetal: 0.6, fog: 0x04060e, key: 0.9, fill: 0.25, rim: 1.2, hemi: 0.18 },
     garage: { sky: ['#3a3f45', '#17191c'], strips: ['#fff1c8', '#dfe8ff'], bg: '#15171a', floor: '#3a3d42', floorRough: 0.62, floorMetal: 0.2, fog: 0x15171a, key: 1.6, fill: 0.5, rim: 0.9, hemi: 0.3 }
@@ -5034,7 +5196,7 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     renderer.setSize(W, H);
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.86;
+    renderer.toneMappingExposure = 0.92;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate = false;
@@ -5071,6 +5233,19 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     });
     const ring = new T.Mesh(new T.CircleGeometry(10, 48), new T.MeshBasicMaterial({ map: ringTex, transparent: true, depthWrite: false, opacity: 0.9 }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.005; scene.add(ring); TC.ring = ring;
+    // 车底接触阴影
+    const shadowTex = canvasTex(256, 256, (g) => {
+      const gr = g.createRadialGradient(128, 128, 12, 128, 128, 126);
+      gr.addColorStop(0, 'rgba(0,0,0,0.66)');
+      gr.addColorStop(0.42, 'rgba(0,0,0,0.40)');
+      gr.addColorStop(0.75, 'rgba(0,0,0,0.14)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    });
+    shadowTex.wrapS = shadowTex.wrapT = T.ClampToEdgeWrapping;
+    const contact = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.95 }));
+    contact.rotation.x = -Math.PI / 2; contact.scale.set(5.2, 9.8, 1); contact.position.y = 0.004; contact.renderOrder = 1;
+    scene.add(contact);
 
     TC.pmrem = new T.PMREMGenerator(renderer);
     TC.pmrem.compileEquirectangularShader();
@@ -5092,6 +5267,7 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
       const w = container.clientWidth, h = container.clientHeight;
       if (!w || !h) return;
       renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+      if (TC.orbit && TC.orbit.autoFit) TC.orbit.dist = 7.2 * TC.distScale();
     };
     window.addEventListener('resize', onResize);
     if (window.ResizeObserver) new ResizeObserver(onResize).observe(container);
@@ -5117,7 +5293,7 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
       if (ptrs.size === 2) {
         const [a, b] = [...ptrs.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (pinch) TC.orbit.dist = Math.max(3.6, Math.min(15, TC.orbit.dist * pinch / d));
+        if (pinch) { TC.orbit.autoFit = false; TC.orbit.dist = Math.max(3.6, Math.min(15, TC.orbit.dist * pinch / d)); }
         pinch = d; return;
       }
       if (!dragging) return;
@@ -5130,23 +5306,24 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     dom.addEventListener('pointerup', up); dom.addEventListener('pointercancel', up);
     dom.addEventListener('wheel', (e) => {
       e.preventDefault();
-      TC.orbit.dist = Math.max(3.6, Math.min(15, TC.orbit.dist + e.deltaY * 0.01));
+      TC.orbit.autoFit = false; TC.orbit.dist = Math.max(3.6, Math.min(15, TC.orbit.dist + e.deltaY * 0.01));
     }, { passive: false });
 
     // camera animation
     TC.camAnim = null;
     TC.setView = function (name) {
       const targets = {
-        front:  { az: 0.0,  pol: 1.38, dist: 7.6 },
-        side:   { az: 1.5708, pol: 1.42, dist: 8.6 },
-        rear:   { az: 3.1416, pol: 1.34, dist: 7.8 },
-        top:    { az: 0.0001, pol: 0.22, dist: 9.6 },
-        threeq: { az: -0.7, pol: 1.2, dist: 8.4 }
+        front:  { az: 0.0,  pol: 1.44, dist: 6.6 },
+        side:   { az: 1.5708, pol: 1.46, dist: 7.4 },
+        rear:   { az: 3.1416, pol: 1.42, dist: 6.8 },
+        top:    { az: 0.0001, pol: 0.24, dist: 8.6 },
+        threeq: { az: -0.68, pol: 1.33, dist: 7.2 }
       };
       const t = targets[name] || targets.threeq;
       if (name === '360') { TC.orbit.auto = true; TC.updateAuto && TC.updateAuto(); return; }
       TC.orbit.auto = false; TC.updateAuto && TC.updateAuto();
-      TC.camAnim = { fromAz: TC.orbit.az, toAz: TC.orbit.az + shortestAngle(TC.orbit.az, t.az), fromPol: TC.orbit.pol, toPol: t.pol, fromDist: TC.orbit.dist, toDist: t.dist, t: 0 };
+      TC.orbit.autoFit = true;
+      TC.camAnim = { fromAz: TC.orbit.az, toAz: TC.orbit.az + shortestAngle(TC.orbit.az, t.az), fromPol: TC.orbit.pol, toPol: t.pol, fromDist: TC.orbit.dist, toDist: t.dist * TC.distScale(), t: 0 };
     };
     function shortestAngle(a, b) {
       let d = (b - a) % (Math.PI * 2);
@@ -5191,20 +5368,42 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     const scene = TC.scene, r = TC.renderer;
     if (!scene) return;
     const envScene = new T.Scene();
+    const EX = ({
+      studio: ['#ffffff', '#8f96a0'], day: ['#ffffff', '#8a97a8'], night: ['#2c4e92', '#02040a'], garage: ['#d5dce5', '#0c0d0f']
+    })[name] || ['#ffffff', '#8f96a0'];
     const skyTex = canvasTex(64, 256, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, 0, h);
-      gr.addColorStop(0, spec.sky[0]); gr.addColorStop(1, spec.sky[1]);
+      gr.addColorStop(0, spec.sky[0]);
+      gr.addColorStop(0.40, spec.sky[0]);
+      gr.addColorStop(0.475, EX[0]);
+      gr.addColorStop(0.545, EX[0]);
+      gr.addColorStop(0.60, spec.sky[1]);
+      gr.addColorStop(1, EX[1]);
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     });
     const sky = new T.Mesh(new T.SphereGeometry(30, 24, 16), new T.MeshBasicMaterial({ map: skyTex, side: T.BackSide }));
     envScene.add(sky);
-    for (let i = 0; i < 4; i++) {
-      const col = spec.strips[i % spec.strips.length];
-      const strip = new T.Mesh(new T.PlaneGeometry(16, 2.4), new T.MeshBasicMaterial({ color: new T.Color(col), side: T.DoubleSide }));
-      strip.position.set(0, 10, i < 2 ? (i ? -6 : 6) : 0);
-      if (i >= 2) { strip.rotation.y = Math.PI / 2; strip.position.set(i === 2 ? 10 : -10, 6, 0); }
-      else strip.rotation.x = Math.PI / 2;
-      envScene.add(strip);
+    const addBox = (bw, bh, x, y, z, rx, ry, col) => {
+      const b = new T.Mesh(new T.PlaneGeometry(bw, bh), new T.MeshBasicMaterial({ color: new T.Color(col), side: T.DoubleSide }));
+      b.position.set(x, y, z); b.rotation.x = rx || 0; b.rotation.y = ry || 0; envScene.add(b);
+    };
+    if (name === 'day') {
+      addBox(18, 9, 0, 16, 0, Math.PI / 2, 0, '#ffffff');
+      addBox(16, 5, 14, 7, 2, 0, -Math.PI / 2, '#fff6e6');
+      addBox(16, 5, -14, 7, -2, 0, Math.PI / 2, '#e8f1ff');
+    } else if (name === 'night') {
+      addBox(7, 1.2, 0, 10, 5, Math.PI / 2, 0, '#dbe8ff');
+      addBox(6, 1.0, 0, 10, -5, Math.PI / 2, 0, '#ffd0c4');
+      addBox(9, 1.4, 11, 5, 0, 0, -Math.PI / 2, '#5a8cff');
+      addBox(9, 1.4, -11, 5, 0, 0, Math.PI / 2, '#ff6a5a');
+    } else {
+      addBox(18, 8, 0, 14, 0, Math.PI / 2, 0, '#ffffff');
+      addBox(15, 4.5, 13, 6.5, 1.5, 0, -Math.PI / 2, '#f2f6ff');
+      addBox(15, 4.5, -13, 6.5, -1.5, 0, Math.PI / 2, '#fff4e4');
+      addBox(10, 1.1, 0, 9.5, 10, Math.PI / 2, 0, '#ffffff');
+      addBox(10, 1.1, 0, 9.5, -10, Math.PI / 2, 0, '#ffffff');
+      addBox(11, 0.9, 10, 8.5, -5, Math.PI / 2, 0, '#dfe8ff');
+      addBox(11, 0.9, -10, 8.5, 5, Math.PI / 2, 0, '#ffe9c8');
     }
     const rt = TC.pmrem.fromScene(envScene, 0.04);
     if (TC.envRT) TC.envRT.dispose();
@@ -5221,7 +5420,7 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     else { L.key.color.set(0xffffff); L.rim.color.set(0xffffff); L.key.position.set(5, 9, 6); }
     const fl = TC.floor.material;
     fl.color.set(spec.floor); fl.roughness = spec.floorRough; fl.metalness = spec.floorMetal;
-    TC.ring.material.opacity = name === 'day' ? 0.15 : 0.8;
+    TC.ring.material.opacity = (name === 'day' || name === 'studio') ? 0 : 0.75;
     TC.currentScene = name;
     if (TC.renderer) TC.renderer.shadowMap.needsUpdate = true;
   };
@@ -5251,87 +5450,151 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
 
   /* ---------- 轮子 ---------- */
   function buildWheel(refs, cfg, size, rimColor, caliper, discKind, sport, radiusOverride) {
-    const M = refs.M;
-    const mats = refs.mats;
+    const T = window.THREE;
     const r = radiusOverride || (size * 0.0127 + 0.095);
-    const width = (0.235 + (cfg.tireWidth || 0) * 0.35) * Math.max(0.92, r / 0.33);
+    const width = (0.245 + (cfg.tireWidth || 0) * 0.35) * Math.max(0.95, r / 0.33);
     const g = new T.Group();
     g.userData.__own = true;
-    // tire（开口圆筒 + 侧壁环，露出轮辐）
-    const tg = new T.CylinderGeometry(r, r, width, 36, 1, true); tg.rotateZ(Math.PI / 2);
-    const tire = new T.Mesh(tg, mats.rubber); tire.castShadow = true; g.add(tire);
-    const rimR = r * 0.67;
-    const shoulderGeo = new T.TorusGeometry(r * 0.93, 0.028, 8, 32);
+    const rimR = r * 0.66;
+    const hw = width / 2;
+
+    /* 轮胎：旋转体截面，带圆肩，无封盖 */
+    const tireMat = new T.MeshStandardMaterial({ color: 0x060708, roughness: 0.92, metalness: 0.02, side: T.DoubleSide });
+    tireMat.userData.__own = true;
+    const prof = [
+      [rimR * 0.995, -hw * 0.86], [r * 0.76, -hw * 0.99], [r * 0.90, -hw * 0.95], [r * 0.975, -hw * 0.74], [r, -hw * 0.36],
+      [r, hw * 0.36], [r * 0.975, hw * 0.74], [r * 0.90, hw * 0.95], [r * 0.76, hw * 0.99], [rimR * 0.995, hw * 0.86]
+    ].map(p => new T.Vector2(p[0], p[1]));
+    const tg = new T.LatheGeometry(prof, 56);
+    tg.rotateZ(-Math.PI / 2); tg.userData.__own = true;
+    const tire = new T.Mesh(tg, tireMat); tire.castShadow = true; g.add(tire);
+    // 胎壁细环
     [-1, 1].forEach(s => {
-      const sh = new T.Mesh(shoulderGeo, mats.blackTrim); sh.rotation.y = Math.PI / 2; sh.position.x = s * (width / 2 - 0.02); g.add(sh);
-      const wall = new T.Mesh(new T.RingGeometry(rimR * 0.99, r * 0.995, 40), mats.rubber);
-      wall.rotation.y = s * Math.PI / 2; wall.position.x = s * (width / 2 - 0.004); g.add(wall);
-      const ring = new T.Mesh(new T.TorusGeometry(r * 0.86, 0.018, 6, 30), mats.rubber);
-      ring.rotation.y = Math.PI / 2; ring.position.x = s * (width / 2 - 0.012); g.add(ring);
+      const ring = new T.Mesh(new T.TorusGeometry(r * 0.80, 0.014, 6, 40), tireMat);
+      ring.rotation.y = Math.PI / 2; ring.position.x = s * hw * 0.98; g.add(ring);
     });
-    const rimMat = new T.MeshStandardMaterial({ color: rimColor.color, metalness: rimColor.metalness != null ? rimColor.metalness : 0.35, roughness: 0.42, envMapIntensity: 0.85 });
-    const lipMat = new T.MeshStandardMaterial({ color: new T.Color(rimColor.color).offsetHSL(0, 0, 0.08), metalness: 0.45, roughness: 0.3, envMapIntensity: 1.0 });
-    lipMat.userData.__own = true;
+
+    /* 轮辋材质（深浅色分开调，避免深色轮毂被环境光洗白） */
+    const rimBaseCol = new T.Color(rimColor.color);
+    const rimHSL = {}; rimBaseCol.getHSL(rimHSL);
+    const isLightRim = rimHSL.l > 0.48;
+    const rimMat = new T.MeshStandardMaterial({
+      color: rimColor.color,
+      metalness: isLightRim ? Math.min(0.68, (rimColor.metalness || 0.4) + 0.12) : 0.16,
+      roughness: isLightRim ? 0.28 : 0.46,
+      envMapIntensity: isLightRim ? 1.35 : 0.5
+    });
     rimMat.userData.__own = true;
-    // barrel
-    const barrelGeo = new T.CylinderGeometry(rimR, rimR, width * 0.86, 32, 1, true); barrelGeo.rotateZ(Math.PI / 2);
-    const barrel = new T.Mesh(barrelGeo, rimMat); barrel.material.side = T.DoubleSide; g.add(barrel);
-    // faces
+    const lipMat = new T.MeshStandardMaterial({
+      color: rimBaseCol.clone().offsetHSL(0, 0, isLightRim ? 0.08 : 0.05),
+      metalness: isLightRim ? 0.55 : 0.3,
+      roughness: 0.26,
+      envMapIntensity: isLightRim ? 1.55 : 0.85
+    });
+    lipMat.userData.__own = true;
+    const darkMetal = new T.MeshStandardMaterial({ color: 0x24272c, metalness: 0.7, roughness: 0.4, envMapIntensity: 1.0 });
+    darkMetal.userData.__own = true;
+
+    // 轮辋内筒（比辐条暗）
+    const barrelGeo = new T.CylinderGeometry(rimR * 0.985, rimR * 0.985, width * 0.86, 40, 1, true); barrelGeo.rotateZ(Math.PI / 2); barrelGeo.userData.__own = true;
+    const barrelMat = new T.MeshStandardMaterial({ color: new T.Color(rimColor.color).multiplyScalar(0.55), metalness: 0.55, roughness: 0.42, side: T.DoubleSide });
+    barrelMat.userData.__own = true;
+    g.add(new T.Mesh(barrelGeo, barrelMat));
+
+    /* 辐条：带倒角的挤出件 */
+    function spokeGeo(len, w0, w1, depth) {
+      const sh = new T.Shape();
+      const hubR = rimR * 0.13;
+      sh.moveTo(w0 / 2, hubR);
+      sh.lineTo(w1 / 2, len);
+      sh.lineTo(-w1 / 2, len);
+      sh.lineTo(-w0 / 2, hubR);
+      sh.closePath();
+      const geo = new T.ExtrudeGeometry(sh, { depth: depth, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.007, bevelSegments: 2, curveSegments: 2 });
+      geo.translate(0, 0, -depth / 2);
+      geo.rotateY(Math.PI / 2);
+      geo.userData.__own = true;
+      return geo;
+    }
     const style = cfg.wheelStyle;
+    // 每侧各一套辐条
     [-1, 1].forEach(s => {
-      const face = new T.Group();
-      const off = s * (width * 0.43);
-      face.position.x = off;
-      const hub = new T.Mesh(new T.CylinderGeometry(rimR * 0.24, rimR * 0.24, 0.04, 20), rimMat); hub.rotation.z = Math.PI / 2; face.add(hub);
-      const lip = new T.Mesh(new T.TorusGeometry(rimR, 0.02, 8, 32), lipMat); lip.rotation.y = Math.PI / 2; face.add(lip);
-      const inward = style === 'deep' ? -s * width * 0.22 : 0;
-      const spokeLen = rimR * 0.92;
-      const addSpoke = (angle, len, thick, wdt, roll) => {
-        const geo = new T.BoxGeometry(thick, len, wdt);
-        const sp = new T.Mesh(geo, rimMat);
-        sp.position.set(inward, Math.cos(angle) * (len / 2), Math.sin(angle) * (len / 2));
-        sp.rotation.x = angle;
-        if (roll) sp.rotation.y = roll;
-        face.add(sp);
-      };
-      if (style === 'five') { for (let i = 0; i < 5; i++) addSpoke(i * Math.PI * 2 / 5, spokeLen, 0.038, 0.062); }
-      else if (style === 'six') { for (let i = 0; i < 6; i++) addSpoke(i * Math.PI * 2 / 6, spokeLen, 0.034, 0.052); }
-      else if (style === 'multi') { for (let i = 0; i < 14; i++) addSpoke(i * Math.PI * 2 / 14, spokeLen, 0.026, 0.03); }
-      else if (style === 'forged') { for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; addSpoke(a - 0.14, spokeLen, 0.03, 0.04); addSpoke(a + 0.14, spokeLen, 0.03, 0.04); } }
-      else if (style === 'deep') { for (let i = 0; i < 5; i++) addSpoke(i * Math.PI * 2 / 5, spokeLen * 1.05, 0.045, 0.07); }
-      else if (style === 'turbine') { for (let i = 0; i < 18; i++) addSpoke(i * Math.PI * 2 / 18, spokeLen, 0.028, 0.1, 0.55); }
-      g.add(face);
+      const faceX = s * (width * 0.455);
+      const spokeX = style === 'deep' ? s * (width * 0.29) : s * (width * 0.40);
+      // 外圈亮边与内圈暗槽
+      const lip = new T.Mesh(new T.TorusGeometry(rimR * 0.985, 0.022, 10, 48), lipMat);
+      lip.rotation.y = Math.PI / 2; lip.position.x = faceX; g.add(lip);
+      const lip2 = new T.Mesh(new T.TorusGeometry(rimR * 0.925, 0.013, 8, 48), darkMetal);
+      lip2.rotation.y = Math.PI / 2; lip2.position.x = faceX - s * 0.014; g.add(lip2);
+      // 辐条
+      if (style === 'five') {
+        const geo = spokeGeo(rimR * 0.94, rimR * 0.30, rimR * 0.13, 0.05);
+        for (let i = 0; i < 5; i++) { const m = new T.Mesh(geo, rimMat); m.position.x = spokeX; m.rotation.x = i * Math.PI * 2 / 5; g.add(m); }
+      } else if (style === 'six') {
+        const geo = spokeGeo(rimR * 0.94, rimR * 0.24, rimR * 0.10, 0.045);
+        for (let i = 0; i < 6; i++) { const m = new T.Mesh(geo, rimMat); m.position.x = spokeX; m.rotation.x = i * Math.PI * 2 / 6; g.add(m); }
+      } else if (style === 'multi') {
+        const geo = spokeGeo(rimR * 0.95, rimR * 0.10, rimR * 0.055, 0.035);
+        for (let i = 0; i < 15; i++) { const m = new T.Mesh(geo, rimMat); m.position.x = spokeX; m.rotation.x = i * Math.PI * 2 / 15; g.add(m); }
+      } else if (style === 'forged') {
+        const geo = spokeGeo(rimR * 0.93, rimR * 0.14, rimR * 0.07, 0.04);
+        for (let i = 0; i < 5; i++) {
+          const a = i * Math.PI * 2 / 5;
+          const m1 = new T.Mesh(geo, rimMat); m1.position.x = spokeX; m1.rotation.x = a - 0.15; g.add(m1);
+          const m2 = new T.Mesh(geo, rimMat); m2.position.x = spokeX; m2.rotation.x = a + 0.15; g.add(m2);
+        }
+      } else if (style === 'deep') {
+        const geo = spokeGeo(rimR * 0.96, rimR * 0.34, rimR * 0.17, 0.065);
+        for (let i = 0; i < 5; i++) { const m = new T.Mesh(geo, rimMat); m.position.x = spokeX; m.rotation.x = i * Math.PI * 2 / 5; g.add(m); }
+        // 深凹外唇内壁
+        const wall = new T.Mesh(new T.CylinderGeometry(rimR * 0.965, rimR * 0.86, 0.085, 40, 1, true), barrelMat);
+        wall.rotation.z = Math.PI / 2; wall.position.x = s * (width * 0.365); g.add(wall);
+      } else if (style === 'turbine') {
+        const geo = spokeGeo(rimR * 0.96, rimR * 0.13, rimR * 0.085, 0.035);
+        for (let i = 0; i < 18; i++) { const m = new T.Mesh(geo, rimMat); m.position.x = spokeX; m.rotation.x = i * Math.PI * 2 / 18; g.add(m); }
+      }
+      // 中心盖与轮毂螺栓
+      const cap = new T.Mesh(new T.CylinderGeometry(rimR * 0.22, rimR * 0.24, 0.055, 28), rimMat);
+      cap.rotation.z = Math.PI / 2; cap.position.x = faceX - s * 0.032; g.add(cap);
+      const capC = new T.Mesh(new T.CylinderGeometry(rimR * 0.115, rimR * 0.115, 0.062, 24), darkMetal);
+      capC.rotation.z = Math.PI / 2; capC.position.x = faceX - s * 0.036; g.add(capC);
+      for (let i = 0; i < 5; i++) {
+        const a = i * Math.PI * 2 / 5 + 0.3;
+        const lug = new T.Mesh(new T.CylinderGeometry(rimR * 0.034, rimR * 0.034, 0.06, 8), lipMat);
+        lug.rotation.z = Math.PI / 2;
+        lug.position.set(faceX - s * 0.05, Math.sin(a) * rimR * 0.26, Math.cos(a) * rimR * 0.26);
+        g.add(lug);
+      }
     });
-    // brake disc
-    const discR = r * (sport ? 0.56 : 0.46);
-    const discGeo = new T.CylinderGeometry(discR, discR, 0.02, 28); discGeo.rotateZ(Math.PI / 2);
-    const discMetal = new T.MeshStandardMaterial({ color: 0x5c6169, metalness: 0.8, roughness: 0.38 });
-    discMetal.userData.__own = true;
-    const disc = new T.Mesh(discGeo, discMetal); g.add(disc);
+
+    /* 刹车盘 / 卡钳 */
+    const discR = r * (sport ? 0.56 : 0.47);
+    const discMat = new T.MeshStandardMaterial({ color: 0x8b9098, metalness: 0.85, roughness: 0.36, envMapIntensity: 1.15 });
+    discMat.userData.__own = true;
+    const discGeo = new T.CylinderGeometry(discR, discR, 0.024, 36); discGeo.rotateZ(Math.PI / 2); discGeo.userData.__own = true;
+    g.add(new T.Mesh(discGeo, discMat));
+    const hat = new T.Mesh(new T.CylinderGeometry(discR * 0.36, discR * 0.42, 0.05, 20), darkMetal);
+    hat.rotation.z = Math.PI / 2; g.add(hat);
     if (discKind !== 'plain') [-1, 1].forEach(s => {
-      const faceTex = discTex(discKind);
-      const dm = new T.MeshStandardMaterial({ color: 0xcfd3d8, metalness: 0.7, roughness: 0.4, map: faceTex });
+      const dm = new T.MeshStandardMaterial({ color: 0xcfd3d8, metalness: 0.7, roughness: 0.42, map: discTex(discKind), transparent: true, opacity: 0.86 });
       dm.userData.__own = true;
-      const p = new T.Mesh(new T.CircleGeometry(discR * 0.98, 28), dm);
-      p.rotation.y = s * Math.PI / 2; p.position.x = s * 0.012; g.add(p);
+      const p = new T.Mesh(new T.CircleGeometry(discR * 0.96, 36), dm);
+      p.rotation.y = s * Math.PI / 2; p.position.x = s * 0.014; g.add(p);
     });
-    // caliper
-    const calMat = new T.MeshStandardMaterial({ color: caliper.color, metalness: 0.5, roughness: 0.35, emissive: caliper.color, emissiveIntensity: 0.06 });
+    const calMat = new T.MeshStandardMaterial({ color: caliper.color, metalness: 0.45, roughness: 0.32, emissive: caliper.color, emissiveIntensity: 0.05 });
     calMat.userData.__own = true;
-    const calSize = sport ? [0.09, 0.2, 0.13] : [0.07, 0.16, 0.1];
-    [-1, 1].forEach(s => {
-      const cal = new T.Mesh(new T.BoxGeometry(calSize[0], calSize[1], calSize[2]), calMat);
-      const ang = 0.5;
-      cal.position.set(s * width * 0.1, Math.cos(ang) * discR * 0.86, Math.sin(ang) * discR * 0.86);
-      g.add(cal);
-    });
+    const cal = new T.Mesh(new T.BoxGeometry(sport ? 0.095 : 0.075, discR * 1.02, discR * 0.42), calMat);
+    const ang = 0.55;
+    cal.position.set(0, Math.cos(ang) * discR * 0.78, Math.sin(ang) * discR * 0.78);
+    cal.rotation.x = ang;
+    g.add(cal);
+    // 刹车盘遮尘板
+    const shield = new T.Mesh(new T.CylinderGeometry(discR * 1.1, discR * 1.1, 0.012, 32), darkMetal);
+    shield.rotation.z = Math.PI / 2; shield.position.x = -0.045; g.add(shield);
+
     g.userData.radius = r;
     return { group: g, r };
   }
-
-  /* ---------- 车模构建 ---------- */
-  let loadSeq = 0;
-  TC.pendingCfg = null;
 
   function collectMats(root) {
     const map = new Map();
@@ -5365,8 +5628,22 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     });
   }
 
-
   /* 把合并的网格按世界坐标拆成车身/玻璃两部分 */
+  function attrDenorm(attr, idx, comps) {
+    const out = new Array(comps);
+    const getters = ['getX', 'getY', 'getZ', 'getW'];
+    for (let k = 0; k < comps; k++) out[k] = attr[getters[k]](idx);
+    if (attr.normalized) {
+      const arr = attr.data ? attr.data.array : attr.array;
+      let div = 1;
+      if (arr instanceof Int16Array) div = 32767;
+      else if (arr instanceof Uint16Array) div = 65535;
+      else if (arr instanceof Int8Array) div = 127;
+      else if (arr instanceof Uint8Array) div = 255;
+      if (div !== 1) for (let k = 0; k < comps; k++) out[k] = Math.max(out[k] / div, arr instanceof Int16Array || arr instanceof Int8Array ? -1 : 0);
+    }
+    return out;
+  }
   function splitMeshByWorld(mesh, matA, matB, pred) {
     mesh.updateWorldMatrix(true, false);
     const geo = mesh.geometry;
@@ -5379,7 +5656,8 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     const buckets = [[], []];
     for (let t = 0; t < triCount; t++) {
       const i0 = idx ? idx[t * 3] : t * 3, i1 = idx ? idx[t * 3 + 1] : t * 3 + 1, i2 = idx ? idx[t * 3 + 2] : t * 3 + 2;
-      v.set((pos.getX(i0) + pos.getX(i1) + pos.getX(i2)) / 3, (pos.getY(i0) + pos.getY(i1) + pos.getY(i2)) / 3, (pos.getZ(i0) + pos.getZ(i1) + pos.getZ(i2)) / 3).applyMatrix4(m);
+      const a = attrDenorm(pos, i0, 3), b = attrDenorm(pos, i1, 3), c = attrDenorm(pos, i2, 3);
+      v.set((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3).applyMatrix4(m);
       buckets[pred(v) ? 1 : 0].push(i0, i1, i2);
     }
     const parent = mesh.parent; if (!parent) return;
@@ -5387,21 +5665,22 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     holder.position.copy(mesh.position); holder.quaternion.copy(mesh.quaternion); holder.scale.copy(mesh.scale);
     holder.castShadow = true;
     const mats = [matA, matB];
-    for (let b = 0; b < 2; b++) {
-      const ids = buckets[b]; if (!ids.length) continue;
+    for (let bkt = 0; bkt < 2; bkt++) {
+      const ids = buckets[bkt]; if (!ids.length) continue;
       const P = new Float32Array(ids.length * 3), N = new Float32Array(ids.length * 3), U = uv ? new Float32Array(ids.length * 2) : null;
       for (let k = 0; k < ids.length; k++) {
         const i = ids[k];
-        P[k * 3] = pos.getX(i); P[k * 3 + 1] = pos.getY(i); P[k * 3 + 2] = pos.getZ(i);
-        if (nor) { N[k * 3] = nor.getX(i); N[k * 3 + 1] = nor.getY(i); N[k * 3 + 2] = nor.getZ(i); }
-        if (U) { U[k * 2] = uv.getX(i); U[k * 2 + 1] = uv.getY(i); }
+        const pv = attrDenorm(pos, i, 3);
+        P[k * 3] = pv[0]; P[k * 3 + 1] = pv[1]; P[k * 3 + 2] = pv[2];
+        if (nor) { const nv = attrDenorm(nor, i, 3); N[k * 3] = nv[0]; N[k * 3 + 1] = nv[1]; N[k * 3 + 2] = nv[2]; }
+        if (U) { const uvv = attrDenorm(uv, i, 2); U[k * 2] = uvv[0]; U[k * 2 + 1] = uvv[1]; }
       }
       const g = new T.BufferGeometry();
       g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
       if (nor) g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
       if (U) g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
       g.userData.__own = true;
-      const mm = new T.Mesh(g, mats[b]);
+      const mm = new T.Mesh(g, mats[bkt]);
       mm.castShadow = true; mm.receiveShadow = true;
       holder.add(mm);
     }
@@ -5449,6 +5728,8 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
 
     // 特殊网格材质映射（Model X 单材质模型）
     if (Rc.meshMap) {
+      // 合并材质模型（Model X）按 Region 重新贴材质，需双面渲染
+      mats.paint.side = T.DoubleSide; mats.interior.side = T.DoubleSide; mats.chassis.side = T.DoubleSide;
       const splits = [];
       root.traverse(o => {
         if (!o.isMesh) return;
@@ -5463,7 +5744,7 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
       });
       splits.forEach(({ o, role }) => {
         if (role === 'splitBody') splitMeshByWorld(o, mats.paint, mats.glass, (v) => (v.y > 1.04 && v.z < 1.45));
-        else if (role === 'splitSide') splitMeshByWorld(o, mats.interior, mats.paint, (v) => Math.abs(v.x) > 0.72);
+        else if (role === 'splitSide') splitMeshByWorld(o, mats.interior, mats.paint, (v) => Math.abs(v.x) > 0.70);
       });
     }
 
@@ -5537,6 +5818,8 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     R.ready = true; R.loading = false;
     try { document.dispatchEvent(new CustomEvent('tc-carready', { detail: { modelKey: key } })); } catch (e) {}
     TC.orbit.target.set(0, H * 0.45, 0);
+    TC.orbit.az = -0.68; TC.orbit.pol = 1.33; TC.orbit.autoFit = true; TC.orbit.dist = 7.2 * TC.distScale(); TC.orbit.auto = false;
+    TC.camAnim = null;
     R.cur = { doors: 0, frunk: 0, trunk: 0 };
     R.targets = { doors: 0, frunk: 0, trunk: 0 };
     R.deckY = M.type === 'suv' ? H * 0.74 : M.type === 'wedge' ? H * 0.74 : H * 0.72;
@@ -5562,6 +5845,15 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     const amb = new T.PointLight(0x00b3ff, 0, 1.6, 2);
     amb.position.set(0, H * 0.55, 0.1);
     frame.add(amb); R.amb = amb;
+    // 灯光光晕
+    R.headGlows = []; R.tailGlows = [];
+    const gmH = new T.SpriteMaterial({ map: glowTex, color: 0xfff3d8, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
+    const gmT = new T.SpriteMaterial({ map: glowTex, color: 0xff2a22, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
+    [-1, 1].forEach(s => {
+      const sp = new T.Sprite(gmH); sp.position.set(s * M.W * 0.30, H * 0.55, L * 0.492); sp.scale.set(0.74, 0.32, 1); frame.add(sp); R.headGlows.push(sp);
+      const tp = new T.Sprite(gmT); tp.position.set(s * M.W * 0.30, H * 0.56, -L * 0.492); tp.scale.set(0.64, 0.28, 1); frame.add(tp); R.tailGlows.push(tp);
+    });
+    R.headGlowMat = gmH; R.tailGlowMat = gmT;
     // Model X 等无独立灯材质：补灯带
     if (RcExtraLights(R)) {
       const hm = new T.MeshStandardMaterial({ color: 0x9aa0a8, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.25, metalness: 0.4 });
@@ -5835,6 +6127,7 @@ TC.formatRMB = (n) => '¥' + Number(n).toLocaleString('zh-CN');
     if (R.extraTailMat) R.extraTailMat.emissiveIntensity = tailOn ? 2.4 : 0;
     (R.beams || []).forEach(b => b.intensity = headOn ? 3.2 : 0);
     if (R.tailGlow) R.tailGlow.intensity = tailOn ? 1.5 : 0;
+    if (R.headGlowMat) { R.headGlowMat.opacity = headOn ? 0.75 : 0; R.tailGlowMat.opacity = tailOn ? 0.85 : 0; }
 
     /* ---- 轮毂 ---- */
     const size = cfg.wheelSize || M.wheel;
@@ -5960,9 +6253,16 @@ TC.updateCarPivot = function () {};
     TC.applyConfig(app.cfg);
     updatePrice();
   }
+  function updateHero() {
+    const m = TC.MODELS[app.model]; if (!m) return;
+    const hn = $('#heroName'), hs = $('#heroSpecs');
+    if (hn) hn.textContent = m.name;
+    if (hs && m.specs) hs.innerHTML = `续航 <b>${m.specs.range} km</b> · 0-100 km/h <b>${m.specs.accel} s</b> · 极速 <b>${m.specs.top} km/h</b><span class="sim"> 模拟参考值</span>`;
+  }
   function updatePrice() {
     const p = TC.computePrice(app.cfg, app.model);
     $('#price').textContent = TC.formatRMB(p.total);
+    updateHero();
   }
   function restore(s) {
     const modelChanged = s.model !== app.model;
